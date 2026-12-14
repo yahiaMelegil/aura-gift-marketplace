@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { LangLayout } from '../layouts/LangLayout'
+import { BuildPage } from '../pages/BuildPage'
 import { CatalogPage } from '../pages/CatalogPage'
 import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
@@ -14,7 +15,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, Component: HomePage },
       { path: 'gift-boxes', Component: CatalogPage },
-      { path: 'build-your-box', element: <SectionPage section="build" /> },
+      { path: 'build-your-box', Component: BuildPage },
       { path: 'cart', element: <SectionPage section="cart" /> },
       { path: 'about', element: <SectionPage section="about" /> },
       { path: 'contact', element: <SectionPage section="contact" /> },
