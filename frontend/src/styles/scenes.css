@@ -1,0 +1,161 @@
+/*
+ * Signature scenes, ported from the design reference (aura-scenes.css).
+ * Each scene is added with the section that uses it.
+ */
+
+@keyframes scene-curtain-up {
+  to {
+    transform: translate3d(0, -101%, 0);
+  }
+}
+@keyframes scene-curtain-down {
+  to {
+    transform: translate3d(0, 101%, 0);
+  }
+}
+@keyframes scene-curtain-mark {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes scene-curtain-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes scene-curtain-gone {
+  to {
+    visibility: hidden;
+  }
+}
+
+@layer components {
+  /* ---------------------------------------------------------------- Curtain */
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    animation: scene-curtain-gone 0s linear 1.9s forwards;
+  }
+  .curtain-half {
+    position: absolute;
+    inset-inline: 0;
+    height: 50.2%;
+    background: #67162d;
+  }
+  .curtain-top {
+    top: 0;
+    animation: scene-curtain-up 1.15s var(--ease-silk) 0.7s forwards;
+  }
+  .curtain-bottom {
+    bottom: 0;
+    animation: scene-curtain-down 1.15s var(--ease-silk) 0.7s forwards;
+  }
+  .curtain-top::after,
+  .curtain-bottom::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #d2ac86 30%,
+      #f1dcc2 50%,
+      #d2ac86 70%,
+      transparent
+    );
+  }
+  .curtain-top::after {
+    bottom: 0;
+  }
+  .curtain-bottom::before {
+    top: 0;
+  }
+  .curtain-mark {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
+    animation: scene-curtain-mark 1.5s var(--ease-silk) 0s forwards;
+  }
+  .curtain-rule {
+    height: 1px;
+    width: min(46vw, 260px);
+    background: #d2ac86;
+    transform-origin: center;
+    animation: scene-curtain-line 1s var(--ease-luxe) 0.1s both;
+  }
+
+  /* ----------------------------------------------------------- Custom cursor */
+  .cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 100;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: -1.125rem 0 0 -1.125rem;
+    border-radius: 50%;
+    border: 1px solid hsl(var(--secondary));
+    pointer-events: none;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    color: hsl(var(--primary-foreground));
+    will-change: transform;
+    transition:
+      opacity 0.4s,
+      width 0.5s var(--ease-luxe),
+      height 0.5s var(--ease-luxe),
+      margin 0.5s var(--ease-luxe),
+      background-color 0.4s,
+      border-color 0.4s;
+  }
+  .cursor[data-on='true'] {
+    opacity: 1;
+  }
+  .cursor[data-mode='link'] {
+    width: 3.6rem;
+    height: 3.6rem;
+    margin: -1.8rem 0 0 -1.8rem;
+    background: hsl(var(--secondary) / 0.18);
+  }
+  .cursor[data-down='true'] {
+    width: 1.7rem;
+    height: 1.7rem;
+    margin: -0.85rem 0 0 -0.85rem;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
+  }
+}

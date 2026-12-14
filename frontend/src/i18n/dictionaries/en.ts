@@ -24,6 +24,7 @@ export const en: Dictionary = {
     house: 'The house',
     rights: 'All rights reserved',
     phase: 'Preview build - Phase 1',
+    top: 'Back to top',
   },
   home: {
     title: 'AURA | Gifts & Gift Boxes',

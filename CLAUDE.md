@@ -106,5 +106,6 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Layout 2/3 (Issue #22): header, mobile menu, footer, `useSiteSettings()`, placeholder section pages, 404.
   The account icon (auth) and the cart badge (cart section) are not ported yet.
 
-Next: layout 3/3 (motion), then home, catalog, box builder, cart, about, contact.
-Issue #4 Docker Compose for the frontend.
+- Layout 3/3 (Issue #23): curtain intro, custom cursor, scroll progress, `Reveal`, back to top.
+
+Next: home, catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.

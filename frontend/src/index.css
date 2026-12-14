@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import './styles/theme.css';
 @import './styles/ui.css';
+@import './styles/scenes.css';
 
 /* Brand colors by name, for places that need the exact hex. */
 @theme {
