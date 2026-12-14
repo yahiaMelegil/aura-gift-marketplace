@@ -1,6 +1,9 @@
 import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'react-router'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
+import { CustomCursor } from '../components/motion/CustomCursor'
+import { IntroCurtain } from '../components/motion/IntroCurtain'
+import { ScrollProgress } from '../components/motion/ScrollProgress'
 import { isLang } from '../i18n/config'
 import { useI18n } from '../i18n/context'
 import { I18nProvider } from '../i18n/I18nProvider'
@@ -30,6 +33,9 @@ function Shell() {
       >
         {t.nav.skip}
       </a>
+      <IntroCurtain />
+      <CustomCursor />
+      <ScrollProgress />
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {/* Remounts on each page to replay the entrance; header and footer stay put. */}

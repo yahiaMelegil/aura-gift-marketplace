@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useI18n } from '../../i18n/context'
 import { Logo } from '../brand/Logo'
 import { Ribbon } from '../brand/Ribbon'
+import { BackToTop } from './BackToTop'
 import { ContactList } from './ContactList'
 
 const linkClass =
@@ -68,6 +69,7 @@ export function SiteFooter() {
             &copy; {year} AURA. {t.footer.rights}
           </span>
           <span>{t.footer.phase}</span>
+          <BackToTop label={t.footer.top} />
         </div>
       </div>
     </footer>
