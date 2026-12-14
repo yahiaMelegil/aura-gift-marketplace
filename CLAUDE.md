@@ -29,6 +29,8 @@ Node runs only inside Docker through the `dnode` script (node:24-alpine, run fro
   `dnode npm test`, `dnode npm run build`.
 - Run `dnode npm run format` before committing.
 - Dev server: `dnode npm run dev -- --host` then open http://localhost:5173.
+- `dnode` publishes port 5173 only for `run dev`, so checks can run while the dev server is up.
+- Stop the dev server when it is not needed.
 - Docker Desktop must be running.
 
 ## Brand (keep identical to the original AURA prototype)
