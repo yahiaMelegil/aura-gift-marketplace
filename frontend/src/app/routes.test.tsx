@@ -19,7 +19,7 @@ describe('language routing', () => {
   it('redirects the root to Arabic by default', async () => {
     const router = renderAt('/')
 
-    expect(await screen.findByRole('heading', { name: 'أورا' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /هدية تُفتح/ })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/ar')
   })
 
@@ -27,7 +27,9 @@ describe('language routing', () => {
     localStorage.setItem('aura.lang', 'en')
     const router = renderAt('/')
 
-    expect(await screen.findByRole('heading', { name: 'AURA' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /A gift meant/ }),
+    ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/en')
   })
 
@@ -44,7 +46,7 @@ describe('language routing', () => {
   it('redirects an unsupported language to the default one', async () => {
     const router = renderAt('/fr')
 
-    expect(await screen.findByRole('heading', { name: 'أورا' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /هدية تُفتح/ })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/ar')
   })
 

@@ -110,4 +110,6 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 
 - Layout 3/3 (Issue #23): curtain intro, custom cursor, scroll progress, `Reveal`, back to top.
 
-Next: home, catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
+- Home 1/3 (Issue #29): hero and promise marquee. The Riyadh delivery line is now "free shipping from 500 ₪".
+
+Next: home 2/3 and 3/3, then catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
