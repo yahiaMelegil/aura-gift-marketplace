@@ -112,4 +112,7 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 
 - Home 1/3 (Issue #29): hero and promise marquee. The Riyadh delivery line is now "free shipping from 500 ₪".
 
-Next: home 2/3 and 3/3, then catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
+- Home 2/3 (Issue #30): UnwrapStage, featured product cards (tilt, price tag), client-side cart store
+  (`aura.cart.v1`) with header badge, mock catalog in `frontend/src/data` read through TanStack Query.
+
+Next: home 3/3, then catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.

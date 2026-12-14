@@ -550,6 +550,89 @@ html[dir='ltr'] {
     animation-play-state: paused;
   }
 
+  /* ---------- Product card ---------- */
+  .card-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(52, 35, 42, 0.38), transparent 45%);
+    opacity: 0;
+    transition: opacity 0.7s var(--ease-luxe);
+  }
+  .card-media {
+    box-shadow: var(--shadow-luxe-sm);
+    transition: box-shadow 0.7s var(--ease-luxe);
+  }
+  @media (hover: hover) {
+    .group:hover .card-media {
+      box-shadow: var(--shadow-luxe-lg);
+    }
+    .group:hover .card-media::after {
+      opacity: 1;
+    }
+  }
+  .quick-add {
+    transition:
+      opacity 0.5s var(--ease-luxe),
+      transform 0.5s var(--ease-luxe),
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
+  /* Hover-capable devices: reveal on hover/focus. Touch devices: always visible (was hidden on tablets). */
+  @media (hover: hover) and (pointer: fine) {
+    .quick-add {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .group:hover .quick-add,
+    .group:focus-within .quick-add,
+    .quick-add:focus-visible {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------- Steps / feature cards ---------- */
+  .step-card {
+    transition:
+      transform 0.7s var(--ease-luxe),
+      box-shadow 0.7s var(--ease-luxe),
+      border-color 0.5s;
+  }
+  .step-card .step-line {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, hsl(var(--secondary)), transparent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.9s var(--ease-luxe);
+  }
+  html[dir='rtl'] .step-card .step-line {
+    transform-origin: right center;
+    background: linear-gradient(270deg, hsl(var(--secondary)), transparent);
+  }
+  .step-num {
+    color: transparent;
+    -webkit-text-stroke: 1px hsl(var(--secondary));
+    transition: color 0.8s var(--ease-luxe);
+  }
+  @media (hover: hover) {
+    .step-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-luxe);
+      border-color: hsl(var(--secondary));
+    }
+    .step-card:hover .step-line {
+      transform: scaleX(1);
+    }
+    .step-card:hover .step-num {
+      color: hsl(var(--secondary));
+    }
+  }
+
   /* ---------- Atmosphere ---------- */
   .hero-glow {
     background:

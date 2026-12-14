@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it } from 'vitest'
@@ -29,5 +30,26 @@ describe('home page', () => {
 
     expect(screen.getAllByText(promise)).not.toHaveLength(0)
     expect(document.body).not.toHaveTextContent(/الرياض|Riyadh/)
+  })
+})
+
+describe('featured boxes', () => {
+  it('shows four boxes with shekel prices', async () => {
+    renderAt('/en')
+
+    expect(await screen.findByRole('heading', { name: 'Oud Evening' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Add to cart:/ })).toHaveLength(4)
+    expect(screen.getByText('₪485.00')).toBeInTheDocument()
+  })
+
+  it('adds a box to the cart and shows the count in the header', async () => {
+    localStorage.clear()
+    renderAt('/en')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to cart: Oud Evening' }))
+
+    const header = within(screen.getByRole('banner'))
+    expect(header.getByRole('link', { name: 'Cart' })).toHaveTextContent('1')
+    expect(screen.getByText('Added to cart')).toBeInTheDocument()
   })
 })

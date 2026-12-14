@@ -18,6 +18,12 @@ export const en: Dictionary = {
     main: 'Main',
     mobile: 'Mobile',
   },
+  catalog: {
+    add: 'Add to cart',
+    added: 'Added to cart',
+    saveFailed: 'Could not save, retry',
+    loadFailed: 'The boxes could not be loaded.',
+  },
   footer: {
     tagline: 'AURA. Care in every detail.',
     shop: 'Shop',
@@ -40,6 +46,25 @@ export const en: Dictionary = {
       'Free shipping from 500 ₪',
       'Every detail chosen by AURA',
     ],
+    stepsEyebrow: 'How a gift is made',
+    stepsTitle: 'Three steps. One moment they keep.',
+    steps: [
+      {
+        title: 'Choose the packaging',
+        text: 'A rigid burgundy box, a cream keepsake case, or a linen pouch. Each sets the tone.',
+      },
+      {
+        title: 'Fill it with meaning',
+        text: 'Chocolate, fragrance, candles, fine dates, and small things that feel like them.',
+      },
+      {
+        title: 'Write the card',
+        text: 'Your words, set in fine script on cotton paper. We carry them the rest of the way.',
+      },
+    ],
+    featuredEyebrow: 'The edit',
+    featuredTitle: 'Boxes, ready to give',
+    viewAll: 'All boxes',
     noteTo: 'For Mama,',
     noteBody: 'For making everything softer.',
   },
