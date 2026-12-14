@@ -1,6 +1,8 @@
-import { Navigate, Outlet, useParams } from 'react-router'
-import { LanguageSwitcher } from '../components/LanguageSwitcher'
+import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'react-router'
+import { SiteFooter } from '../components/layout/SiteFooter'
+import { SiteHeader } from '../components/layout/SiteHeader'
 import { isLang } from '../i18n/config'
+import { useI18n } from '../i18n/context'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { readPreferredLang } from '../i18n/preference'
 
@@ -11,13 +13,32 @@ export function LangLayout() {
 
   return (
     <I18nProvider lang={lang}>
-      {/* Temporary header: the real one is ported with the layout section. */}
-      <header className="flex justify-end p-4">
-        <LanguageSwitcher />
-      </header>
-      <main>
-        <Outlet />
-      </main>
+      <Shell />
     </I18nProvider>
+  )
+}
+
+function Shell() {
+  const { t } = useI18n()
+  const { pathname } = useLocation()
+
+  return (
+    <div className="flex min-h-[100dvh] flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-secondary focus:px-5 focus:py-2.5 focus:text-sm focus:text-secondary-foreground"
+      >
+        {t.nav.skip}
+      </a>
+      <SiteHeader />
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {/* Remounts on each page to replay the entrance; header and footer stay put. */}
+        <div key={pathname} className="page-enter">
+          <Outlet />
+        </div>
+      </main>
+      <SiteFooter />
+      <ScrollRestoration />
+    </div>
   )
 }
