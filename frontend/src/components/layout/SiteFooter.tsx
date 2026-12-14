@@ -4,15 +4,14 @@ import { Logo } from '../brand/Logo'
 import { Ribbon } from '../brand/Ribbon'
 import { BackToTop } from './BackToTop'
 import { ContactList } from './ContactList'
+import { formatYear } from '../../lib/format'
 
 const linkClass =
   'link-line text-sidebar-foreground/75 transition-colors duration-500 hover:text-secondary'
 
 export function SiteFooter() {
   const { lang, t } = useI18n()
-  const year = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en', { useGrouping: false }).format(
-    new Date().getFullYear(),
-  )
+  const year = formatYear(new Date().getFullYear(), lang)
   const columns = [
     {
       title: t.footer.shop,

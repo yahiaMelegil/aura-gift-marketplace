@@ -45,6 +45,8 @@ Node runs only inside Docker through the `dnode` script (node:24-alpine, run fro
 ## Brand (keep identical to the original AURA prototype)
 - burgundy #67162D, champagne #D2AC86, cream #FCF6EC, ink #34232A (Tailwind theme tokens in `frontend/src/index.css`).
 - Currency is the shekel (₪). Shipping 25 ₪, free from 500 ₪. Cash on delivery only.
+- The store is Palestinian: locale `ar-PS`, Latin digits (25) in both languages. Format every number through
+  `frontend/src/lib/format.ts`.
 - Old copy had `+966` and "Riyadh delivery": must be unified with ₪ when content is ported.
 
 ## Design reference
@@ -132,5 +134,7 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Mock data audit: occasion counts hidden until real data exists, numbers formatted with `ar-IL`.
 
 - Catalog: gift boxes page with category filter and the six ready-made boxes.
+
+- Numbers: one formatter with `ar-PS` and explicit Latin digits.
 
 Next: box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
