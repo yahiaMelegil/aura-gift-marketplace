@@ -20,6 +20,7 @@ Monorepo: `frontend/` (Vite + React + TS + Tailwind v4 SPA), `backend/` (Laravel
 - Never fake commit dates, authors or history. The history must stay truthful.
 - Commit identity comes from the global git config. Do not change it.
 - Never commit secrets. `.env` is ignored; only `.env.example` is committed.
+- At the end of every task, update the "Done so far" section (inside the task's own PR).
 
 ## Running Node tools (no local Node)
 Node runs only inside Docker through the `dnode` script (node:24-alpine, run from the folder to mount).
@@ -35,6 +36,28 @@ Node runs only inside Docker through the `dnode` script (node:24-alpine, run fro
 - Currency is the shekel (₪). Shipping 25 ₪, free from 500 ₪. Cash on delivery only.
 - Old copy had `+966` and "Riyadh delivery": must be unified with ₪ when content is ported.
 
+## Design reference
+The frontend reuses the final design of the old Next.js version (after the v2.1 changes), kept locally in
+`_reference/aura-next-v2`. It is excluded from Git: **never commit it and never edit it** (read only).
+
+1. Port the design faithfully: colors, fonts, CSS (`aura-ui.css`, `aura-scenes.css`), motion and scenes
+   (curtain intro, gift-arch, 3D tilt cards, price tags, two-way scroll reveal, UnwrapStage, custom cursor).
+2. Write new code in `frontend/`; do not copy files as they are. Replace Next features:
+   `next/link` -> router `Link`, `next/image` -> `img`, `useRouter`/`usePathname` -> `useNavigate`/`useLocation`,
+   Server Components -> `useQuery`, `generateMetadata` -> dynamic document title.
+3. Ignore the old backend wiring (`lib/api.ts`, auth, checkout, admin). The backend is rebuilt in Laravel.
+4. Port in parts, one Issue + branch + PR per section: layout and header, home, catalog, box builder,
+   cart, about, contact.
+
+### Colors
+burgundy `#67162D`, champagne `#D2AC86`, cream `#FCF6EC`, ink `#34232A`.
+
+### Fonts
+Fraunces (opsz; 300/400/500), Amiri (400/700), IBM Plex Sans Arabic (300/400/500/600).
+
+Note: the base theme the reference CSS builds on (`--primary`, `--secondary`, font mapping, ...) lives in the
+original project's `src/index.css`, which is not inside `_reference/`. It is needed before porting sections.
+
 ## Decisions
 - Frontend: Vite + React Router + TanStack Query + react-hook-form + zod + Vitest. Tailwind v4.
 - Backend: Laravel latest, REST under `/api/v1`, MySQL, Sanctum Bearer tokens, Pest, Pint, Larastan.
@@ -45,6 +68,9 @@ Node runs only inside Docker through the `dnode` script (node:24-alpine, run fro
 1 Frontend SPA, 2 Docker, 3 Backend API, 4 Integration, 5 Quality and CI, 6 Release v1.0.0.
 
 ## Done so far
-Repo setup, Vite scaffold, Tailwind brand theme, Prettier, Vitest (Issue #2 closed).
-Not started: CI workflow for the frontend (no issue created yet, create it first).
-Next after CI: Issue #3 language routing (React Router, i18n ar/en, RTL/LTR), Issue #4 Docker Compose for the frontend.
+- Repo setup, Vite scaffold, Tailwind brand theme, Prettier, Vitest (Issue #2 closed).
+- Frontend CI on GitHub Actions: format check, lint, test, build (Issue #11 closed).
+  CI work belongs to the milestone "Phase 1: Frontend SPA".
+
+Next: Issue #3 language routing (placeholder content), then port the design section by section,
+and Issue #4 Docker Compose for the frontend.
