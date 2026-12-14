@@ -65,6 +65,16 @@ export const en: Dictionary = {
     featuredEyebrow: 'The edit',
     featuredTitle: 'Boxes, ready to give',
     viewAll: 'All boxes',
+    occasionsTitle: 'A box for every occasion',
+    atelierEyebrow: 'From the atelier',
+    atelierTitle: 'Every ribbon is tied by hand.',
+    atelierBody:
+      'In our small atelier, each gift passes through at least two pairs of hands before it leaves. We choose the paper, fold the tissue, write the card, then close the lid, quietly.',
+    atelierCta: 'Our story',
+    brandEyebrow: 'The world of AURA',
+    brandTitle: 'One brand. Details worth keeping.',
+    brandBody:
+      'AURA is one premium brand, brought to you by one company with a shared care for every detail. Gifts & Gift Boxes is our first collection, with new product categories to follow in the same AURA spirit.',
     noteTo: 'For Mama,',
     noteBody: 'For making everything softer.',
   },

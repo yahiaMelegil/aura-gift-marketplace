@@ -171,6 +171,12 @@
   }
 }
 
+@keyframes scene-bw {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 @layer components {
   /* ---------------------------------------------------------------- Curtain */
   .curtain {
@@ -577,10 +583,140 @@
     height: 2rem;
     background: hsl(var(--primary));
   }
+
+  /* --------------------------------------------------------- Page ribbon */
+  .page-ribbon path {
+    fill: none;
+    stroke: hsl(var(--secondary));
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .page-ribbon .ghost {
+    stroke-opacity: 0.18;
+    stroke-dasharray: 2 7;
+  }
+
+  /* --------------------------------------------------- Occasions: floating preview */
+  .occ-preview {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 45;
+    width: 15rem;
+    aspect-ratio: 4 / 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-luxe);
+    will-change: transform;
+  }
+  .occ-preview[data-on='true'] {
+    opacity: 1;
+  }
+  .occ-preview .frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 3px;
+    box-shadow: var(--shadow-luxe-lg);
+    background: hsl(var(--card));
+    padding: 0.45rem;
+  }
+  .occ-preview .frame > span {
+    position: absolute;
+    inset: 0.45rem;
+    border-radius: 2px;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(1.08);
+    transition:
+      opacity 0.6s var(--ease-luxe),
+      transform 1s var(--ease-luxe);
+  }
+  .occ-preview .frame > span.is-active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .occ-row .occ-name {
+    transition:
+      transform 0.9s var(--ease-luxe),
+      color 0.5s;
+  }
+  .occ-list:hover .occ-row:not(:hover) {
+    opacity: 0.35;
+  }
+  .occ-row {
+    transition: opacity 0.5s var(--ease-luxe);
+  }
+
+  /* ------------------------------------------------------ Scroll-filled text */
+  .scroll-text .w {
+    transition: color 0.6s var(--ease-silk);
+  }
+  .scroll-text[data-armed='true'] .w {
+    color: hsl(var(--foreground) / 0.16);
+  }
+  .scroll-text[data-armed='true'] .w.on {
+    color: hsl(var(--foreground));
+  }
+
+  /* --------------------------------------------------------- Giant type band */
+  .bigword {
+    overflow: hidden;
+    user-select: none;
+  }
+  .bw-track {
+    display: flex;
+    width: max-content;
+    white-space: nowrap;
+    animation: scene-bw 60s linear infinite;
+  }
+  .bw-track.rev {
+    animation-direction: reverse;
+    animation-duration: 75s;
+  }
+  .bw-text {
+    font-size: clamp(5.5rem, 17vw, 16rem);
+    line-height: 1.02;
+    padding-inline: 1.5rem;
+    color: transparent;
+    -webkit-text-stroke: 1px hsl(var(--primary) / 0.4);
+  }
+  .bw-text.fill {
+    -webkit-text-stroke: 0;
+    background: linear-gradient(120deg, #b98a5e, #f1dcc2 45%, #d2ac86 60%, #b98a5e);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .bw-dot {
+    align-self: center;
+    width: clamp(0.8rem, 1.6vw, 1.4rem);
+    height: clamp(0.8rem, 1.6vw, 1.4rem);
+    transform: rotate(45deg);
+    background: hsl(var(--secondary));
+  }
+
+  /* -------------------------------------------------------------- Spotlight */
+  .spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease-luxe);
+    background: radial-gradient(
+      520px circle at var(--mx, 50%) var(--my, 50%),
+      hsl(var(--secondary) / 0.2),
+      transparent 60%
+    );
+  }
+  .spotlight[data-lit='true']::before {
+    opacity: 1;
+  }
 }
 
 @media (hover: none), (pointer: coarse) {
-  .cursor {
+  .cursor,
+  .occ-preview {
     display: none !important;
   }
 }
@@ -604,5 +740,8 @@
   }
   .stage .card-script {
     stroke-dashoffset: 0 !important;
+  }
+  .bw-track {
+    animation: none !important;
   }
 }

@@ -53,3 +53,16 @@ describe('featured boxes', () => {
     expect(screen.getByText('Added to cart')).toBeInTheDocument()
   })
 })
+
+describe('story sections', () => {
+  it('lists the occasions and links to the story, without any testimonial', async () => {
+    renderAt('/en')
+
+    expect(await screen.findByRole('link', { name: /Birthdays/ })).toHaveAttribute(
+      'href',
+      '/en/gift-boxes',
+    )
+    expect(screen.getByRole('link', { name: 'Our story' })).toHaveAttribute('href', '/en/about')
+    expect(document.querySelector('blockquote')).toBeNull()
+  })
+})

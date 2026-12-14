@@ -633,6 +633,27 @@ html[dir='ltr'] {
     }
   }
 
+  /* ---------- Occasion rows ---------- */
+  .row-sweep {
+    position: relative;
+    isolation: isolate;
+  }
+  .row-sweep::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: hsl(var(--accent) / 0.6);
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    transition: transform 0.7s var(--ease-luxe);
+  }
+  @media (hover: hover) {
+    .row-sweep:hover::before {
+      transform: scaleY(1);
+    }
+  }
+
   /* ---------- Atmosphere ---------- */
   .hero-glow {
     background:

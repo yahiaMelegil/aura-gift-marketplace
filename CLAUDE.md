@@ -115,4 +115,7 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Home 2/3 (Issue #30): UnwrapStage, featured product cards (tilt, price tag), client-side cart store
   (`aura.cart.v1`) with header badge, mock catalog in `frontend/src/data` read through TanStack Query.
 
-Next: home 3/3, then catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
+- Home 3/3 (Issue #31): atelier with scroll-lit text, occasions list, type band, brand panel, page ribbon.
+  The made-up testimonial from the reference was removed on the owner's decision. Home is complete.
+
+Next: catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
