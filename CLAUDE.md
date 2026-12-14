@@ -55,8 +55,11 @@ burgundy `#67162D`, champagne `#D2AC86`, cream `#FCF6EC`, ink `#34232A`.
 ### Fonts
 Fraunces (opsz; 300/400/500), Amiri (400/700), IBM Plex Sans Arabic (300/400/500/600).
 
-Note: the base theme the reference CSS builds on (`--primary`, `--secondary`, font mapping, ...) lives in the
-original project's `src/index.css`, which is not inside `_reference/`. It is needed before porting sections.
+Headings: Fraunces then Amiri on `/en`, Amiri alone on `/ar`. Body: IBM Plex Sans Arabic.
+
+The base theme the reference CSS builds on (HSL tokens such as `--primary` and `--secondary`, radius,
+grain overlay, `eyebrow`, `gold-rule`, marquee) is not in `_reference/`. It is in the original project at
+`artifacts/aura/src/index.css`, outside this repo (read only). Port it with the layout section.
 
 ## Decisions
 - Frontend: Vite + React Router + TanStack Query + react-hook-form + zod + Vitest. Tailwind v4.
@@ -72,5 +75,8 @@ original project's `src/index.css`, which is not inside `_reference/`. It is nee
 - Frontend CI on GitHub Actions: format check, lint, test, build (Issue #11 closed).
   CI work belongs to the milestone "Phase 1: Frontend SPA".
 
-Next: Issue #3 language routing (placeholder content), then port the design section by section,
-and Issue #4 Docker Compose for the frontend.
+- Language routing (Issue #3): React Router, `/:lang` (ar default, en), own dictionary in
+  `frontend/src/i18n`, RTL/LTR on `<html>`, self-hosted fonts. Header and pages are placeholders.
+
+Next: port the design section by section (layout and header first), and Issue #4 Docker Compose
+for the frontend.
