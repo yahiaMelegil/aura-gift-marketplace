@@ -28,8 +28,20 @@ export const en: Dictionary = {
   },
   home: {
     title: 'AURA | Gifts & Gift Boxes',
-    heading: 'AURA',
-    lead: 'The gift store is being built.',
+    eyebrow: 'AURA Gifts & Gift Boxes',
+    title1: 'A gift meant',
+    title2: 'to be opened slowly.',
+    lead: 'A gifting house that chooses every piece with care and wraps it like a letter. Ready boxes, or one you compose yourself in three steps.',
+    ctaBuild: 'Build your box',
+    ctaShop: 'Browse gift boxes',
+    marquee: [
+      'Wrapped by hand',
+      'Handwritten cards',
+      'Free shipping from 500 ₪',
+      'Every detail chosen by AURA',
+    ],
+    noteTo: 'For Mama,',
+    noteBody: 'For making everything softer.',
   },
   notFound: {
     title: 'Page not found | AURA',

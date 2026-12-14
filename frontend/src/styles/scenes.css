@@ -41,6 +41,52 @@
   }
 }
 
+@keyframes scene-cover-lift {
+  to {
+    transform: translate3d(0, -101%, 0);
+  }
+}
+@keyframes scene-untie-v {
+  to {
+    transform: scaleY(0);
+  }
+}
+@keyframes scene-untie-h {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes scene-untie-bow {
+  0% {
+    transform: translate(-50%, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  28% {
+    transform: translate(-50%, 0) scale(1.07) rotate(-3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -70%) scale(0.55) rotate(-24deg);
+    opacity: 0;
+  }
+}
+@keyframes scene-ink {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes scene-ink-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 @layer components {
   /* ---------------------------------------------------------------- Curtain */
   .curtain {
@@ -146,6 +192,73 @@
     height: 1.7rem;
     margin: -0.85rem 0 0 -0.85rem;
   }
+
+  /* ------------------------------------------------- Hero: ribbon that unties */
+  .gift-arch {
+    position: relative;
+  }
+  .ribbon-clip {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .wrap-cover {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(45deg, rgba(210, 172, 134, 0.09) 0 1px, transparent 1px 15px),
+      radial-gradient(120% 80% at 30% 10%, #7d1d38, #67162d 55%, #4f1024);
+    animation: scene-cover-lift 1.5s var(--ease-silk) calc(var(--intro, 0s) + 1.25s) both;
+  }
+  .ribbon-band {
+    z-index: 1;
+    position: absolute;
+    background: linear-gradient(90deg, #b98a5e 0%, #f1dcc2 42%, #d2ac86 58%, #b98a5e 100%);
+    box-shadow: 0 0 24px rgba(52, 35, 42, 0.25);
+  }
+  .ribbon-v {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 14%;
+    margin-left: -7%;
+    transform-origin: bottom center;
+    animation: scene-untie-v 1.5s var(--ease-luxe) calc(var(--intro, 0s) + 0.55s) both;
+  }
+  .ribbon-h {
+    left: 0;
+    right: 0;
+    top: 58%;
+    height: 11%;
+    transform-origin: right center;
+    background: linear-gradient(180deg, #b98a5e 0%, #f1dcc2 42%, #d2ac86 58%, #b98a5e 100%);
+    animation: scene-untie-h 1.3s var(--ease-luxe) calc(var(--intro, 0s) + 0.35s) both;
+  }
+  html[dir='rtl'] .ribbon-h {
+    transform-origin: left center;
+  }
+  .bow {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: -9%;
+    width: 50%;
+    pointer-events: none;
+    transform: translate(-50%, 0);
+    filter: drop-shadow(0 10px 14px rgba(52, 35, 42, 0.3));
+    animation: scene-untie-bow 1.2s var(--ease-luxe) calc(var(--intro, 0s) + 0.15s) both;
+  }
+
+  /* Handwritten note: the ink "writes" itself across the line */
+  .ink {
+    animation: scene-ink 1.8s var(--ease-silk) calc(var(--intro, 0s) + var(--d, 0ms)) both;
+  }
+  html[dir='rtl'] .ink {
+    animation-name: scene-ink-rtl;
+  }
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -156,6 +269,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .curtain {
+    display: none;
+  }
+  .ink {
+    animation: none !important;
+    clip-path: none !important;
+  }
+  .ribbon-clip,
+  .bow {
     display: none;
   }
 }
