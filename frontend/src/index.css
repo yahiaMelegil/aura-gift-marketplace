@@ -6,9 +6,13 @@
   --color-cream: #fcf6ec;
   --color-ink: #34232a;
 
-  /* Fraunces has no Arabic glyphs, so Arabic headings fall through to Amiri. */
   --font-display: 'Fraunces Variable', 'Amiri', serif;
   --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+/* As in the original theme: Arabic pages use Amiri alone for headings. */
+html[lang='ar'] {
+  --font-display: 'Amiri', serif;
 }
 
 body {
