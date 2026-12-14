@@ -101,7 +101,9 @@ function OccasionList({ rows }: { rows: Occasion[] }) {
                 </span>
               </span>
               <span className="flex items-center gap-4 text-sm text-muted-foreground">
-                <span className="tabular">{formatNumber(row.count, lang)}</span>
+                {row.count !== undefined && (
+                  <span className="tabular">{formatNumber(row.count, lang)}</span>
+                )}
                 <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border transition-all duration-500 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
                   <ArrowUpRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
                 </span>

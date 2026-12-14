@@ -62,6 +62,8 @@ describe('story sections', () => {
       'href',
       '/en/gift-boxes',
     )
+    // No made-up totals next to the occasions: only the index and the name.
+    expect(screen.getByRole('link', { name: /Birthdays/ })).toHaveTextContent(/^01Birthdays$/)
     expect(screen.getByRole('link', { name: 'Our story' })).toHaveAttribute('href', '/en/about')
     expect(document.querySelector('blockquote')).toBeNull()
   })
