@@ -680,6 +680,38 @@ html[dir='ltr'] {
     color: transparent;
   }
 
+  /* ---------- Form fields ---------- */
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    border-radius: 0.5rem;
+    border: 1px solid hsl(var(--input));
+    background: hsl(var(--card));
+    padding: 0.7rem 1rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    outline: none;
+    transition:
+      border-color 0.35s var(--ease-silk),
+      box-shadow 0.45s var(--ease-luxe),
+      background-color 0.35s;
+  }
+  .field::placeholder {
+    color: hsl(var(--muted-foreground) / 0.7);
+  }
+  .field:hover {
+    border-color: hsl(var(--secondary));
+  }
+  .field:focus-visible {
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.1);
+    outline: none;
+  }
+  .field[aria-invalid='true'] {
+    border-color: hsl(var(--destructive));
+    box-shadow: 0 0 0 4px hsl(var(--destructive) / 0.08);
+  }
+
   /* ---------- Mobile: sticky action bar safe area ---------- */
   .safe-bottom {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));

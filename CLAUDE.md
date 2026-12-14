@@ -137,4 +137,6 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 
 - Numbers: one formatter with `ar-PS` and explicit Latin digits.
 
-Next: box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
+- Box builder: four steps with a saved draft (`aura.builder.v1`); the price appears only at the review step.
+
+Next: cart, about, contact. Issue #4 Docker Compose for the frontend.
