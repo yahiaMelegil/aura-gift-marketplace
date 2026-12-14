@@ -129,4 +129,6 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 
 - Safety (Issue #35): `.githooks/pre-push`, deny rules rewritten in the documented syntax.
 
-Next: hide the mock occasion counts, audit mock data, then catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
+- Mock data audit: occasion counts hidden until real data exists, numbers formatted with `ar-IL`.
+
+Next: catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.

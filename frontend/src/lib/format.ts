@@ -11,7 +11,7 @@ export function formatMoney(amount: number, lang: Lang) {
 }
 
 export function formatNumber(value: number, lang: Lang, minimumIntegerDigits = 1) {
-  return new Intl.NumberFormat(lang === 'ar' ? 'ar-SA-u-nu-arab' : 'en-US', {
+  return new Intl.NumberFormat(lang === 'ar' ? 'ar-IL-u-nu-arab' : 'en-US', {
     minimumIntegerDigits,
   }).format(value)
 }
