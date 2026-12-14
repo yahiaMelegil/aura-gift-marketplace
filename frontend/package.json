@@ -18,6 +18,7 @@
     "@fontsource/amiri": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

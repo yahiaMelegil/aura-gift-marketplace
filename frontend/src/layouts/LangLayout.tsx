@@ -1,4 +1,6 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'react-router'
+import { queryClient } from '../app/queryClient'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { CustomCursor } from '../components/motion/CustomCursor'
@@ -15,9 +17,11 @@ export function LangLayout() {
   if (!isLang(lang)) return <Navigate to={`/${readPreferredLang()}`} replace />
 
   return (
-    <I18nProvider lang={lang}>
-      <Shell />
-    </I18nProvider>
+    <QueryClientProvider client={queryClient}>
+      <I18nProvider lang={lang}>
+        <Shell />
+      </I18nProvider>
+    </QueryClientProvider>
   )
 }
 

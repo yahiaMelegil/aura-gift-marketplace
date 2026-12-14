@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { useI18n } from '../../i18n/context'
 import { cn } from '../../lib/cn'
 import { Logo } from '../brand/Logo'
+import { CartBadge } from '../cart/CartBadge'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { MobileMenu } from './MobileMenu'
 import { NAV_LINKS } from './navigation'
@@ -73,6 +74,7 @@ export function SiteHeader() {
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-[#FCF6EC] transition-all duration-500 hover:scale-105 hover:bg-white/20"
             >
               <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
+              <CartBadge />
             </Link>
             <button
               ref={menuButton}
