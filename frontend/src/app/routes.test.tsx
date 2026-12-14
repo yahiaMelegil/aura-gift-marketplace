@@ -51,7 +51,7 @@ describe('language routing', () => {
   it('switches language, keeps the rest of the address and remembers the choice', async () => {
     const router = renderAt('/ar/some/page?q=1#top')
 
-    await userEvent.click(screen.getByRole('link', { name: 'English' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Switch to English' }))
 
     expect(router.state.location).toMatchObject({
       pathname: '/en/some/page',

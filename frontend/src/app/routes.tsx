@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { LangLayout } from '../layouts/LangLayout'
 import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { SectionPage } from '../pages/SectionPage'
 import { RootRedirect } from './RootRedirect'
 
 export const routes: RouteObject[] = [
@@ -11,6 +12,11 @@ export const routes: RouteObject[] = [
     Component: LangLayout,
     children: [
       { index: true, Component: HomePage },
+      { path: 'gift-boxes', element: <SectionPage section="boxes" /> },
+      { path: 'build-your-box', element: <SectionPage section="build" /> },
+      { path: 'cart', element: <SectionPage section="cart" /> },
+      { path: 'about', element: <SectionPage section="about" /> },
+      { path: 'contact', element: <SectionPage section="contact" /> },
       { path: '*', Component: NotFoundPage },
     ],
   },
