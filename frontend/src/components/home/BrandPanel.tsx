@@ -1,0 +1,38 @@
+import { Link } from 'react-router'
+import { useI18n } from '../../i18n/context'
+import { Magnetic } from '../motion/Magnetic'
+import { Reveal } from '../motion/Reveal'
+import { Spotlight } from '../motion/Spotlight'
+
+export function BrandPanel() {
+  const { lang, t } = useI18n()
+
+  return (
+    <section className="mx-auto max-w-7xl px-5 md:px-10">
+      <Reveal variant="zoom">
+        <Spotlight className="on-dark shadow-luxe-lg relative overflow-hidden rounded-sm bg-[hsl(var(--sidebar))] px-8 py-20 text-sidebar-foreground md:px-16 md:py-28">
+          <div
+            className="spin-slower pointer-events-none absolute -end-24 -top-24 h-80 w-80 rounded-full border border-dashed border-secondary/40"
+            aria-hidden="true"
+          />
+          <div
+            className="spin-slower-rev pointer-events-none absolute -end-10 -top-10 h-48 w-48 rounded-full border border-secondary/25"
+            aria-hidden="true"
+          />
+          <p className="eyebrow eyebrow-line relative !text-secondary">{t.home.brandEyebrow}</p>
+          <h2 className="font-display relative mt-5 max-w-xl text-4xl md:text-6xl">
+            {t.home.brandTitle}
+          </h2>
+          <p className="relative mt-6 max-w-lg leading-relaxed text-sidebar-foreground/75">
+            {t.home.brandBody}
+          </p>
+          <Magnetic className="relative mt-10">
+            <Link to={`/${lang}/contact`} className="btn btn-gold">
+              {t.nav.contact}
+            </Link>
+          </Magnetic>
+        </Spotlight>
+      </Reveal>
+    </section>
+  )
+}
