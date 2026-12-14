@@ -98,9 +98,10 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Repo setup, Vite scaffold, Tailwind brand theme, Prettier, Vitest (Issue #2 closed).
 - Frontend CI on GitHub Actions: format check, lint, test, build (Issue #11 closed).
   The CI runs on every pull request. CI work belongs to the milestone "Phase 1: Frontend SPA".
-
 - Language routing (Issue #3): React Router, `/:lang` (ar default, en), own dictionary in
   `frontend/src/i18n`, RTL/LTR on `<html>`, self-hosted fonts. Header and pages are placeholders.
 
-Next: port the design section by section (layout and header first), and Issue #4 Docker Compose
-for the frontend.
+- Layout 1/3 (Issue #16): base theme and shared UI styles in `frontend/src/styles`, tw-animate-css, `cn`.
+
+Next: layout 2/3 (header, footer, placeholder pages), 3/3 (motion), then home, catalog, box builder,
+cart, about, contact. Issue #4 Docker Compose for the frontend.

@@ -1,21 +1,12 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import './styles/theme.css';
+@import './styles/ui.css';
 
+/* Brand colors by name, for places that need the exact hex. */
 @theme {
   --color-burgundy: #67162d;
   --color-champagne: #d2ac86;
   --color-cream: #fcf6ec;
   --color-ink: #34232a;
-
-  --font-display: 'Fraunces Variable', 'Amiri', serif;
-  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-}
-
-/* As in the original theme: Arabic pages use Amiri alone for headings. */
-html[lang='ar'] {
-  --font-display: 'Amiri', serif;
-}
-
-body {
-  background-color: var(--color-cream);
-  color: var(--color-ink);
 }

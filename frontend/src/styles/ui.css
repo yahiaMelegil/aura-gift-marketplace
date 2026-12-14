@@ -1,0 +1,604 @@
+/*
+ * Motion, depth and interaction layer, ported from the design reference (aura-ui.css).
+ * Section styles (product card, steps, occasions, form fields) are added with their sections.
+ */
+
+:root {
+  /* Motion language: long, soft deceleration. Nothing bounces, nothing snaps. */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Burgundy-tinted depth (the original theme ships fully transparent shadows) */
+  --shadow-luxe-sm: 0 1px 2px rgba(52, 35, 42, 0.06), 0 6px 14px -6px rgba(103, 22, 45, 0.18);
+  --shadow-luxe: 0 2px 4px rgba(52, 35, 42, 0.05), 0 16px 36px -14px rgba(103, 22, 45, 0.28);
+  --shadow-luxe-lg: 0 4px 10px rgba(52, 35, 42, 0.05), 0 36px 70px -28px rgba(103, 22, 45, 0.45);
+  --intro: 1.35s; /* curtain duration on a hard page load; zeroed after the first client navigation */
+  --gold-glow: 0 0 0 1px rgba(210, 172, 134, 0.45), 0 18px 40px -18px rgba(210, 172, 134, 0.55);
+}
+
+/* ---------- Base refinements ---------- */
+html[data-nav] {
+  --intro: 0s;
+}
+html {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--secondary)) hsl(var(--background));
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+[id] {
+  scroll-margin-top: 6rem;
+}
+h1,
+h2,
+h3,
+.font-display {
+  text-wrap: balance;
+}
+p,
+li,
+blockquote {
+  text-wrap: pretty;
+}
+img {
+  -webkit-user-drag: none;
+}
+::selection {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* The grain overlay was 5%; slightly softer reads richer and cheaper to paint */
+body::after {
+  opacity: 0.035 !important;
+}
+
+/* Arabic typography: no synthetic italics, taller line boxes so marks never clip */
+html[lang='ar'] .italic {
+  font-style: normal;
+}
+html[lang='ar'] .font-display {
+  line-height: 1.32;
+}
+html[lang='ar'] h1.font-display {
+  line-height: 1.28;
+}
+html[lang='ar'] .tabular {
+  font-variant-numeric: normal;
+}
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Dark surfaces get a champagne focus ring (burgundy ring is invisible there) */
+.on-dark :focus-visible,
+header :focus-visible {
+  outline-color: hsl(var(--secondary));
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes aura-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aura-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes aura-mask {
+  from {
+    transform: translate3d(0, 160%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes aura-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes aura-kenburns {
+  from {
+    scale: 1.16;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes aura-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes aura-spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes aura-page {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aura-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes aura-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes aura-price {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aura-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- Scroll reveal (progressive enhancement; see components/motion/Reveal.tsx)
+   Content is visible by default. JS only hides what is below the fold and
+   then reveals it, so no-JS, crawlers and reduced-motion users see everything. */
+[data-reveal='hidden'] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y, 32px), 0);
+  will-change: opacity, transform;
+}
+/* Scrolling back UP: the element arrives from above, so the entrance plays in reverse. */
+[data-reveal='hidden'][data-reveal-from='top'] {
+  transform: translate3d(0, calc(var(--reveal-y, 32px) * -1), 0);
+}
+[data-reveal='hidden'][data-reveal-variant='fade'] {
+  transform: none;
+}
+[data-reveal='hidden'][data-reveal-variant='side'] {
+  transform: translate3d(calc(var(--reveal-x, 40px) * var(--dir, 1)), 0, 0);
+}
+[data-reveal='hidden'][data-reveal-variant='side'][data-reveal-from='top'] {
+  transform: translate3d(calc(var(--reveal-x, 40px) * var(--dir, 1) * -1), 0, 0);
+}
+[data-reveal='hidden'][data-reveal-variant='zoom'] {
+  transform: scale(0.94);
+}
+[data-reveal='hidden'][data-reveal-variant='zoom'][data-reveal-from='top'] {
+  transform: scale(1.05);
+}
+html[dir='rtl'] {
+  --dir: -1;
+}
+html[dir='ltr'] {
+  --dir: 1;
+}
+/* The transition list also covers colour and shadow so hover states on the same element still animate. */
+[data-reveal='shown'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 1s var(--ease-luxe) var(--reveal-delay, 0ms),
+    transform 1.2s var(--ease-luxe) var(--reveal-delay, 0ms),
+    box-shadow 0.5s var(--ease-luxe),
+    background-color 0.4s var(--ease-luxe),
+    border-color 0.4s var(--ease-luxe),
+    color 0.4s var(--ease-luxe);
+}
+
+/* Anything interactive eases between states instead of snapping. Tailwind's own transition utilities still win. */
+@layer base {
+  a,
+  button,
+  [role='button'],
+  summary,
+  input,
+  select,
+  textarea,
+  label {
+    transition-property:
+      color, background-color, border-color, box-shadow, opacity, text-decoration-color, fill,
+      stroke;
+    transition-duration: 0.35s;
+    transition-timing-function: var(--ease-luxe);
+  }
+}
+
+/* Component-level classes live in the components layer so Tailwind utilities
+   (absolute, h-12, hidden, ...) can still override them on a per-element basis. */
+@layer components {
+  /* ---------- Eyebrow with growing gold rule ---------- */
+  .eyebrow-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .eyebrow-line::before {
+    content: '';
+    width: 2.75rem;
+    height: 1px;
+    background: hsl(var(--secondary));
+    transform-origin: left center;
+    animation: aura-line 1.4s var(--ease-luxe) calc(var(--intro, 0s) + 0.15s) both;
+  }
+  html[dir='rtl'] .eyebrow-line::before {
+    transform-origin: right center;
+  }
+
+  /* ---------- Load-in choreography (CSS only, works before hydration) ---------- */
+  .hero-fade {
+    animation: aura-rise 1.1s var(--ease-luxe) calc(var(--intro, 0s) + var(--d, 0ms)) both;
+  }
+  .hero-fade-soft {
+    animation: aura-fade 1.4s var(--ease-silk) calc(var(--intro, 0s) + var(--d, 0ms)) both;
+  }
+  /* Generous block padding: Arabic marks and descenders sit well outside the line box and were being clipped. */
+  .mask-line {
+    display: block;
+    overflow: hidden;
+    padding: 0.32em 0.12em 0.55em;
+    margin: -0.32em -0.12em -0.55em;
+  }
+  .mask-line > span {
+    display: block;
+    animation: aura-mask 1.25s var(--ease-luxe) calc(var(--intro, 0s) + var(--d, 0ms)) both;
+  }
+  .kenburns {
+    animation: aura-kenburns 2.8s var(--ease-luxe) var(--intro, 0s) both;
+  }
+  .page-enter {
+    animation: aura-page 0.75s var(--ease-luxe) both;
+  }
+  .spin-slow {
+    animation: aura-spin 38s linear infinite;
+  }
+  .spin-slower {
+    animation: aura-spin 90s linear infinite;
+  }
+  .spin-slower-rev {
+    animation: aura-spin-rev 120s linear infinite;
+  }
+  .animate-pop {
+    animation: aura-pop 0.55s var(--ease-luxe) both;
+  }
+  .animate-bump {
+    animation: aura-bump 0.5s var(--ease-luxe);
+  }
+  .animate-price {
+    animation: aura-price 0.5s var(--ease-luxe) both;
+  }
+  .skeleton {
+    background: linear-gradient(
+      100deg,
+      hsl(var(--muted)) 30%,
+      hsl(var(--accent) / 0.75) 50%,
+      hsl(var(--muted)) 70%
+    );
+    background-size: 200% 100%;
+    animation: aura-shimmer 1.8s linear infinite;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: 3rem;
+    padding-inline: 1.75rem;
+    border-radius: 999px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.6s var(--ease-luxe),
+      box-shadow 0.6s var(--ease-luxe),
+      background-color 0.4s var(--ease-silk),
+      color 0.4s var(--ease-silk),
+      border-color 0.4s var(--ease-silk),
+      opacity 0.3s;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    height: 2.75rem;
+    padding-inline: 1.4rem;
+    font-size: 0.9rem;
+  }
+  .btn .arrow {
+    transition: translate 0.6s var(--ease-luxe);
+  }
+
+  .btn-primary {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    box-shadow: var(--shadow-luxe-sm);
+  }
+  .btn-gold {
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+  .btn-primary::before,
+  .btn-gold::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      110deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.26) 50%,
+      transparent 65%
+    );
+    transform: translateX(-130%);
+    transition: transform 1s var(--ease-luxe);
+  }
+  .btn-outline {
+    border: 1px solid hsl(var(--foreground) / 0.22);
+    color: hsl(var(--foreground));
+    background: transparent;
+  }
+  .btn-outline::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: hsl(var(--primary));
+    transform: translateY(102%);
+    transition: transform 0.7s var(--ease-luxe);
+  }
+  .btn-ghost {
+    color: hsl(var(--foreground) / 0.8);
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-luxe);
+      transform: translateY(-2px);
+    }
+    .btn-primary:hover:not(:disabled)::before,
+    .btn-gold:hover:not(:disabled)::before {
+      transform: translateX(130%);
+    }
+    .btn-gold:hover:not(:disabled) {
+      box-shadow: var(--gold-glow);
+      transform: translateY(-2px);
+    }
+    .btn-outline:hover {
+      border-color: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+    }
+    .btn-outline:hover::before {
+      transform: translateY(0);
+    }
+    .btn-ghost:hover {
+      color: hsl(var(--primary));
+    }
+    .btn:hover .arrow {
+      translate: 3px -3px;
+    }
+    html[dir='rtl'] .btn:hover .arrow {
+      translate: -3px -3px;
+    }
+  }
+
+  /* ---------- Text link with drawing underline ---------- */
+  .link-line {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.3rem;
+  }
+  .link-line::before,
+  .link-line::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+  }
+  .link-line::before {
+    opacity: 0.28;
+  }
+  .link-line::after {
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.7s var(--ease-luxe);
+  }
+  html[dir='rtl'] .link-line::after {
+    transform-origin: left center;
+  }
+  @media (hover: hover) {
+    .link-line:hover::after {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+    html[dir='rtl'] .link-line:hover::after {
+      transform-origin: right center;
+    }
+    .link-line:hover .arrow {
+      translate: 3px -3px;
+    }
+    html[dir='rtl'] .link-line:hover .arrow {
+      translate: -3px -3px;
+    }
+  }
+  .link-line .arrow {
+    transition: translate 0.6s var(--ease-luxe);
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    border-bottom: 1px solid rgba(210, 172, 134, 0.18);
+    transition: box-shadow 0.5s var(--ease-luxe);
+  }
+  .site-header[data-scrolled='true'] {
+    box-shadow: 0 14px 34px -18px rgba(20, 6, 12, 0.65);
+  }
+  .site-header .header-inner {
+    transition: height 0.5s var(--ease-luxe);
+  }
+  .nav-link {
+    position: relative;
+    padding-block: 0.5rem;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: hsl(var(--secondary));
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.6s var(--ease-luxe);
+  }
+  html[dir='rtl'] .nav-link::after {
+    transform-origin: left center;
+  }
+  .nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+  @media (hover: hover) {
+    .nav-link:hover::after {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+    html[dir='rtl'] .nav-link:hover::after {
+      transform-origin: right center;
+    }
+  }
+  .scroll-progress {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    z-index: 70;
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, hsl(var(--secondary)), #f1dcc2);
+  }
+  html[dir='rtl'] .scroll-progress {
+    transform-origin: right center;
+  }
+
+  /* ---------- Marquee ---------- */
+  .marquee {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  }
+  .marquee:hover .animate-marquee {
+    animation-play-state: paused;
+  }
+
+  /* ---------- Atmosphere ---------- */
+  .hero-glow {
+    background:
+      radial-gradient(60% 55% at 85% 20%, hsl(var(--secondary) / 0.28), transparent 70%),
+      radial-gradient(50% 50% at 5% 90%, hsl(var(--primary) / 0.07), transparent 70%);
+  }
+  .shadow-luxe-sm {
+    box-shadow: var(--shadow-luxe-sm);
+  }
+  .shadow-luxe {
+    box-shadow: var(--shadow-luxe);
+  }
+  .shadow-luxe-lg {
+    box-shadow: var(--shadow-luxe-lg);
+  }
+  .gold-text {
+    background: linear-gradient(120deg, #b98a5e, #f1dcc2 45%, #d2ac86 60%, #b98a5e);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---------- Mobile: sticky action bar safe area ---------- */
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- Reduced motion: respect the user, keep everything visible ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .animate-marquee,
+  .animate-float,
+  .spin-slow,
+  .spin-slower,
+  .spin-slower-rev {
+    animation: none !important;
+  }
+}
