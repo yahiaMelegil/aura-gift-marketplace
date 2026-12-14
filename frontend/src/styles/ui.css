@@ -654,6 +654,10 @@ html[dir='ltr'] {
     }
   }
 
+  .filter-item {
+    animation: aura-rise 0.8s var(--ease-luxe) both;
+  }
+
   /* ---------- Atmosphere ---------- */
   .hero-glow {
     background:

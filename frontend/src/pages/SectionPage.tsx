@@ -2,7 +2,7 @@ import { useDocumentTitle } from '../app/useDocumentTitle'
 import { PageIntro } from '../components/brand/PageIntro'
 import { useI18n } from '../i18n/context'
 
-type Section = 'boxes' | 'build' | 'cart' | 'about' | 'contact'
+type Section = 'build' | 'cart' | 'about' | 'contact'
 
 // Placeholder until each section is ported from the design reference.
 export function SectionPage({ section }: { section: Section }) {
