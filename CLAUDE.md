@@ -72,5 +72,8 @@ original project's `src/index.css`, which is not inside `_reference/`. It is nee
 - Frontend CI on GitHub Actions: format check, lint, test, build (Issue #11 closed).
   CI work belongs to the milestone "Phase 1: Frontend SPA".
 
-Next: Issue #3 language routing (placeholder content), then port the design section by section,
-and Issue #4 Docker Compose for the frontend.
+- Language routing (Issue #3): React Router, `/:lang` (ar default, en), own dictionary in
+  `frontend/src/i18n`, RTL/LTR on `<html>`, self-hosted fonts. Header and pages are placeholders.
+
+Next: port the design section by section (layout and header first), and Issue #4 Docker Compose
+for the frontend.

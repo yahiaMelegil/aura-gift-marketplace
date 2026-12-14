@@ -5,6 +5,10 @@
   --color-champagne: #d2ac86;
   --color-cream: #fcf6ec;
   --color-ink: #34232a;
+
+  /* Fraunces has no Arabic glyphs, so Arabic headings fall through to Amiri. */
+  --font-display: 'Fraunces Variable', 'Amiri', serif;
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
 body {
