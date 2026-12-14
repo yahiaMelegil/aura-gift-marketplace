@@ -3,6 +3,13 @@ export type Bi = { ar: string; en: string }
 
 export type Category = 'celebration' | 'thanks' | 'wellness' | 'corporate'
 
+export const categories: { id: Category; label: Bi }[] = [
+  { id: 'celebration', label: { ar: 'احتفال', en: 'Celebration' } },
+  { id: 'thanks', label: { ar: 'شكر وامتنان', en: 'Thank you' } },
+  { id: 'wellness', label: { ar: 'راحة واسترخاء', en: 'Wellness' } },
+  { id: 'corporate', label: { ar: 'الشركات', en: 'Corporate' } },
+]
+
 export type Product = {
   id: string
   name: Bi
@@ -76,6 +83,31 @@ export const products: Product[] = [
     price: 890,
     image: '/images/box-pearl.jpg',
     category: 'celebration',
+    brand,
+  },
+  {
+    id: 'quiet-hours',
+    name: { ar: 'ساعات هادئة', en: 'Quiet Hours' },
+    description: {
+      ar: 'شمعة، أملاح استحمام، وشاي أعشاب.',
+      en: 'A candle, bath salts, and herbal tea.',
+    },
+    price: 340,
+    image: '/images/hero.jpg',
+    category: 'wellness',
+    brand,
+  },
+  {
+    id: 'the-atelier',
+    name: { ar: 'صندوق المشغل', en: 'The Atelier Box' },
+    description: {
+      ar: 'تشكيلة موسمية يختارها فريقنا بنفسه.',
+      en: 'A seasonal selection, chosen by our team.',
+    },
+    price: 545,
+    image: '/images/atelier.jpg',
+    category: 'thanks',
+    tag: { ar: 'إصدار محدود', en: 'Limited' },
     brand,
   },
 ]

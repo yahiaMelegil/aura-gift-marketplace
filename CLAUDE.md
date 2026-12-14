@@ -131,4 +131,6 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 
 - Mock data audit: occasion counts hidden until real data exists, numbers formatted with `ar-IL`.
 
-Next: catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
+- Catalog: gift boxes page with category filter and the six ready-made boxes.
+
+Next: box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.

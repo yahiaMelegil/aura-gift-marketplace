@@ -19,6 +19,11 @@ export const en: Dictionary = {
     mobile: 'Mobile',
   },
   catalog: {
+    eyebrow: 'The collection',
+    title: 'Gift Boxes',
+    lead: 'Complete boxes, wrapped and ready to give.',
+    all: 'All',
+    empty: 'No boxes in this category yet.',
     add: 'Add to cart',
     added: 'Added to cart',
     saveFailed: 'Could not save, retry',
