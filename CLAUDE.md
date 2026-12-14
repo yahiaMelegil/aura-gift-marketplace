@@ -22,6 +22,15 @@ Monorepo: `frontend/` (Vite + React + TS + Tailwind v4 SPA), `backend/` (Laravel
 - Never commit secrets. `.env` is ignored; only `.env.example` is committed.
 - At the end of every task, update the "Done so far" section (inside the task's own PR).
 
+## Protection against dangerous commands
+- After every clone or new setup the **owner** runs `git config core.hooksPath .githooks`.
+  Claude never changes git config.
+- The real protection is `.githooks/pre-push`: it refuses pushes to `main` and pushes that rewrite history.
+  It does not cover `git reset --hard`, `git config` or recursive deletes, and `--no-verify` skips it
+  (never use that flag).
+- The deny rules in `.claude/settings.json` are **not reliable**: in one session none of them applied, in a
+  later one they did. Do not count on them, and never work around a denial.
+
 ## Running Node tools (no local Node)
 Node runs only inside Docker through the `dnode` script (node:24-alpine, run from the folder to mount).
 - Always run from `frontend/`: `cd frontend && dnode npm run lint`
@@ -118,4 +127,6 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Home 3/3 (Issue #31): atelier with scroll-lit text, occasions list, type band, brand panel, page ribbon.
   The made-up testimonial from the reference was removed on the owner's decision. Home is complete.
 
-Next: catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.
+- Safety (Issue #35): `.githooks/pre-push`, deny rules rewritten in the documented syntax.
+
+Next: hide the mock occasion counts, audit mock data, then catalog, box builder, cart, about, contact. Issue #4 Docker Compose for the frontend.

@@ -1,0 +1,46 @@
+#!/bin/sh
+# Refuses pushes to main and pushes that rewrite history.
+# Git runs this before every push and passes one line per ref on stdin:
+#   <local ref> <local sha> <remote ref> <remote sha>
+# Enable once per clone: see CLAUDE.md.
+
+refused=0
+
+refuse() {
+  refused=1
+  printf '\n✖ تم رفض الـ push: %s\n  السبب: %s\n' "$1" "$2" >&2
+}
+
+# An all-zero sha means "does not exist": a new ref (remote) or a deletion (local).
+exists() {
+  case "$1" in
+    *[!0]*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$remote_ref" ] || continue
+
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    refuse "$remote_ref" "ممنوع الـ push المباشر على main. اعمل فرع جديد وافتح Pull Request."
+    continue
+  fi
+
+  # New refs and branch deletions rewrite nothing.
+  exists "$remote_sha" && exists "$local_sha" || continue
+
+  case "$remote_ref" in
+    refs/tags/*)
+      refuse "$remote_ref" "تغيير tag منشور هو إعادة كتابة للتاريخ. اعمل tag باسم جديد."
+      continue
+      ;;
+  esac
+
+  # Also fails when the remote commit is unknown locally, which is refused to be safe.
+  if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+    refuse "$remote_ref" "هذا force push: رح يمحي commits موجودة على GitHub. اعمل git pull أولاً، أو ارفع على فرع جديد."
+  fi
+done
+
+exit "$refused"
