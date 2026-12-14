@@ -37,8 +37,21 @@ Node runs only inside Docker through the `dnode` script (node:24-alpine, run fro
 - Old copy had `+966` and "Riyadh delivery": must be unified with ₪ when content is ported.
 
 ## Design reference
-The frontend reuses the final design of the old Next.js version (after the v2.1 changes), kept locally in
-`_reference/aura-next-v2`. It is excluded from Git: **never commit it and never edit it** (read only).
+The frontend reuses the final design of the old Next.js version (after the v2.1 changes). The design is
+three layers plus the components, all kept locally in `_reference/`:
+
+1. `_reference/aura-src-theme/index.css` - base theme (tokens, grain, `eyebrow`, `gold-rule`, marquee).
+2. `_reference/aura-next-v2/app/aura-ui.css` - motion, depth and interaction layer.
+3. `_reference/aura-next-v2/app/aura-scenes.css` - scenes (curtain, arch, cursor, ...).
+
+Components are in `_reference/aura-next-v2/components`, images in `_reference/aura-assets/public`.
+`_reference/` is excluded from Git: **never commit it and never edit it** (read only). Read only from
+`_reference/`, never from `/mnt/d` (note: `aura-next-v2/public` is a link to `/mnt/d`, so do not use it).
+Copy to `frontend/public` only the images the current PR uses. Keep the same names, colors and fonts.
+All reference CSS is required, ported together with the section that uses it.
+`tw-animate-css` is used by the design; `@tailwindcss/typography` is not (do not add it).
+
+Motion must respect `prefers-reduced-motion`; the custom cursor runs only with `pointer: fine`.
 
 1. Port the design faithfully: colors, fonts, CSS (`aura-ui.css`, `aura-scenes.css`), motion and scenes
    (curtain intro, gift-arch, 3D tilt cards, price tags, two-way scroll reveal, UnwrapStage, custom cursor).
@@ -57,9 +70,20 @@ Fraunces (opsz; 300/400/500), Amiri (400/700), IBM Plex Sans Arabic (300/400/500
 
 Headings: Fraunces then Amiri on `/en`, Amiri alone on `/ar`. Body: IBM Plex Sans Arabic.
 
-The base theme the reference CSS builds on (HSL tokens such as `--primary` and `--secondary`, radius,
-grain overlay, `eyebrow`, `gold-rule`, marquee) is not in `_reference/`. It is in the original project at
-`artifacts/aura/src/index.css`, outside this repo (read only). Port it with the layout section.
+## Site settings
+Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aura.gifts`.
+`useSiteSettings()` returns `{phone, email, instagram, whatsapp}` from `frontend/src/config/site.ts`
+(empty for now) and the UI hides empty values. Later it reads `GET /api/v1/settings` (Issue #17).
+
+## Autonomy (Phase 1)
+- Work without asking for each step; follow this file strictly.
+- Merge with `gh pr merge --squash --delete-branch` only after CI is green **and** the four local checks pass.
+- Update "Done so far" inside every PR, then give a two-line summary after it is merged.
+- After the whole layout, and after every main page, run the dev server and wait for the owner to check the look.
+- Stop and tell the owner if: CI fails twice on the same problem, a design or structure decision is unclear,
+  something irreversible would be deleted, or a request conflicts with this file.
+- Never say something passed without running it and reading the result. Say what could not be verified.
+- Order: layout (theme, shell, motion), home, catalog, box builder, cart, about, contact.
 
 ## Decisions
 - Frontend: Vite + React Router + TanStack Query + react-hook-form + zod + Vitest. Tailwind v4.
@@ -73,7 +97,7 @@ grain overlay, `eyebrow`, `gold-rule`, marquee) is not in `_reference/`. It is i
 ## Done so far
 - Repo setup, Vite scaffold, Tailwind brand theme, Prettier, Vitest (Issue #2 closed).
 - Frontend CI on GitHub Actions: format check, lint, test, build (Issue #11 closed).
-  CI work belongs to the milestone "Phase 1: Frontend SPA".
+  The CI runs on every pull request. CI work belongs to the milestone "Phase 1: Frontend SPA".
 
 - Language routing (Issue #3): React Router, `/:lang` (ar default, en), own dictionary in
   `frontend/src/i18n`, RTL/LTR on `<html>`, self-hosted fonts. Header and pages are placeholders.
