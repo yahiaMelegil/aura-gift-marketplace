@@ -144,4 +144,8 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 
 - About: story with the atelier arch image, three values.
 
-Next: contact. Issue #4 Docker Compose for the frontend.
+- Contact: form with react-hook-form + zod (not connected to a backend: it says so after a valid submit),
+  details from `useSiteSettings()`. The reference address and opening hours were left out: no real data yet.
+  `SectionPage` is no longer used.
+
+Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.

@@ -2,11 +2,11 @@ import type { RouteObject } from 'react-router'
 import { LangLayout } from '../layouts/LangLayout'
 import { AboutPage } from '../pages/AboutPage'
 import { BuildPage } from '../pages/BuildPage'
+import { ContactPage } from '../pages/ContactPage'
 import { CartPage } from '../pages/CartPage'
 import { CatalogPage } from '../pages/CatalogPage'
 import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
-import { SectionPage } from '../pages/SectionPage'
 import { RootRedirect } from './RootRedirect'
 
 export const routes: RouteObject[] = [
@@ -20,7 +20,7 @@ export const routes: RouteObject[] = [
       { path: 'build-your-box', Component: BuildPage },
       { path: 'cart', Component: CartPage },
       { path: 'about', Component: AboutPage },
-      { path: 'contact', element: <SectionPage section="contact" /> },
+      { path: 'contact', Component: ContactPage },
       { path: '*', Component: NotFoundPage },
     ],
   },
