@@ -1,9 +1,17 @@
+import type { Bi } from '../data/catalog'
 import { boxItems, cardStyles, packagings } from '../data/builder'
 
 export const BUILDER_KEY = 'aura.builder.v1'
 export const STEP_COUNT = 4
 export const MAX_NAME = 40
 export const MAX_MESSAGE = 240
+
+/** The box saved inside a cart line (`configuration`). */
+export type CustomBox = {
+  packaging: { id: string; name: Bi; price: number }
+  items: { id: string; name: Bi; price: number; qty?: number }[]
+  card: { id: string; name: Bi; price: number; to: string; from: string; message: string }
+}
 
 export type BuilderDraft = {
   step: number
