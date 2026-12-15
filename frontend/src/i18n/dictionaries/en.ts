@@ -4,7 +4,6 @@ export const en: Dictionary = {
   brand: 'AURA',
   switchLang: 'العربية',
   switchLangLabel: 'التبديل إلى العربية',
-  comingSoon: 'This section is being built.',
   nav: {
     home: 'Home',
     boxes: 'Gift Boxes',
@@ -104,6 +103,25 @@ export const en: Dictionary = {
         text: 'Shopping that never rushes you, and a gift that needs no explanation.',
       },
     ],
+  },
+  contact: {
+    pageTitle: 'Contact',
+    eyebrow: 'Contact',
+    title: 'We would love to hear from you.',
+    lead: 'For corporate gifting, a very particular gift, or simply a question.',
+    name: 'Name',
+    email: 'Email',
+    phone: 'Phone',
+    topic: 'Topic',
+    message: 'Your message',
+    send: 'Send message',
+    notSentTitle: 'Your message was not sent',
+    notSentBody:
+      'This form is not connected yet, and nothing was sent. In the next phase, your message will reach us.',
+    topics: ['Special request', 'Corporate gifting', 'Product enquiry', 'Other'],
+    reach: 'Reach us',
+    required: 'This field is required',
+    invalidEmail: 'Invalid email address',
   },
   catalog: {
     eyebrow: 'The collection',
