@@ -14,7 +14,7 @@ export type CartLine = {
 
 export const CART_KEY = 'aura.cart.v1'
 export const CART_EVENT = 'aura-cart-change'
-const MAX_QTY = 99
+export const MAX_QTY = 99
 
 const isBi = (value: unknown): value is Bi =>
   !!value &&
@@ -56,6 +56,29 @@ export function addToCart(line: Omit<CartLine, 'qty'>) {
       : [...lines, { ...line, qty: 1 }],
   )
 }
+
+export function setCartQty(id: string, qty: number) {
+  if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) throw new Error('quantity')
+  saveCart(loadCart().map((line) => (line.id === id ? { ...line, qty } : line)))
+}
+
+export function removeCartLine(id: string) {
+  saveCart(loadCart().filter((line) => line.id !== id))
+}
+
+/** The explicit way out of damaged data; nothing else may overwrite it. */
+export function clearCart() {
+  saveCart([])
+}
+
+export const SHIPPING_FEE = 25
+export const FREE_SHIPPING_FROM = 500
+
+export const cartSubtotal = (lines: CartLine[]) =>
+  lines.reduce((sum, line) => sum + line.price * line.qty, 0)
+
+export const shippingFor = (subtotal: number) =>
+  subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE
 
 export function cartCount() {
   try {
