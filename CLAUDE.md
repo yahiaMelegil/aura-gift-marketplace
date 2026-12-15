@@ -142,4 +142,6 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Cart: lines with quantity and remove, custom box details, shipping 25 ₪ (free from 500 ₪), cash on delivery.
   Checkout is not part of Phase 1.
 
-Next: about, contact. Issue #4 Docker Compose for the frontend.
+- About: story with the atelier arch image, three values.
+
+Next: contact. Issue #4 Docker Compose for the frontend.
