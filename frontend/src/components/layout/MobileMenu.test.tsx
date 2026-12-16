@@ -67,4 +67,32 @@ describe('mobile menu', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('lists Home first and marks the current page', async () => {
+    const { dialog } = await openMenu('/en/about')
+
+    const links = within(dialog)
+      .getAllByRole('link')
+      .filter((link) => link.closest('nav'))
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Home',
+      'Gift Boxes',
+      'Build a Box',
+      'About',
+      'Contact',
+      'Cart',
+    ])
+    expect(within(dialog).getByRole('link', { name: 'About' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(dialog).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('is a light panel like the header', async () => {
+    const { dialog } = await openMenu()
+
+    expect(dialog).toHaveClass('bg-background')
+    expect(dialog).not.toHaveClass('on-dark')
+  })
 })

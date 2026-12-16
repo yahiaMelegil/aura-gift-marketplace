@@ -28,7 +28,7 @@ export function CatalogGrid({ products }: { products: Product[] }) {
       <div
         role="group"
         aria-label={t.catalog.title}
-        className="sticky top-20 z-10 -mx-5 flex gap-2 overflow-x-auto border-b border-border/60 bg-background/90 px-5 py-4 backdrop-blur-md [scrollbar-width:none] md:mx-0 md:px-0"
+        className="sticky top-16 z-10 -mx-5 flex gap-2 overflow-x-auto border-b border-border/60 bg-background/90 px-5 py-4 backdrop-blur-md [scrollbar-width:none] md:mx-0 md:px-0"
       >
         {filters.map((filter) => (
           <button

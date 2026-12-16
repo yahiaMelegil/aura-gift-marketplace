@@ -74,8 +74,7 @@ html[lang='ar'] .tabular {
 }
 
 /* Dark surfaces get a champagne focus ring (burgundy ring is invisible there) */
-.on-dark :focus-visible,
-header :focus-visible {
+.on-dark :focus-visible {
   outline-color: hsl(var(--secondary));
 }
 
@@ -491,7 +490,7 @@ html[dir='ltr'] {
     transition: box-shadow 0.5s var(--ease-luxe);
   }
   .site-header[data-scrolled='true'] {
-    box-shadow: 0 14px 34px -18px rgba(20, 6, 12, 0.65);
+    box-shadow: 0 12px 30px -18px rgba(52, 35, 42, 0.32);
   }
   .site-header .header-inner {
     transition: height 0.5s var(--ease-luxe);

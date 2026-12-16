@@ -17,7 +17,7 @@ export function CartSummary({
 
   return (
     <aside className="lg:col-span-4">
-      <div className="on-dark shadow-luxe-lg sticky top-28 rounded-sm bg-sidebar p-8 text-sidebar-foreground">
+      <div className="on-dark shadow-luxe-lg sticky top-24 rounded-sm bg-sidebar p-8 text-sidebar-foreground">
         <dl className="space-y-3 text-sm">
           <div className="flex justify-between">
             <dt className="text-sidebar-foreground/70">{t.cart.subtotal}</dt>
