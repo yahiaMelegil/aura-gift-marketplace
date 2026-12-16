@@ -55,7 +55,7 @@ three layers plus the components, all kept locally in `_reference/`:
 
 1. `_reference/aura-src-theme/index.css` - base theme (tokens, grain, `eyebrow`, `gold-rule`, marquee).
 2. `_reference/aura-next-v2/app/aura-ui.css` - motion, depth and interaction layer.
-3. `_reference/aura-next-v2/app/aura-scenes.css` - scenes (curtain, arch, cursor, ...).
+3. `_reference/aura-next-v2/app/aura-scenes.css` - scenes (curtain, arch, ...).
 
 Components are in `_reference/aura-next-v2/components`, images in `_reference/aura-assets/public`.
 `_reference/` is excluded from Git: **never commit it and never edit it** (read only). Read only from
@@ -64,10 +64,10 @@ Copy to `frontend/public` only the images the current PR uses. Keep the same nam
 All reference CSS is required, ported together with the section that uses it.
 `tw-animate-css` is used by the design; `@tailwindcss/typography` is not (do not add it).
 
-Motion must respect `prefers-reduced-motion`; the custom cursor runs only with `pointer: fine`.
+Motion must respect `prefers-reduced-motion`. There is no custom cursor: the normal mouse pointer is used everywhere.
 
 1. Port the design faithfully: colors, fonts, CSS (`aura-ui.css`, `aura-scenes.css`), motion and scenes
-   (curtain intro, gift-arch, 3D tilt cards, price tags, two-way scroll reveal, UnwrapStage, custom cursor).
+   (curtain intro, gift-arch, 3D tilt cards, price tags, two-way scroll reveal, UnwrapStage).
 2. Write new code in `frontend/`; do not copy files as they are. Replace Next features:
    `next/link` -> router `Link`, `next/image` -> `img`, `useRouter`/`usePathname` -> `useNavigate`/`useLocation`,
    Server Components -> `useQuery`, `generateMetadata` -> dynamic document title.
@@ -147,5 +147,10 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Contact: form with react-hook-form + zod (not connected to a backend: it says so after a valid submit),
   details from `useSiteSettings()`. The reference address and opening hours were left out: no real data yet.
   `SectionPage` is no longer used.
+
+- Hero redesign (Issue #51): the hero is a three-scene carousel (one continuous position, spring, drag, keyboard)
+  with occasion tags, two decorative side scenes and Reem Kufi 600 on the Arabic heading; one light header on all
+  pages with a Home link; the custom cursor was removed; the browse link is a pill with a fanning pile of boxes.
+  `hero.jpg` is still used by the catalog ("quiet-hours").
 
 Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.

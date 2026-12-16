@@ -90,17 +90,17 @@ function OccasionList({ rows }: { rows: Occasion[] }) {
               to={`/${lang}/gift-boxes`}
               onPointerEnter={() => setActive(index)}
               onFocus={() => setActive(index)}
-              className="row-sweep group -mx-4 flex items-center justify-between gap-6 px-4 py-7 md:py-9"
+              className="row-sweep group -mx-4 flex items-center justify-between gap-3 px-4 md:gap-6 py-7 md:py-9"
             >
-              <span className="flex items-baseline gap-5 md:gap-8">
+              <span className="flex min-w-0 items-baseline gap-4 md:gap-8">
                 <span className="tabular w-8 text-sm text-muted-foreground">
                   {formatNumber(index + 1, lang, 2)}
                 </span>
-                <span className="occ-name font-display text-4xl group-hover:translate-x-3 group-hover:text-primary md:text-6xl rtl:group-hover:-translate-x-3">
+                <span className="occ-name font-display text-3xl min-[400px]:text-4xl group-hover:translate-x-3 group-hover:text-primary md:text-6xl rtl:group-hover:-translate-x-3">
                   {row.name[lang]}
                 </span>
               </span>
-              <span className="flex items-center gap-4 text-sm text-muted-foreground">
+              <span className="flex shrink-0 items-center gap-4 text-sm text-muted-foreground">
                 {row.count !== undefined && (
                   <span className="tabular">{formatNumber(row.count, lang)}</span>
                 )}
