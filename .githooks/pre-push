@@ -1,5 +1,5 @@
 #!/bin/sh
-# Refuses pushes to main and pushes that rewrite history.
+# Refuses direct pushes to main and develop, and pushes that rewrite history.
 # Git runs this before every push and passes one line per ref on stdin:
 #   <local ref> <local sha> <remote ref> <remote sha>
 # Enable once per clone: see CLAUDE.md.
@@ -22,10 +22,13 @@ exists() {
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ -n "$remote_ref" ] || continue
 
-  if [ "$remote_ref" = "refs/heads/main" ]; then
-    refuse "$remote_ref" "ممنوع الـ push المباشر على main. اعمل فرع جديد وافتح Pull Request."
-    continue
-  fi
+  case "$remote_ref" in
+    refs/heads/main | refs/heads/develop)
+      branch="${remote_ref#refs/heads/}"
+      refuse "$remote_ref" "ممنوع الـ push المباشر على $branch. اعمل فرع جديد وافتح Pull Request."
+      continue
+      ;;
+  esac
 
   # New refs and branch deletions rewrite nothing.
   exists "$remote_sha" && exists "$local_sha" || continue
