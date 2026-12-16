@@ -107,9 +107,19 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Backend: Laravel latest, REST under `/api/v1`, MySQL, Sanctum Bearer tokens, Pest, Pint, Larastan.
 - Admin panel lives inside the SPA at `/admin`. Emails: Mailpit in dev.
 - The design is based on the initial AURA prototype; the code is built from scratch. README says so.
+- Auth: Bearer tokens from Laravel Sanctum (Personal Access Tokens), not SPA cookies, because the frontend
+  (Vercel) and the backend (Oracle) are on different domains.
+  - The frontend sends `Authorization: Bearer` on every request. No CSRF, no cookies.
+  - Backend CORS allows only the approved frontend domains and the `Authorization` header.
+  - Tokens expire; logout revokes the token on the backend; abilities differ for customer and admin;
+    login is rate limited.
+  - Frontend: strict CSP and no `dangerouslySetInnerHTML`. The login/logout/me interface is designed so that
+    a later move to cookies stays possible.
+  - HTTPS is mandatory for the backend.
 
 ## Roadmap (milestones)
 1 Frontend SPA, 2 Docker, 3 Backend API, 4 Integration, 5 Quality and CI, 6 Release v1.0.0.
+The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRATION`.
 
 ## Done so far
 - Repo setup, Vite scaffold, Tailwind brand theme, Prettier, Vitest (Issue #2 closed).
