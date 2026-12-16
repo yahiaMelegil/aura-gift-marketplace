@@ -55,27 +55,23 @@ export function MobileMenu({ onClose }: { onClose: (returnFocus: boolean) => voi
     }
   }, [])
 
-  const links = [
-    { path: '', label: 'home' } as const,
-    ...NAV_LINKS,
-    { path: 'cart', label: 'cart' } as const,
-  ]
+  const links = [...NAV_LINKS, { path: 'cart', label: 'cart' } as const]
 
   return (
     <div
       ref={dialog}
-      className="on-dark fixed inset-0 z-50 flex animate-in flex-col overflow-y-auto bg-[hsl(var(--sidebar))] text-sidebar-foreground duration-500 fade-in lg:hidden"
+      className="fixed inset-0 z-50 flex animate-in flex-col overflow-y-auto bg-background text-foreground duration-500 fade-in lg:hidden"
       role="dialog"
       aria-modal="true"
       aria-label={t.nav.menu}
     >
-      <div className="flex h-20 shrink-0 items-center justify-between px-5">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-secondary/70 px-5">
         <LogoMark className="h-9 w-9" />
         <button
           ref={closeButton}
           type="button"
           onClick={() => onClose(true)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sidebar-border transition-colors hover:border-secondary"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-secondary/60 transition-colors hover:bg-primary/10"
           aria-label={t.nav.close}
         >
           <X className="h-5 w-5" aria-hidden="true" />
@@ -97,8 +93,8 @@ export function MobileMenu({ onClose }: { onClose: (returnFocus: boolean) => voi
               onClick={() => onClose(false)}
               className={({ isActive }) =>
                 cn(
-                  'font-display flex items-baseline gap-4 border-b border-sidebar-border/60 py-3 text-4xl transition-colors duration-500 hover:text-secondary',
-                  isActive ? 'text-secondary' : 'text-sidebar-foreground',
+                  'font-display flex items-baseline gap-4 border-b border-border py-3 text-4xl transition-colors duration-500 hover:text-primary',
+                  isActive ? 'text-primary' : 'text-foreground',
                 )
               }
             >
@@ -107,8 +103,8 @@ export function MobileMenu({ onClose }: { onClose: (returnFocus: boolean) => voi
           </div>
         ))}
       </nav>
-      <div className="flex shrink-0 items-center justify-between border-t border-sidebar-border px-8 py-6">
-        <LanguageSwitcher className="border-sidebar-border" />
+      <div className="flex shrink-0 items-center justify-between border-t border-border px-8 py-6">
+        <LanguageSwitcher />
         <Ribbon />
       </div>
     </div>

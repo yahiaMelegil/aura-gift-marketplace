@@ -1,9 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { FINE_POINTER, REDUCED_MOTION } from '../../hooks/useMediaQuery'
+import { REDUCED_MOTION } from '../../hooks/useMediaQuery'
 import { BackToTop } from '../layout/BackToTop'
-import { CustomCursor } from './CustomCursor'
 import { Reveal } from './Reveal'
 
 const originalMatchMedia = window.matchMedia
@@ -16,19 +15,6 @@ function matching(...queries: string[]) {
 afterEach(() => {
   window.matchMedia = originalMatchMedia
   vi.unstubAllGlobals()
-})
-
-describe('custom cursor', () => {
-  it.each([
-    ['a fine pointer', [FINE_POINTER], true],
-    ['a touch screen', [], false],
-    ['reduced motion', [FINE_POINTER, REDUCED_MOTION], false],
-  ])('with %s', (_, queries, shown) => {
-    matching(...queries)
-    const { container } = render(<CustomCursor />)
-
-    expect(!!container.querySelector('.cursor')).toBe(shown)
-  })
 })
 
 describe('Reveal', () => {

@@ -18,7 +18,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       aria-label={t.switchLangLabel}
       onClick={() => savePreferredLang(next)}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-secondary/50 px-3.5 py-1.5 text-sm transition-all duration-500 hover:border-secondary hover:bg-secondary/10 hover:text-secondary',
+        'inline-flex items-center gap-1.5 rounded-full border border-secondary/60 px-3.5 py-1.5 text-sm font-medium text-foreground transition-all duration-500 hover:border-secondary hover:bg-primary/5 hover:text-primary',
         className,
       )}
     >

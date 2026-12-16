@@ -35,7 +35,7 @@ export function UnwrapStage() {
         </h2>
       </Reveal>
       <div className="mt-10 grid gap-x-20 md:mt-16 md:grid-cols-2">
-        <div className="sticky top-20 z-10 -mx-5 bg-background/90 px-5 py-3 backdrop-blur-md md:top-28 md:order-2 md:mx-0 md:self-start md:bg-transparent md:p-0 md:backdrop-blur-none">
+        <div className="sticky top-16 z-10 -mx-5 bg-background/90 px-5 py-3 backdrop-blur-md md:top-24 md:order-2 md:mx-0 md:self-start md:bg-transparent md:p-0 md:backdrop-blur-none">
           <div className="mx-auto w-[min(100%,34vh)] md:w-full">
             <BoxScene step={step} />
           </div>

@@ -1,6 +1,18 @@
 import { cn } from '../../lib/cn'
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, clear }: { className?: string; clear?: boolean }) {
+  // The transparent copy is for light backgrounds: the original file has its own cream square.
+  if (clear) {
+    return (
+      <img
+        src="/brand/aura-logo-clear.png"
+        alt="AURA"
+        width={489}
+        height={274}
+        className={cn('h-12 w-auto object-contain', className)}
+      />
+    )
+  }
   return (
     <img
       src="/brand/aura-logo.png"

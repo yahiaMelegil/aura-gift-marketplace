@@ -3,7 +3,6 @@ import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'rea
 import { queryClient } from '../app/queryClient'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
-import { CustomCursor } from '../components/motion/CustomCursor'
 import { IntroCurtain } from '../components/motion/IntroCurtain'
 import { ScrollProgress } from '../components/motion/ScrollProgress'
 import { isLang } from '../i18n/config'
@@ -38,7 +37,6 @@ function Shell() {
         {t.nav.skip}
       </a>
       <IntroCurtain />
-      <CustomCursor />
       <ScrollProgress />
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">

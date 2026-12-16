@@ -19,7 +19,9 @@ describe('language routing', () => {
   it('redirects the root to Arabic by default', async () => {
     const router = renderAt('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: /هدية تُفتح/ })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /هدية تشبههم/ }),
+    ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/ar')
   })
 
@@ -28,7 +30,7 @@ describe('language routing', () => {
     const router = renderAt('/')
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: /A gift meant/ }),
+      await screen.findByRole('heading', { level: 1, name: /A gift that feels like them/ }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/en')
   })
@@ -46,7 +48,9 @@ describe('language routing', () => {
   it('redirects an unsupported language to the default one', async () => {
     const router = renderAt('/fr')
 
-    expect(await screen.findByRole('heading', { level: 1, name: /هدية تُفتح/ })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /هدية تشبههم/ }),
+    ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/ar')
   })
 

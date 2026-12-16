@@ -39,26 +39,27 @@ export function SiteHeader() {
   return (
     <>
       <header
-        className="site-header on-dark sticky top-0 z-40 bg-[#67162D] text-[#FCF6EC]"
+        className="site-header sticky top-0 z-40 border-secondary/70 bg-background/85 text-primary backdrop-blur-md"
         data-scrolled={scrolled}
       >
-        <div className="header-inner mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-5 md:px-10">
+        <div className="header-inner mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 md:px-10">
           <Link
             to={`/${lang}`}
             aria-label={t.nav.home}
             className="shrink-0 transition-opacity duration-500 hover:opacity-85"
           >
-            <Logo className="h-11" />
+            <Logo clear className="h-9 sm:h-[52px]" />
           </Link>
-          <nav aria-label={t.nav.main} className="hidden items-center gap-9 lg:flex">
+          <nav aria-label={t.nav.main} className="hidden items-center gap-8 lg:flex">
             {NAV_LINKS.map((link) => (
               <NavLink
-                key={link.path}
-                to={`/${lang}/${link.path}`}
+                key={link.label}
+                to={link.path ? `/${lang}/${link.path}` : `/${lang}`}
+                end={link.path === ''}
                 className={({ isActive }) =>
                   cn(
-                    'nav-link text-[15px] transition-colors duration-500 hover:text-secondary',
-                    isActive ? 'text-secondary' : 'text-[#FCF6EC]',
+                    'nav-link text-[15px] font-medium transition-colors duration-500 hover:text-primary',
+                    isActive ? 'text-primary' : 'text-foreground',
                   )
                 }
               >
@@ -67,11 +68,14 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <LanguageSwitcher className="hidden sm:inline-flex" />
+            {/* A wrapper hides it on phones (the menu has its own): the link's own display would win. */}
+            <span className="hidden sm:inline-flex">
+              <LanguageSwitcher />
+            </span>
             <Link
               to={`/${lang}/cart`}
               aria-label={t.nav.cart}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-[#FCF6EC] transition-all duration-500 hover:scale-105 hover:bg-white/20"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-500 hover:scale-105 hover:bg-primary/15"
             >
               <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
               <CartBadge />
@@ -80,7 +84,7 @@ export function SiteHeader() {
               ref={menuButton}
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-secondary/50 transition-colors duration-500 hover:bg-white/10 lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-secondary/60 transition-colors duration-500 hover:bg-primary/10 lg:hidden"
               aria-label={t.nav.menu}
               aria-expanded={open}
               aria-haspopup="dialog"
