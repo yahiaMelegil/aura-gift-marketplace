@@ -73,49 +73,102 @@
   }
 }
 
-@keyframes scene-cover-lift {
-  to {
-    transform: translate3d(0, -101%, 0);
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
   }
-}
-@keyframes scene-untie-v {
   to {
-    transform: scaleY(0);
-  }
-}
-@keyframes scene-untie-h {
-  to {
-    transform: scaleX(0);
-  }
-}
-@keyframes scene-untie-bow {
-  0% {
-    transform: translate(-50%, 0) scale(1) rotate(0deg);
     opacity: 1;
+    transform: none;
   }
-  28% {
-    transform: translate(-50%, 0) scale(1.07) rotate(-3deg);
+}
+@keyframes hero-scene-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 56px, 0) scale(0.96);
+  }
+  to {
     opacity: 1;
+    transform: none;
   }
+}
+@keyframes hero-float {
+  0%,
   100% {
-    transform: translate(-50%, -70%) scale(0.55) rotate(-24deg);
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+@keyframes hero-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-float-soft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+@keyframes hero-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hero-dot {
+  from {
     opacity: 0;
   }
-}
-@keyframes scene-ink {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
   to {
-    clip-path: inset(0 0 0 0);
+    opacity: 1;
   }
 }
-@keyframes scene-ink-rtl {
+@keyframes hero-sheen {
+  0% {
+    opacity: 0;
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  }
+  3% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(560%, 0, 0) skewX(-18deg);
+  }
+  23%,
+  100% {
+    opacity: 0;
+    transform: translate3d(560%, 0, 0) skewX(-18deg);
+  }
+}
+@keyframes hero-msg-ltr {
   from {
-    clip-path: inset(0 0 0 100%);
+    clip-path: inset(-25% 100% -25% -6%);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(-25% -6%);
+  }
+}
+@keyframes hero-msg-rtl {
+  from {
+    clip-path: inset(-25% -6% -25% 100%);
+  }
+  to {
+    clip-path: inset(-25% -6%);
   }
 }
 
@@ -240,114 +293,753 @@
     animation: scene-curtain-line 1s var(--ease-luxe) 0.1s both;
   }
 
-  /* ----------------------------------------------------------- Custom cursor */
-  .cursor {
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 100;
-    width: 2.25rem;
-    height: 2.25rem;
-    margin: -1.125rem 0 0 -1.125rem;
+  /* ------------------------------------------------- Hero: occasion preview */
+  .hero-stage {
+    --hero-rose: 350 62% 90%;
+    --hdr: 4rem;
+    --sx: 0px;
+    --sy: 16px;
+  }
+  .hero-bg {
+    background:
+      radial-gradient(40% 40% at 12% 8%, hsl(var(--secondary) / 0.18), transparent 70%),
+      linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)));
+  }
+  /* One tint per occasion; the carousel blends them by distance, so the colour never jumps. */
+  /* Dragging uses the normal pointer: an open hand at rest, a closed one while dragging. */
+  .hero-stage[data-draggable='true'] {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .hero-stage[data-draggable='true'] a,
+  .hero-stage[data-draggable='true'] label {
+    cursor: pointer;
+  }
+  .hero-stage[data-dragging='true'],
+  .hero-stage[data-dragging='true'] * {
+    cursor: grabbing !important;
+  }
+  .hero-tint {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background:
+      radial-gradient(58% 52% at 50% 62%, hsl(var(--tint) / 0.9), transparent 72%),
+      linear-gradient(180deg, transparent, hsl(var(--tint) / 0.4));
+  }
+  .hero-tint[data-occasion='birthday'] {
+    --tint: var(--hero-rose);
+  }
+  .hero-tint[data-occasion='thank-you'] {
+    --tint: 92 26% 88%;
+  }
+  .hero-tint[data-occasion='congratulations'] {
+    --tint: 36 62% 86%;
+  }
+
+  /* Narrow or short screens: a normal column, heading first and the two small scenes last. */
+  .hero-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 2.5rem;
+    text-align: center;
+    container-type: inline-size;
+    container-name: hero;
+  }
+  .hero-head {
+    position: relative;
+    z-index: 3;
+  }
+  .hero-title {
+    font-size: clamp(2.375rem, 1.3rem + 4.4vw, 4.75rem);
+    line-height: 1.2;
+  }
+  /* Arabic letters hang low ("م" in the heading): more line height and room before the lead. */
+  html[dir='rtl'] .hero-title {
+    /* The whole Arabic heading is Reem Kufi 600: heavy, wide and without long tails. */
+    font-family: 'Reem Kufi', var(--app-font-sans);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .hero-lead {
+    margin: calc(0.3em) auto 0;
+    max-width: 36rem;
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.3rem);
+  }
+
+  /* Entrance: nothing moves before the first picture is in; then it all follows the curtain. */
+  .hero-stage[data-ready='false'] .hero-enter,
+  .hero-stage[data-ready='false'] .hero-scene-enter {
+    opacity: 0;
+  }
+  .hero-stage[data-ready='true'] .hero-enter {
+    animation: hero-rise 1s var(--ease-luxe) calc(var(--wait, 0ms) + var(--d, 0ms)) backwards;
+  }
+  .hero-stage[data-ready='true'] .hero-scene-enter {
+    animation: hero-scene-in 1.25s cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--wait, 0ms) + var(--d, 0ms)) backwards;
+  }
+
+  /* The scene keeps the artwork's proportions, so nothing shifts while pictures load or change. */
+  .hero-scene {
+    position: relative;
+    width: min(100%, 1120px);
+    aspect-ratio: 1672 / 941;
+    margin-top: -5%;
+    container-type: inline-size;
+  }
+  .hero-shadow {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 6%;
+    height: 8%;
     border-radius: 50%;
-    border: 1px solid hsl(var(--secondary));
+    background: radial-gradient(closest-side, rgba(52, 35, 42, 0.2), transparent);
+    filter: blur(6px);
+    transform: translate3d(var(--shadow-x, 0px), 0, 0);
+  }
+  .hero-float {
+    position: absolute;
+    inset: 0;
+    perspective: 1400px;
+    animation: hero-float 7s ease-in-out calc(var(--wait, 0ms) + 1800ms) infinite;
+  }
+  .hero-tilt {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  /* The three scenes are always there; the carousel writes their transform and opacity. */
+  .hero-layer {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 88%;
+  }
+  .hero-layer[data-current='false'] {
     pointer-events: none;
     opacity: 0;
+  }
+
+  .hero-layer img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+  }
+
+  /* The card message is text on top of the artwork: same box, so it moves and tilts with it. */
+  .hero-msg {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 25%;
+    margin: 0;
+    transform: translate(-50%, -50%) rotate(var(--r));
+    text-align: center;
+    font-size: clamp(10px, 2.7cqw, 46px);
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+    color: hsl(var(--primary));
+    pointer-events: none;
+  }
+  .hero-stage[data-ready='true'] .hero-layer[data-first] .hero-msg {
+    animation: hero-msg-ltr 1s var(--ease-silk) calc(var(--wait, 0ms) + 1200ms) backwards;
+  }
+  html[dir='rtl'] .hero-stage[data-ready='true'] .hero-layer[data-first] .hero-msg {
+    animation-name: hero-msg-rtl;
+  }
+
+  /* A soft light that crosses the gift now and then, only over the artwork's own pixels. */
+  .hero-sheen {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: var(--art);
+    mask-image: var(--art);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+  .hero-sheen::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: 0;
+    width: 22%;
+    opacity: 0;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  }
+  .hero-layer[data-current='true'] .hero-sheen::before {
+    animation: hero-sheen 9s ease-in-out calc(var(--wait, 0ms) + 3200ms) infinite;
+  }
+
+  .hero-stage[data-live='false'] .hero-float,
+  .hero-stage[data-live='false'] .hero-sheen::before {
+    animation-play-state: paused;
+  }
+
+  /* Main button: a small lift, and the arrow leans in the reading direction. */
+  .hero-cta {
+    transition:
+      transform 0.5s var(--ease-luxe),
+      box-shadow 0.5s var(--ease-luxe);
+  }
+  .hero-cta:hover,
+  .hero-cta:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -10px hsl(var(--primary) / 0.55);
+  }
+  .hero-arrow {
+    transition: transform 0.45s var(--ease-luxe);
+  }
+  .hero-cta:hover .hero-arrow,
+  .hero-cta:focus-visible .hero-arrow {
+    transform: translateX(5px);
+  }
+  html[dir='rtl'] .hero-cta:hover .hero-arrow,
+  html[dir='rtl'] .hero-cta:focus-visible .hero-arrow {
+    transform: translateX(-5px);
+  }
+  /* Browse link: a quiet pill with a pile of three small boxes that fans out like playing cards.
+     --d is +1 in the left-to-right language and -1 in Arabic: it turns every sideways move. --f
+     is how far the pile is fanned (a little at rest on touch screens, fully on hover or focus). */
+  .hero-browse {
+    --f: 0;
+    --ease-pile: cubic-bezier(0.22, 1, 0.36, 1);
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.25rem 1.1rem 0.25rem 0.55rem;
+    border: 1px solid hsl(var(--secondary));
+    border-radius: 999px;
+    background: hsl(var(--background) / 0.62);
+    font-size: 15px;
+    color: hsl(var(--primary));
+    box-shadow: 0 6px 16px -14px rgba(103, 22, 45, 0.3);
+    transition:
+      border-color 0.7s var(--ease-pile),
+      box-shadow 0.7s var(--ease-pile),
+      background-color 0.7s var(--ease-pile);
+  }
+  html[dir='rtl'] .hero-browse {
+    padding: 0.25rem 0.55rem 0.25rem 1.1rem;
+  }
+  .hero-browse:hover,
+  .hero-browse:focus-visible {
+    --f: 1;
+    border-color: hsl(var(--primary) / 0.55);
+    background: hsl(var(--background) / 0.9);
+    box-shadow: 0 14px 28px -16px rgba(103, 22, 45, 0.45);
+  }
+  .hero-browse:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 3px;
+  }
+  @media (hover: none) {
+    /* No hover on touch screens: the pile stays half fanned. */
+    .hero-browse {
+      --f: 0.5;
+    }
+  }
+  .hero-pile {
+    --d: 1;
+    position: relative;
+    flex: none;
+    width: 58px;
+    height: 40px;
+  }
+  .hero-pile-box {
+    position: absolute;
+    top: 9px;
+    inset-inline-start: 0;
+    width: 36px;
+    height: 25px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 3px 8px -3px rgba(52, 35, 42, 0.5);
+    transition: transform 0.7s var(--ease-pile);
+    transition-delay: calc(var(--i, 0) * 35ms);
+  }
+  /* The pile at rest: the first box in front, the others peeking out behind it. */
+  .hero-pile-box[data-index='0'] {
+    --i: 0;
+    z-index: 3;
+    transform: translateX(calc(var(--d) * var(--f) * 24px))
+      rotate(calc(var(--d) * (-3deg + var(--f) * 19deg)));
+  }
+  .hero-pile-box[data-index='1'] {
+    --i: 1;
+    z-index: 2;
+    inset-inline-start: 9px;
+    top: 7px;
+    transform: translateY(calc(var(--f) * -9px)) rotate(calc(var(--d) * 1.5deg));
+  }
+  .hero-pile-box[data-index='2'] {
+    --i: 2;
+    z-index: 1;
+    inset-inline-start: 18px;
+    top: 5px;
+    transform: translateX(calc(var(--d) * var(--f) * -4px))
+      rotate(calc(var(--d) * (5deg - var(--f) * 19deg)));
+  }
+  .hero-browse-text {
+    position: relative;
+    white-space: nowrap;
+  }
+  /* The champagne line draws itself from where the reading ends back to where it starts. */
+  .hero-browse-text::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -5px;
+    height: 1px;
+    background: hsl(var(--secondary));
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.7s var(--ease-pile);
+  }
+  html[dir='rtl'] .hero-browse-text::after {
+    transform-origin: left center;
+  }
+  .hero-browse:hover .hero-browse-text::after,
+  .hero-browse:focus-visible .hero-browse-text::after {
+    transform: scaleX(1);
+  }
+  .hero-browse-arrow {
+    flex: none;
+    translate: calc(var(--d) * var(--f) * 6px) 0;
+    transition: translate 0.6s var(--ease-pile);
+  }
+  .hero-actions {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 1rem;
+  }
+  .hero-actions .hero-cta {
+    width: 100%;
+    max-width: 24rem;
+  }
+  @media (min-width: 640px) {
+    .hero-actions {
+      flex-direction: row;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .hero-actions .hero-cta {
+      width: auto;
+    }
+  }
+
+  /* ------------------------------------------------------- Occasion tags */
+  .hero-picker {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    min-width: 0;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.75rem;
+  }
+  .hero-tag {
+    position: relative;
+    display: block;
+    width: 14rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hero-tag-face {
+    position: relative;
+    display: block;
+    aspect-ratio: 640 / 150;
+    /* The tag swings from its ribbon, which sits at a fixed place in the picture. */
+    transform-origin: 90% 50%;
+    transition: transform 0.5s var(--ease-luxe);
+    border-radius: 10px;
+  }
+  /* Only if the pictures fail: plain paper in the brand colours. */
+  .hero-tag-face::before {
+    content: '';
+    position: absolute;
+    inset: 6% 24% 6% 1.5%;
+    border: 1px solid hsl(var(--secondary));
+    border-radius: 8px;
+    background: hsl(var(--card));
+  }
+  .hero-tag-input:checked ~ .hero-tag-face::before {
+    border-color: hsl(var(--primary));
+    background: hsl(var(--hero-rose));
+  }
+  .hero-tag-paper {
+    position: absolute;
+    inset: 0;
+    background: url('/images/hero/aura-tag-idle.webp') 0 0 / 100% 100% no-repeat;
+  }
+  .hero-tag-paper-on {
+    background-image: url('/images/hero/aura-tag-selected.webp');
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-luxe);
+  }
+  .hero-tag-input:checked ~ .hero-tag-face .hero-tag-paper-on {
+    opacity: 1;
+  }
+  .hero-tag-shadow {
+    position: absolute;
+    left: 4%;
+    right: 22%;
+    bottom: -6%;
+    height: 16%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(52, 35, 42, 0.32), transparent);
+    filter: blur(3px);
+    opacity: 0.4;
+    transition:
+      opacity 0.5s var(--ease-luxe),
+      transform 0.5s var(--ease-luxe);
+  }
+  .hero-tag-input:checked ~ .hero-tag-face .hero-tag-shadow {
+    opacity: 0.55;
+  }
+  /* The paper body is between the safe edge on the left (9%) and the ribbon on the right (23%). */
+  .hero-tag-body {
+    position: absolute;
+    inset: 6% 23% 6% 9%;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.78rem;
-    letter-spacing: 0.02em;
-    color: hsl(var(--primary-foreground));
-    will-change: transform;
-    transition:
-      opacity 0.4s,
-      width 0.5s var(--ease-luxe),
-      height 0.5s var(--ease-luxe),
-      margin 0.5s var(--ease-luxe),
-      background-color 0.4s,
-      border-color 0.4s;
+    gap: 0.45em;
+    direction: ltr;
   }
-  .cursor[data-on='true'] {
-    opacity: 1;
+  .hero-tag-icon {
+    height: 66%;
+    width: auto;
+    aspect-ratio: 1;
+    flex: none;
+    object-fit: contain;
   }
-  .cursor[data-mode='link'] {
-    width: 3.6rem;
-    height: 3.6rem;
-    margin: -1.8rem 0 0 -1.8rem;
-    background: hsl(var(--secondary) / 0.18);
+  .hero-tag-label {
+    display: inline-flex;
+    flex-direction: column;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: hsl(var(--foreground));
+    direction: ltr;
+    transition: color 0.3s;
   }
-  .cursor[data-down='true'] {
-    width: 1.7rem;
-    height: 1.7rem;
-    margin: -0.85rem 0 0 -0.85rem;
+  html[dir='rtl'] .hero-tag-label {
+    direction: rtl;
   }
-
-  /* ------------------------------------------------- Hero: ribbon that unties */
-  .gift-arch {
-    position: relative;
-  }
-  .ribbon-clip {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
+  /* The bold label is reserved in advance, so choosing a tag never changes its layout. */
+  .hero-tag-label::after {
+    content: attr(data-text);
+    display: block;
+    height: 0;
     overflow: hidden;
-    pointer-events: none;
-    border-radius: inherit;
+    visibility: hidden;
+    font-weight: 700;
   }
-  .wrap-cover {
-    position: absolute;
-    inset: 0;
-    background:
-      repeating-linear-gradient(45deg, rgba(210, 172, 134, 0.09) 0 1px, transparent 1px 15px),
-      radial-gradient(120% 80% at 30% 10%, #7d1d38, #67162d 55%, #4f1024);
-    animation: scene-cover-lift 1.5s var(--ease-silk) calc(var(--intro, 0s) + 1.25s) both;
+  .hero-tag-input:checked ~ .hero-tag-face .hero-tag-label {
+    font-weight: 700;
+    color: hsl(var(--primary));
   }
-  .ribbon-band {
-    z-index: 1;
-    position: absolute;
-    background: linear-gradient(90deg, #b98a5e 0%, #f1dcc2 42%, #d2ac86 58%, #b98a5e 100%);
-    box-shadow: 0 0 24px rgba(52, 35, 42, 0.25);
+  .hero-tag-input:focus-visible ~ .hero-tag-face {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 3px;
   }
-  .ribbon-v {
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 14%;
-    margin-left: -7%;
-    transform-origin: bottom center;
-    animation: scene-untie-v 1.5s var(--ease-luxe) calc(var(--intro, 0s) + 0.55s) both;
+  .hero-tag-input:focus-visible ~ .hero-tag-face,
+  .hero-tag:hover .hero-tag-face {
+    transform: translate3d(0, -3px, 0) rotate(2.2deg);
   }
-  .ribbon-h {
-    left: 0;
-    right: 0;
-    top: 58%;
-    height: 11%;
-    transform-origin: right center;
-    background: linear-gradient(180deg, #b98a5e 0%, #f1dcc2 42%, #d2ac86 58%, #b98a5e 100%);
-    animation: scene-untie-h 1.3s var(--ease-luxe) calc(var(--intro, 0s) + 0.35s) both;
+  .hero-tag-input:focus-visible ~ .hero-tag-face .hero-tag-shadow,
+  .hero-tag:hover .hero-tag-shadow {
+    opacity: 0.8;
+    transform: translate3d(2px, 5px, 0) scaleX(0.94);
   }
-  html[dir='rtl'] .ribbon-h {
-    transform-origin: left center;
+  @media (hover: none) {
+    .hero-tag:hover .hero-tag-face {
+      transform: none;
+    }
+    .hero-tag:hover .hero-tag-shadow {
+      opacity: 0.4;
+      transform: none;
+    }
   }
-  .bow {
-    position: absolute;
-    z-index: 3;
-    left: 50%;
-    top: -9%;
-    width: 50%;
-    pointer-events: none;
-    transform: translate(-50%, 0);
-    filter: drop-shadow(0 10px 14px rgba(52, 35, 42, 0.3));
-    animation: scene-untie-bow 1.2s var(--ease-luxe) calc(var(--intro, 0s) + 0.15s) both;
+  @media (forced-colors: active) {
+    .hero-tag-paper {
+      display: none;
+    }
+    .hero-tag-face::before {
+      border-color: ButtonText;
+    }
+    .hero-tag-input:checked ~ .hero-tag-face::before {
+      border-color: Highlight;
+      border-width: 3px;
+    }
+  }
+  @container hero (max-width: 359px) {
+    .hero-tag-icon {
+      display: none;
+    }
   }
 
-  /* Handwritten note: the ink "writes" itself across the line */
-  .ink {
-    animation: scene-ink 1.8s var(--ease-silk) calc(var(--intro, 0s) + var(--d, 0ms)) both;
+  /* ----------------------------------------------- The two small scenes */
+  .hero-sides {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.5rem 2.5rem;
+    margin-top: 2rem;
   }
-  html[dir='rtl'] .ink {
-    animation-name: scene-ink-rtl;
+  .hero-side {
+    --sx: 0px;
+    --sy: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    width: 8.5rem;
+    margin: 0;
+  }
+  .hero-side-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .hero-side-caption {
+    font-size: 14px;
+    font-weight: 600;
+    color: hsl(var(--primary));
+  }
+  .hero-curve {
+    display: none;
+  }
+  .hero-curve path {
+    fill: none;
+    stroke: hsl(var(--primary));
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+  .hero-curve circle {
+    fill: hsl(var(--primary));
+  }
+  .hero-stage[data-ready='false'] .hero-curve path {
+    stroke-dashoffset: 1;
+  }
+  .hero-stage[data-ready='false'] .hero-curve circle {
+    opacity: 0;
+  }
+  .hero-stage[data-ready='true'] .hero-side-enter {
+    animation-name: hero-slide;
+  }
+  .hero-stage[data-ready='true'] .hero-curve path {
+    animation: hero-draw 0.9s var(--ease-silk) calc(var(--wait, 0ms) + var(--d, 0ms) + 700ms)
+      backwards;
+  }
+  .hero-stage[data-ready='true'] .hero-curve circle {
+    animation: hero-dot 0.4s var(--ease-silk) calc(var(--wait, 0ms) + var(--d, 0ms) + 1500ms)
+      backwards;
+  }
+  .hero-side-curate .hero-side-art {
+    animation: hero-float-soft 8.5s ease-in-out calc(var(--wait, 0ms) + 2400ms) infinite;
+  }
+  .hero-side-message .hero-side-art {
+    animation: hero-float-soft 10.5s ease-in-out calc(var(--wait, 0ms) + 2900ms) infinite;
+  }
+  .hero-stage[data-live='false'] .hero-side-art {
+    animation-play-state: paused;
+  }
+  /* ---------------------------------------------------------------- The stage */
+  /* Wide and tall enough: the hero is one frame in the artwork's proportions, as big as the screen
+     allows. Everything inside is placed in percent of the frame and sized in cqw, so it all grows
+     and shrinks together. The frame tucks 5% of its height under the translucent header, where the
+     artwork is empty. Below this size the column layout above takes over. */
+  @media (min-width: 1024px) and (min-height: 604px) {
+    .hero-stage {
+      --w: min(100%, 1600px, calc((100svh - var(--hdr)) * 1672 / 941 / 0.95));
+    }
+    .hero-frame {
+      display: block;
+      width: var(--w);
+      max-width: none;
+      aspect-ratio: 1672 / 941;
+      margin-top: calc(var(--w) * -0.0281);
+      padding: 0;
+      text-align: start;
+    }
+    .hero-head {
+      position: absolute;
+      inset-inline: 0;
+      /* Anchored by its bottom edge: the lead keeps its place in both languages, and a heading that
+         wraps grows upwards, never into the scene. */
+      bottom: 77%;
+      text-align: center;
+      pointer-events: none;
+    }
+    .hero-title {
+      position: relative;
+      left: 0.8cqw;
+      font-size: clamp(36px, 6.23cqw, 104px);
+    }
+    /* The English heading is wider than the Arabic one; smaller so it clears the left scene. */
+    html[lang='en'] .hero-title {
+      left: 0;
+      max-width: 62cqw;
+      margin-inline: auto;
+      font-size: clamp(30px, 4.3cqw, 76px);
+    }
+    .hero-lead {
+      margin-top: 0.1em;
+      max-width: none;
+      font-size: clamp(14px, 1.95cqw, 28px);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    /* The box scene is 70.8% of the frame, placed where the reference has it (measured by matching
+       the artwork onto the reference picture). */
+    .hero-scene {
+      position: absolute;
+      left: 16.22%;
+      top: 18.2%;
+      width: 69.7%;
+      margin: 0;
+      z-index: 0;
+    }
+    .hero-picker {
+      position: absolute;
+      left: 0;
+      top: 83.1%;
+      margin: 0;
+      padding-left: 1.2%;
+    }
+    .hero-tags {
+      flex-wrap: nowrap;
+      gap: 1.4cqw;
+    }
+    .hero-tag {
+      width: 16cqw;
+    }
+    html[lang='en'] .hero-tag {
+      width: 19.5cqw;
+    }
+    .hero-tag-label {
+      font-size: clamp(12px, 1.25cqw, 21px);
+    }
+    .hero-actions {
+      position: absolute;
+      left: 0;
+      top: 91.4%;
+      flex-direction: row;
+      gap: 3.3cqw;
+      margin: 0;
+    }
+    .hero-actions .hero-cta {
+      width: 17.6cqw;
+      max-width: none;
+      height: max(3.23cqw, 40px);
+      min-height: 0;
+      padding-inline: 0;
+      font-size: clamp(13px, 1.2cqw, 20px);
+    }
+    .hero-browse {
+      min-height: max(3.23cqw, 44px);
+      font-size: clamp(13px, 1.3cqw, 22px);
+    }
+    .hero-sides {
+      display: contents;
+    }
+    .hero-side {
+      --sx: var(--sx-stage);
+      --sy: 0px;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: auto;
+      pointer-events: none;
+    }
+    .hero-side-art {
+      position: absolute;
+    }
+    .hero-side-curate .hero-side-art {
+      left: 2.21%;
+      top: 15.62%;
+      width: 20.67%;
+    }
+    .hero-side-message .hero-side-art {
+      left: 74.82%;
+      top: 51.33%;
+      width: 22.97%;
+    }
+    .hero-side-caption {
+      position: absolute;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      font-size: clamp(12px, 1.64cqw, 25px);
+    }
+    html[lang='en'] .hero-side-caption {
+      font-size: clamp(11px, 1.38cqw, 21px);
+    }
+    .hero-side-curate .hero-side-caption {
+      left: 3.8%;
+      top: 20.7%;
+    }
+    .hero-side-message .hero-side-caption {
+      right: 2.5%;
+      top: 47.8%;
+    }
+    .hero-curve {
+      position: absolute;
+      display: block;
+      overflow: visible;
+    }
+    .hero-side-curate .hero-curve {
+      left: 5.56%;
+      top: 23.4%;
+      width: 1.44%;
+      height: 5.95%;
+    }
+    .hero-side-message .hero-curve {
+      left: 93.9%;
+      top: 49.7%;
+      width: 1.67%;
+      height: 6.16%;
+    }
   }
 
   /* ---------------------------------------------------------------- Price tag */
@@ -715,7 +1407,6 @@
 }
 
 @media (hover: none), (pointer: coarse) {
-  .cursor,
   .occ-preview {
     display: none !important;
   }
@@ -725,13 +1416,41 @@
   .curtain {
     display: none;
   }
-  .ink {
+  .hero-enter,
+  .hero-scene-enter,
+  .hero-side-art,
+  .hero-curve path,
+  .hero-curve circle,
+  .hero-float,
+  .hero-sheen::before,
+  .hero-layer[data-first] .hero-msg {
     animation: none !important;
-    clip-path: none !important;
   }
-  .ribbon-clip,
-  .bow {
+  .hero-stage .hero-enter,
+  .hero-stage .hero-scene-enter {
+    opacity: 1 !important;
+  }
+  .hero-sheen,
+  .hero-shadow {
     display: none;
+  }
+  .hero-tag-face,
+  .hero-tag-shadow,
+  .hero-tag-paper-on {
+    transition: none !important;
+  }
+  .hero-pile-box,
+  .hero-browse-text::after,
+  .hero-browse-arrow,
+  .hero-browse {
+    transition-duration: 0.12s !important;
+    transition-delay: 0s !important;
+  }
+  .hero-curve path {
+    stroke-dashoffset: 0 !important;
+  }
+  .hero-curve circle {
+    opacity: 1 !important;
   }
   .stage-float,
   .stage .flame,

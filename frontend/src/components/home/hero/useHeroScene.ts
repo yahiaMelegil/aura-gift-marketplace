@@ -1,0 +1,76 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  DEFAULT_HERO_OCCASION,
+  HERO_OCCASIONS,
+  isHeroOccasion,
+  type HeroOccasion,
+} from '../../../data/heroOccasions'
+import { preloadHeroImage } from '../../../lib/heroImages'
+
+const STORAGE_KEY = 'aura.hero.occasion'
+/** Longer than the slowest picture's own timeout, so the scene never waits for ever. */
+const READY_TIMEOUT_MS = 5000
+
+function readStored(): HeroOccasion {
+  try {
+    const stored = sessionStorage.getItem(STORAGE_KEY)
+    return isHeroOccasion(stored) ? stored : DEFAULT_HERO_OCCASION
+  } catch {
+    return DEFAULT_HERO_OCCASION
+  }
+}
+
+/** Milliseconds of the curtain that are still left, so the entrance starts right after it. */
+function curtainWait() {
+  const value = getComputedStyle(document.documentElement).getPropertyValue('--intro').trim()
+  const seconds = value.endsWith('ms') ? parseFloat(value) / 1000 : parseFloat(value)
+  return Number.isFinite(seconds) ? Math.max(0, seconds * 1000 - performance.now()) : 0
+}
+
+/**
+ * The chosen occasion for the hero carousel.
+ * - All three pictures are loaded and decoded before the hero shows, so no scene is ever half loaded.
+ * - The choice is highlighted at once; `stage` (what the carousel moves to) follows when that
+ *   picture is decoded, and the newest choice always wins.
+ */
+export function useHeroScene() {
+  const [selected, setSelected] = useState(readStored)
+  const [stage, setStage] = useState<HeroOccasion>(selected)
+  const [ready, setReady] = useState(false)
+  const [wait, setWait] = useState(0)
+  const newest = useRef(0)
+
+  const markReady = useCallback(() => {
+    setReady((was) => {
+      if (!was) setWait(curtainWait())
+      return true
+    })
+  }, [])
+
+  useEffect(() => {
+    let current = true
+    void Promise.all(HERO_OCCASIONS.map(preloadHeroImage)).then(() => current && markReady())
+    const timer = window.setTimeout(markReady, READY_TIMEOUT_MS)
+    return () => {
+      current = false
+      window.clearTimeout(timer)
+    }
+  }, [markReady])
+
+  const select = useCallback((occasion: HeroOccasion) => {
+    setSelected(occasion)
+    try {
+      sessionStorage.setItem(STORAGE_KEY, occasion)
+    } catch {
+      // The choice just is not remembered.
+    }
+    const turn = ++newest.current
+    void preloadHeroImage(occasion).then(() => {
+      if (turn === newest.current) setStage(occasion)
+    })
+  }, [])
+
+  return { selected, stage, ready, wait, select, prefetch: preloadHeroImage }
+}
+
+export type HeroScene = ReturnType<typeof useHeroScene>

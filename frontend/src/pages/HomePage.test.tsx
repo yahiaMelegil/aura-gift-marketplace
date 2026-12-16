@@ -12,11 +12,11 @@ describe('home page', () => {
   it('links the hero to the builder and the catalog', () => {
     renderAt('/en')
 
-    expect(screen.getByRole('link', { name: 'Build your box' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Start building your box' })).toHaveAttribute(
       'href',
       '/en/build-your-box',
     )
-    expect(screen.getByRole('link', { name: 'Browse gift boxes' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Browse ready-to-gift boxes' })).toHaveAttribute(
       'href',
       '/en/gift-boxes',
     )

@@ -142,14 +142,33 @@ export const en: Dictionary = {
     phase: 'Preview build - Phase 1',
     top: 'Back to top',
   },
+  hero: {
+    heading: 'A gift that feels like them.',
+    description: 'Pick an occasion and see your gift take shape.',
+    occasionLegend: 'Choose a gift occasion',
+    build: 'Start building your box',
+    browse: 'Browse ready-to-gift boxes',
+    sides: { curate: 'Pick the pieces', message: 'Write your message' },
+    occasions: {
+      birthday: {
+        label: 'Birthday',
+        message: 'Happy birthday!',
+        alt: 'Birthday gift preview with perfume, a wrapped gift and a card that reads Happy birthday!',
+      },
+      'thank-you': {
+        label: 'Thank you',
+        message: 'Thank you from the heart',
+        alt: 'Thank-you gift preview with a candle, a sage-green chocolate box and a card that reads Thank you from the heart.',
+      },
+      congratulations: {
+        label: 'Congratulations',
+        message: 'Congrats on your achievement',
+        alt: 'Congratulations gift preview with a gold-accented pen, a navy notebook and a card that reads Congrats on your achievement.',
+      },
+    },
+  },
   home: {
     title: 'AURA | Gifts & Gift Boxes',
-    eyebrow: 'AURA Gifts & Gift Boxes',
-    title1: 'A gift meant',
-    title2: 'to be opened slowly.',
-    lead: 'A gifting house that chooses every piece with care and wraps it like a letter. Ready boxes, or one you compose yourself in three steps.',
-    ctaBuild: 'Build your box',
-    ctaShop: 'Browse gift boxes',
     marquee: [
       'Wrapped by hand',
       'Handwritten cards',
@@ -185,8 +204,6 @@ export const en: Dictionary = {
     brandTitle: 'One brand. Details worth keeping.',
     brandBody:
       'AURA is one premium brand, brought to you by one company with a shared care for every detail. Gifts & Gift Boxes is our first collection, with new product categories to follow in the same AURA spirit.',
-    noteTo: 'For Mama,',
-    noteBody: 'For making everything softer.',
   },
   notFound: {
     title: 'Page not found | AURA',
