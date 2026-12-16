@@ -10,13 +10,17 @@ Monorepo: `frontend/` (Vite + React + TS + Tailwind v4 SPA), `backend/` (Laravel
 - He is learning Git, GitHub and Docker. Explain new concepts briefly when they first appear.
 
 ## Git and GitHub workflow (strict)
-- Never commit or push directly to `main`. Never force-push. Never rewrite history.
-- One short branch per task: `feat/`, `fix/`, `chore/`, `docs/`, `ci/`.
+- Never commit or push directly to `main` or `develop`. Never force-push. Never rewrite history.
+- Flow: `develop` is the default branch. Task branches start from `develop` and merge back into it with a PR
+  (merge commit, not squash). `main` is only for releases: PR `develop` -> `main` (merge commit), then a tag
+  `vX.Y.Z`. A hotfix branches from `main`, merges into `main`, then into `develop`.
+- One short branch per task, from `develop`: `feat/`, `fix/`, `chore/`, `docs/`, `ci/`.
 - Conventional Commits: `type(scope): short description` (feat, fix, docs, chore, refactor, test, ci, style).
 - Every task has a GitHub Issue with a label and a milestone, and is on the "AURA roadmap" project board.
 - Open a PR with `gh pr create`. Description includes `Closes #N` (or `Part of #N` when the issue has more work).
-  Add label, milestone and assignee. Wait for CI to pass, then squash-merge and delete the branch.
-- After merge: `git switch main && git pull && git branch -D <branch>`.
+  Add label, milestone and assignee. Wait for CI to pass, then merge with a merge commit (`gh pr merge --merge`). Never delete the branch
+  (not on GitHub, not locally): branches stay visible in the history.
+- After merge: `git switch develop && git pull`. Keep the local branch.
 - Never fake commit dates, authors or history. The history must stay truthful.
 - Commit identity comes from the global git config. Do not change it.
 - Never commit secrets. `.env` is ignored; only `.env.example` is committed.
@@ -25,7 +29,7 @@ Monorepo: `frontend/` (Vite + React + TS + Tailwind v4 SPA), `backend/` (Laravel
 ## Protection against dangerous commands
 - After every clone or new setup the **owner** runs `git config core.hooksPath .githooks`.
   Claude never changes git config.
-- The real protection is `.githooks/pre-push`: it refuses pushes to `main` and pushes that rewrite history.
+- The real protection is `.githooks/pre-push`: it refuses pushes to `main` and `develop` and pushes that rewrite history.
   It does not cover `git reset --hard`, `git config` or recursive deletes, and `--no-verify` skips it
   (never use that flag).
 - The deny rules in `.claude/settings.json` are **not reliable**: in one session none of them applied, in a
@@ -90,7 +94,7 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 
 ## Autonomy (Phase 1)
 - Work without asking for each step; follow this file strictly.
-- Merge with `gh pr merge --squash --delete-branch` only after CI is green **and** the four local checks pass.
+- Merge with `gh pr merge --merge` (no `--delete-branch`) only after CI is green **and** the four local checks pass.
 - Update "Done so far" inside every PR, then give a two-line summary after it is merged.
 - After the whole layout, and after every main page, run the dev server and wait for the owner to check the look.
 - Stop and tell the owner if: CI fails twice on the same problem, a design or structure decision is unclear,
@@ -152,5 +156,8 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
   with occasion tags, two decorative side scenes and Reem Kufi 600 on the Arabic heading; one light header on all
   pages with a Home link; the custom cursor was removed; the browse link is a pill with a fanning pile of boxes.
   `hero.jpg` is still used by the catalog ("quiet-hours").
+
+- Git flow (Issue #53): `develop` is the default branch, task PRs merge into it with a merge commit and branches are
+  kept; `main` is for tagged releases only. The pre-push hook, deny rules and CI cover both branches.
 
 Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.
