@@ -23,6 +23,7 @@
   --color-primary-border: var(--primary-border);
 
   --color-secondary: hsl(var(--secondary));
+  --color-summary-highlight: hsl(var(--summary-highlight));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-secondary-border: var(--secondary-border);
 
@@ -102,6 +103,9 @@
   --primary-foreground: 26 73% 96%;
 
   --secondary: 30 45% 68%;
+
+  /* The total in the dark order summary (#F0C796, from the cart design). 9.8:1 on the summary plum. */
+  --summary-highlight: 33 75% 76%;
 
   --secondary-foreground: 334 28% 16%;
 
