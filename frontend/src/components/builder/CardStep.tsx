@@ -2,40 +2,65 @@ import { cardStyles } from '../../data/builder'
 import type { BuilderState } from '../../hooks/useBuilder'
 import { useI18n } from '../../i18n/context'
 import { MAX_MESSAGE, MAX_NAME } from '../../lib/builder'
+import { cardPaperImage, IMAGE_SIZES } from '../../lib/builderAssets'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
 import { CardPreview } from './CardPreview'
+import { StepHeading } from './StepHeading'
 
 export function CardStep({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
   const { draft, edit } = builder
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
+    <div className="grid gap-8 md:grid-cols-2 md:gap-6">
       <div>
-        <h2 className="font-display text-3xl">{t.build.writeCard}</h2>
+        <StepHeading>{t.build.headings[2]}</StepHeading>
         <fieldset className="mt-6">
-          <legend className="mb-3 text-sm">{t.build.cardStyle}</legend>
-          <div className="flex flex-wrap gap-2">
-            {cardStyles.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={option.id === draft.styleId}
-                onClick={() => edit({ styleId: option.id })}
-                className={cn(
-                  'flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors',
-                  option.id === draft.styleId ? 'border-primary text-primary' : 'border-border',
-                )}
-              >
-                <span
-                  className="h-4 w-4 rounded-full border border-border"
-                  style={{ background: option.bg }}
-                  aria-hidden="true"
-                />
-                {option.name[lang]}
-              </button>
-            ))}
+          <legend className="mb-3 text-sm text-muted-foreground">{t.build.cardStyle}</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {cardStyles.map((option) => {
+              const selected = option.id === draft.styleId
+              return (
+                <label
+                  key={option.id}
+                  className={cn(
+                    'relative flex cursor-pointer flex-col rounded-lg border bg-card/60 p-1.5 text-center transition-[border-color,box-shadow] duration-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring',
+                    selected
+                      ? 'border-primary ring-1 ring-primary shadow-luxe-sm'
+                      : 'border-border hover:border-secondary',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="card-style"
+                    value={option.id}
+                    checked={selected}
+                    onChange={() => edit({ styleId: option.id })}
+                    className="sr-only"
+                  />
+                  <img
+                    src={cardPaperImage(option.id)}
+                    alt=""
+                    width={IMAGE_SIZES.cardPaper.width}
+                    height={IMAGE_SIZES.cardPaper.height}
+                    className="aspect-[3/2] w-full rounded-md object-cover"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute start-3 top-3 flex h-5 w-5 items-center justify-center rounded-full border-2 bg-background/90',
+                      selected ? 'border-primary' : 'border-foreground/45',
+                    )}
+                  >
+                    {selected && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
+                  </span>
+                  <span className="mt-1.5 px-0.5 pb-0.5 text-xs leading-snug sm:text-sm">
+                    {option.name[lang]}
+                  </span>
+                </label>
+              )
+            })}
           </div>
         </fieldset>
         <div className="mt-6 grid grid-cols-2 gap-3">
@@ -67,15 +92,14 @@ export function CardStep({ builder }: { builder: BuilderState }) {
             rows={5}
             className="field mt-1.5 resize-none"
           />
-          <p className="mt-1 text-end text-xs text-muted-foreground">
-            {formatNumber(draft.message.length, lang)} / {formatNumber(MAX_MESSAGE, lang)}
+          <p className="mt-1 text-start text-xs text-muted-foreground">
+            <span dir="ltr">
+              {formatNumber(draft.message.length, lang)} / {formatNumber(MAX_MESSAGE, lang)}
+            </span>
           </p>
         </div>
       </div>
-      <div>
-        <p className="mb-3 text-sm text-muted-foreground">{t.build.preview}</p>
-        <CardPreview builder={builder} />
-      </div>
+      <CardPreview builder={builder} />
     </div>
   )
 }

@@ -741,3 +741,17 @@ html[dir='ltr'] {
     animation: none !important;
   }
 }
+
+/* ---------- Box builder: card paper ---------- */
+/* Text sizes inside the card use container units (cqw), so the frame is a size container. */
+.card-frame {
+  container-type: inline-size;
+}
+.card-line {
+  font-family: var(--card-font, var(--app-font-serif));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+html[lang='en'] .card-line {
+  font-style: italic;
+}

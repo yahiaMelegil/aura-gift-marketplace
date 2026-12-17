@@ -2,11 +2,13 @@ import { Check, Minus, Plus } from 'lucide-react'
 import { boxItems } from '../../data/builder'
 import type { BuilderState } from '../../hooks/useBuilder'
 import { useI18n } from '../../i18n/context'
+import { IMAGE_SIZES, productImage } from '../../lib/builderAssets'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
+import { StepHeading } from './StepHeading'
 
 const stepper =
-  'flex h-8 w-8 items-center justify-center rounded-full hover:text-primary disabled:opacity-30'
+  'flex h-11 w-11 items-center justify-center rounded-md text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-30 sm:h-10 sm:w-10'
 
 export function ItemsStep({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
@@ -15,27 +17,31 @@ export function ItemsStep({ builder }: { builder: BuilderState }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-3xl">{t.build.pickItems}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t.build.itemsHint}</p>
-        </div>
-        <p className="text-sm text-primary" aria-live="polite">
-          {full ? t.build.limit : `${formatNumber(capacity - used, lang)} ${t.build.remaining}`}
+      <StepHeading hint={t.build.itemsHint}>{t.build.headings[1]}</StepHeading>
+      <div className="mt-5">
+        <p className="text-sm font-medium text-primary" aria-live="polite">
+          {t.build.capacityLine
+            .replace('%s', formatNumber(used, lang))
+            .replace('%s', formatNumber(capacity, lang))}
         </p>
+        <div className="mt-2 flex gap-1.5" aria-hidden="true">
+          {Array.from({ length: capacity }, (_, index) => (
+            <span
+              key={index}
+              className={cn(
+                'h-2.5 flex-1 rounded-full border transition-colors duration-500',
+                index < used ? 'border-primary bg-primary' : 'border-border bg-card/60',
+              )}
+            />
+          ))}
+        </div>
+        {full && (
+          <p className="mt-2 text-sm text-muted-foreground" role="status">
+            {t.build.limit}
+          </p>
+        )}
       </div>
-      <div className="mt-4 flex gap-1" aria-hidden="true">
-        {Array.from({ length: capacity }, (_, index) => (
-          <span
-            key={index}
-            className={cn(
-              'h-1 flex-1 rounded-full transition-colors duration-500',
-              index < used ? 'bg-primary' : 'bg-border',
-            )}
-          />
-        ))}
-      </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {boxItems.map((item) => {
           const qty = draft.quantities[item.id] ?? 0
           const name = item.name[lang]
@@ -43,68 +49,67 @@ export function ItemsStep({ builder }: { builder: BuilderState }) {
             <div
               key={item.id}
               className={cn(
-                'relative flex flex-col overflow-hidden rounded-sm border bg-card transition-all duration-500 ease-[var(--ease-luxe)]',
+                'relative flex flex-col rounded-lg border bg-card/60 p-2 transition-[border-color,background-color,box-shadow] duration-300',
                 qty > 0
-                  ? 'shadow-luxe-sm border-primary ring-1 ring-primary'
-                  : 'border-border hover:-translate-y-0.5 hover:border-secondary hover:[box-shadow:var(--shadow-luxe-sm)]',
+                  ? 'border-primary bg-primary/[0.07] shadow-luxe-sm ring-1 ring-primary'
+                  : 'border-border hover:border-secondary',
               )}
             >
-              <button
-                type="button"
-                aria-pressed={qty > 0}
-                disabled={full}
-                onClick={() => setQuantity(item.id, qty + 1)}
-                className="flex flex-1 flex-col p-4 text-start active:scale-[0.98] disabled:cursor-not-allowed"
-              >
-                <span
-                  className="mb-4 flex h-16 w-full items-center justify-center rounded-sm bg-muted"
-                  aria-hidden="true"
-                >
-                  <span
-                    className={cn(
-                      'h-8 w-8 rounded-full shadow-inner transition-transform duration-500',
-                      qty > 0 && 'scale-[1.15] -rotate-6',
-                    )}
-                    style={{
-                      background: `radial-gradient(circle at 35% 30%, #fff8, ${item.hue} 60%)`,
-                    }}
-                  />
-                </span>
-                <span className="text-xs text-muted-foreground">{item.kind[lang]}</span>
-                <span className="mt-0.5 text-sm leading-snug font-medium">{name}</span>
-              </button>
+              <img
+                src={productImage(item.id)}
+                alt=""
+                width={IMAGE_SIZES.product.width}
+                height={IMAGE_SIZES.product.height}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[5/4] w-full rounded-md object-cover"
+              />
               {qty > 0 && (
-                <>
-                  <div
-                    role="group"
-                    aria-label={`${t.build.qty}: ${name}`}
-                    className="flex items-center justify-between border-t border-border px-2 py-1.5"
+                <span className="animate-pop pointer-events-none absolute start-4 top-4 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only">{t.build.selected}</span>
+                </span>
+              )}
+              <p className="mt-2 flex-1 px-1 text-center text-sm leading-snug font-medium">
+                {name}
+              </p>
+              {qty === 0 ? (
+                <button
+                  type="button"
+                  disabled={full}
+                  onClick={() => setQuantity(item.id, 1)}
+                  aria-label={`${t.build.add}: ${name}`}
+                  className="mx-auto mt-2 mb-1 min-h-11 w-full max-w-40 rounded-full border border-primary/50 px-4 text-sm text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {t.build.add}
+                </button>
+              ) : (
+                <div
+                  role="group"
+                  aria-label={`${t.build.qty}: ${name}`}
+                  className="mt-2 mb-1 flex items-center justify-between rounded-md border border-primary/40 bg-background/60"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(item.id, qty - 1)}
+                    aria-label={`${t.build.decrease}: ${name}`}
+                    className={stepper}
                   >
-                    <button
-                      type="button"
-                      onClick={() => setQuantity(item.id, qty - 1)}
-                      aria-label={`${t.build.decrease}: ${name}`}
-                      className={stepper}
-                    >
-                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <span className="text-sm" aria-live="polite">
-                      {formatNumber(qty, lang)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setQuantity(item.id, qty + 1)}
-                      disabled={full}
-                      aria-label={`${t.build.increase}: ${name}`}
-                      className={stepper}
-                    >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                  <span className="animate-pop pointer-events-none absolute end-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                    <Check className="h-3 w-3" aria-hidden="true" />
+                    <Minus className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <span className="tabular text-sm font-medium" aria-live="polite">
+                    {formatNumber(qty, lang)}
                   </span>
-                </>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(item.id, qty + 1)}
+                    disabled={full}
+                    aria-label={`${t.build.increase}: ${name}`}
+                    className={stepper}
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
               )}
             </div>
           )

@@ -10,7 +10,9 @@ export function ItemList({ items }: { items: BuilderState['items'] }) {
       {items.map((item) => (
         <li key={item.id} className="flex justify-between gap-4">
           <span>{item.name[lang]}</span>
-          <span className="text-muted-foreground">&times; {formatNumber(item.qty, lang)}</span>
+          <span className="shrink-0 text-muted-foreground">
+            <span dir="ltr">{formatNumber(item.qty, lang)} &times;</span>
+          </span>
         </li>
       ))}
     </ul>
