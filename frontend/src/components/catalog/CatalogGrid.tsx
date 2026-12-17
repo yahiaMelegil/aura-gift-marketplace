@@ -1,18 +1,17 @@
 import { useState } from 'react'
 import { categories, type Category, type Product } from '../../data/catalog'
 import { useI18n } from '../../i18n/context'
-import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
-import { ProductCard } from '../product/ProductCard'
+import { GiftBoxCard } from './GiftBoxCard'
 
 /**
- * Category filter and grid. The filters are toggle buttons (aria-pressed), not tabs:
- * nothing here behaves like a tab panel.
+ * Occasion filter and grid. One choice at a time, so the filters are toggle buttons (aria-pressed),
+ * not tabs. The counts come from the data. The order of the boxes stays the store's order.
  */
 export function CatalogGrid({ products }: { products: Product[] }) {
   const { lang, t } = useI18n()
   const [selected, setSelected] = useState<Category | 'all'>('all')
-  const visible = (product: Product) => selected === 'all' || product.category === selected
+  const visible = products.filter((product) => selected === 'all' || product.category === selected)
 
   const filters = [
     { id: 'all' as const, label: t.catalog.all, count: products.length },
@@ -24,46 +23,47 @@ export function CatalogGrid({ products }: { products: Product[] }) {
   ]
 
   return (
-    <>
-      <div
-        role="group"
-        aria-label={t.catalog.title}
-        className="sticky top-16 z-10 -mx-5 flex gap-2 overflow-x-auto border-b border-border/60 bg-background/90 px-5 py-4 backdrop-blur-md [scrollbar-width:none] md:mx-0 md:px-0"
-      >
-        {filters.map((filter) => (
-          <button
-            key={filter.id}
-            type="button"
-            aria-pressed={filter.id === selected}
-            onClick={() => setSelected(filter.id)}
-            className={cn(
-              'relative shrink-0 rounded-full border px-5 py-2.5 text-sm transition-all duration-500 ease-[var(--ease-luxe)] active:scale-95',
-              filter.id === selected
-                ? 'shadow-luxe-sm border-primary bg-primary text-primary-foreground'
-                : 'border-border text-foreground/75 hover:border-primary/50 hover:text-primary',
-            )}
-          >
-            {filter.label}{' '}
-            <span className="tabular opacity-60">{formatNumber(filter.count, lang)}</span>
+    <div className="mx-auto max-w-7xl px-5 pt-6 pb-16 md:px-10 lg:pt-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
+        <h2
+          id="occasion-filter"
+          className="font-display text-xl font-bold text-primary sm:text-2xl"
+        >
+          {t.catalog.filterHeading}
+        </h2>
+        <div
+          role="group"
+          aria-labelledby="occasion-filter"
+          className="flex flex-wrap gap-2 sm:gap-3"
+        >
+          {filters.map((filter) => (
+            <button
+              key={filter.id}
+              type="button"
+              aria-pressed={filter.id === selected}
+              onClick={() => setSelected(filter.id)}
+              className="occasion-chip max-sm:grow"
+            >
+              <span>{filter.label}</span>{' '}
+              <span className="tabular opacity-70">{formatNumber(filter.count, lang)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {visible.length > 0 ? (
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6">
+          {visible.map((product, index) => (
+            <GiftBoxCard key={product.id} product={product} priority={index < 2} />
+          ))}
+        </div>
+      ) : (
+        <div className="py-20 text-center">
+          <p className="text-muted-foreground">{t.catalog.empty}</p>
+          <button type="button" className="btn btn-primary mt-5" onClick={() => setSelected('all')}>
+            {t.catalog.reset}
           </button>
-        ))}
-      </div>
-      <div className="mt-10 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((product, index) => (
-          // Toggling `hidden` replays the entrance each time a card reappears.
-          <div
-            key={product.id}
-            hidden={!visible(product)}
-            className="filter-item"
-            style={{ animationDelay: `${(index % 3) * 90}ms` }}
-          >
-            <ProductCard product={product} />
-          </div>
-        ))}
-      </div>
-      {!products.some(visible) && (
-        <p className="py-24 text-center text-muted-foreground">{t.catalog.empty}</p>
+        </div>
       )}
-    </>
+    </div>
   )
 }

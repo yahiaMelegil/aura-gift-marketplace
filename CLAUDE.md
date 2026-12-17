@@ -182,4 +182,8 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Site colors (Issue #57): the whole site now uses the pinker background of the builder references (`#FBEBE4`),
   with burgundy `#710625`, card surface `#FCF3EC`, border `#DCC5B8`, ink `#351E28`. Changed once in the theme variables.
 
+- Gift boxes redesign (Issue #61): hero with a mobile crop, single-choice occasion filters with counts and an empty
+  state, 3/2 column grid of cards with live prices on the tag paper. Pictures are in `frontend/public/images/catalog`,
+  mapped to the product ids in `frontend/src/lib/catalogAssets.ts`. "View box" is disabled until a box details page exists.
+
 Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.

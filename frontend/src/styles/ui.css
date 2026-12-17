@@ -755,3 +755,93 @@ html[dir='ltr'] {
 html[lang='en'] .card-line {
   font-style: italic;
 }
+
+/* ---------- Gift boxes page ---------- */
+/* Occasion filter: a pill with cut corners. The shape is on two pseudo layers (border and fill), so
+   the focus outline of the button itself is never clipped. */
+.occasion-chip {
+  --cut: 11px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1.4rem;
+  color: hsl(var(--foreground) / 0.8);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-align: center;
+  transition: color 0.3s;
+}
+.occasion-chip::before,
+.occasion-chip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+.occasion-chip::before {
+  background: hsl(var(--secondary));
+}
+.occasion-chip::after {
+  inset: 1px;
+  background: hsl(var(--card));
+  transition: background-color 0.3s;
+}
+.occasion-chip:hover {
+  color: hsl(var(--primary));
+}
+.occasion-chip[aria-pressed='true'] {
+  color: hsl(var(--primary-foreground));
+}
+.occasion-chip[aria-pressed='true']::before,
+.occasion-chip[aria-pressed='true']::after {
+  background: hsl(var(--primary));
+}
+.occasion-chip:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+/* Price on the tag paper: 4:1 image, hole on the physical right, so the right padding is physical. */
+.gift-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7.25rem;
+  height: 1.8125rem;
+  padding: 0 1.55rem 0 0.4rem;
+  background: var(--tag) center / 100% 100% no-repeat;
+  color: hsl(var(--primary));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .gift-price {
+    width: 9rem;
+    height: 2.25rem;
+    padding-right: 1.9rem;
+    font-size: 1rem;
+  }
+}
+
+/* The hero picture fades into the page on the edge that faces the text. */
+.catalog-hero-fade {
+  background: linear-gradient(to right, hsl(var(--background)), transparent 38%);
+}
+html[dir='rtl'] .catalog-hero-fade {
+  background: linear-gradient(to left, hsl(var(--background)), transparent 38%);
+}

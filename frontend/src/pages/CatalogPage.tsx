@@ -1,6 +1,6 @@
 import { useDocumentTitle } from '../app/useDocumentTitle'
-import { PageIntro } from '../components/brand/PageIntro'
 import { CatalogGrid } from '../components/catalog/CatalogGrid'
+import { CatalogHero } from '../components/catalog/CatalogHero'
 import { useProducts } from '../hooks/useProducts'
 import { useI18n } from '../i18n/context'
 
@@ -11,22 +11,20 @@ export function CatalogPage() {
 
   return (
     <>
-      <PageIntro eyebrow={t.catalog.eyebrow} title={t.catalog.title} lead={t.catalog.lead} />
-      <div className="mx-auto max-w-7xl px-5 md:px-10">
-        {isError && (
-          <p role="alert" className="py-24 text-center text-destructive">
-            {t.catalog.loadFailed}
-          </p>
-        )}
-        {data && <CatalogGrid products={data} />}
-        {!data && !isError && (
-          <div className="mt-10 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2].map((index) => (
-              <div key={index} className="skeleton aspect-[4/5] rounded-sm" aria-hidden="true" />
-            ))}
-          </div>
-        )}
-      </div>
+      <CatalogHero />
+      {isError && (
+        <p role="alert" className="py-24 text-center text-destructive">
+          {t.catalog.loadFailed}
+        </p>
+      )}
+      {data && <CatalogGrid products={data} />}
+      {!data && !isError && (
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-5 py-16 md:px-10 lg:grid-cols-3 lg:gap-6">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="skeleton aspect-[4/3] rounded-sm" aria-hidden="true" />
+          ))}
+        </div>
+      )}
     </>
   )
 }
