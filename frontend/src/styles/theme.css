@@ -107,6 +107,12 @@
   /* The total in the dark order summary (#F0C796, from the cart design). 9.8:1 on the summary plum. */
   --summary-highlight: 33 75% 76%;
 
+  /* Footer: the platform burgundy, a lighter corner (--footer-lift: 6% soft, 12% medium, 22% strong) and a darker base. */
+  --footer-lift: 12%;
+  --footer-bg-1: color-mix(in oklab, hsl(var(--primary)) calc(100% - var(--footer-lift)), white);
+  --footer-bg-2: color-mix(in oklab, hsl(var(--primary)) 70%, black);
+  --footer-flap: color-mix(in oklab, hsl(var(--primary)) 60%, black);
+
   --secondary-foreground: 334 28% 16%;
 
   --muted: 18 58% 90%;

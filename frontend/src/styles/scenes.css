@@ -296,7 +296,7 @@
   /* ------------------------------------------------- Hero: occasion preview */
   .hero-stage {
     --hero-rose: 350 62% 90%;
-    --hdr: 4rem;
+    --hdr: var(--header-full);
     --sx: 0px;
     --sy: 16px;
   }
@@ -1328,16 +1328,63 @@
     opacity: 1;
     transform: scale(1);
   }
+  /* Every property that changes on hover or focus eases both ways with the same curve. Only transform,
+     opacity and colour move, so nothing shifts the layout. (Tailwind's translate utilities set the
+     separate `translate` property, which a `transition: transform` would not catch: that was the jump.) */
+  .occ-row {
+    --occ-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .occ-row .occ-link {
+    transition: opacity 0.45s var(--occ-ease);
+  }
   .occ-row .occ-name {
     transition:
-      transform 0.9s var(--ease-luxe),
-      color 0.5s;
+      transform 0.45s var(--occ-ease),
+      color 0.45s var(--occ-ease);
   }
-  .occ-list:hover .occ-row:not(:hover) {
+  .occ-row .occ-index {
+    transition: color 0.45s var(--occ-ease);
+  }
+  .occ-row .occ-circle {
+    transition:
+      background-color 0.45s var(--occ-ease),
+      border-color 0.45s var(--occ-ease),
+      color 0.45s var(--occ-ease);
+  }
+  .occ-row .occ-arrow {
+    transition: transform 0.45s var(--occ-ease);
+  }
+  .occ-row .occ-link:hover .occ-name,
+  .occ-row .occ-link:focus-visible .occ-name {
+    color: hsl(var(--primary));
+    transform: translate3d(0.75rem, 0, 0);
+  }
+  html[dir='rtl'] .occ-row .occ-link:hover .occ-name,
+  html[dir='rtl'] .occ-row .occ-link:focus-visible .occ-name {
+    transform: translate3d(-0.75rem, 0, 0);
+  }
+  .occ-row .occ-link:hover .occ-index,
+  .occ-row .occ-link:focus-visible .occ-index {
+    color: hsl(var(--primary));
+  }
+  .occ-row .occ-link:hover .occ-circle,
+  .occ-row .occ-link:focus-visible .occ-circle {
+    border-color: hsl(var(--primary));
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  .occ-row .occ-link:hover .occ-arrow,
+  .occ-row .occ-link:focus-visible .occ-arrow {
+    transform: translate3d(2px, -2px, 0);
+  }
+  html[dir='rtl'] .occ-row .occ-link:hover .occ-arrow,
+  html[dir='rtl'] .occ-row .occ-link:focus-visible .occ-arrow {
+    transform: translate3d(-2px, -2px, 0);
+  }
+  /* The other rows step back; the dimming sits on the link, so the reveal delay of the row never applies. */
+  .occ-list:hover .occ-row:not(:hover) .occ-link,
+  .occ-list:has(:focus-visible) .occ-row:not(:has(:focus-visible)) .occ-link {
     opacity: 0.35;
-  }
-  .occ-row {
-    transition: opacity 0.5s var(--ease-luxe);
   }
 
   /* ------------------------------------------------------ Scroll-filled text */
