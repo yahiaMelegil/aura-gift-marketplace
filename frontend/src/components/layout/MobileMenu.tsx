@@ -1,35 +1,46 @@
-import { X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { ArrowRight } from 'lucide-react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { NavLink } from 'react-router'
 import { useI18n } from '../../i18n/context'
 import { cn } from '../../lib/cn'
-import { LogoMark } from '../brand/Logo'
 import { Ribbon } from '../brand/Ribbon'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { NAV_LINKS } from './navigation'
 
 const DESKTOP_QUERY = '(min-width: 1024px)'
 
-export function MobileMenu({ onClose }: { onClose: (returnFocus: boolean) => void }) {
+/**
+ * Full-height panel that slides in from the side of the menu button, over a dimmed page. The header
+ * (with the toggle, now an X) stays above it. Focus stays inside panel and toggle; Escape or a click on
+ * the dimmed page closes it; the page behind does not scroll.
+ */
+export function MobileMenu({
+  onClose,
+  toggle,
+}: {
+  onClose: (returnFocus: boolean) => void
+  toggle: RefObject<HTMLButtonElement | null>
+}) {
   const { lang, t } = useI18n()
   const dialog = useRef<HTMLDivElement>(null)
-  const closeButton = useRef<HTMLButtonElement>(null)
   const close = useRef(onClose)
 
   useEffect(() => {
     close.current = onClose
   })
 
-  // While open: focus moves in and stays in, Escape closes, the page behind does not scroll.
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    closeButton.current?.focus()
+    dialog.current?.querySelector<HTMLElement>('a[href]')?.focus()
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') return close.current(true)
       if (event.key !== 'Tab' || !dialog.current) return
-      const focusable = dialog.current.querySelectorAll<HTMLElement>('a[href], button')
+      const focusable = [
+        ...(toggle.current ? [toggle.current] : []),
+        ...dialog.current.querySelectorAll<HTMLElement>('a[href], button'),
+      ]
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
       if (event.shiftKey && document.activeElement === first) {
@@ -53,59 +64,58 @@ export function MobileMenu({ onClose }: { onClose: (returnFocus: boolean) => voi
       window.removeEventListener('keydown', onKey)
       desktop.removeEventListener('change', onResize)
     }
-  }, [])
+  }, [toggle])
 
   const links = [...NAV_LINKS, { path: 'cart', label: 'cart' } as const]
 
   return (
-    <div
-      ref={dialog}
-      className="fixed inset-0 z-50 flex animate-in flex-col overflow-y-auto bg-background text-foreground duration-500 fade-in lg:hidden"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.nav.menu}
-    >
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-secondary/70 px-5">
-        <LogoMark className="h-9 w-9" />
-        <button
-          ref={closeButton}
-          type="button"
-          onClick={() => onClose(true)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-secondary/60 transition-colors hover:bg-primary/10"
-          aria-label={t.nav.close}
-        >
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
-      </div>
-      <nav
-        className="flex flex-1 flex-col justify-center gap-1 px-8 py-6"
-        aria-label={t.nav.mobile}
+    <div className="lg:hidden">
+      <div
+        className="menu-scrim fixed inset-0 z-50 bg-foreground/45 backdrop-blur-[2px]"
+        onClick={() => onClose(true)}
+        aria-hidden="true"
+      />
+      <div
+        ref={dialog}
+        className="menu-panel fixed inset-y-0 end-0 z-[55] flex w-[min(88vw,26rem)] flex-col overflow-y-auto border-s border-secondary/70 bg-background pt-[var(--header-full)] text-foreground shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.nav.menu}
       >
-        {links.map((link, index) => (
-          <div
-            key={link.label}
-            className="animate-in duration-700 fill-mode-both fade-in slide-in-from-bottom-6"
-            style={{ animationDelay: `${70 * index + 120}ms` }}
-          >
-            <NavLink
-              to={link.path ? `/${lang}/${link.path}` : `/${lang}`}
-              end={link.path === ''}
-              onClick={() => onClose(false)}
-              className={({ isActive }) =>
-                cn(
-                  'font-display flex items-baseline gap-4 border-b border-border py-3 text-4xl transition-colors duration-500 hover:text-primary',
-                  isActive ? 'text-primary' : 'text-foreground',
-                )
-              }
+        <nav
+          className="flex flex-1 flex-col justify-center gap-1 px-7 py-6"
+          aria-label={t.nav.mobile}
+        >
+          {links.map((link, index) => (
+            <div
+              key={link.label}
+              className="animate-in duration-700 fill-mode-both fade-in slide-in-from-bottom-4"
+              style={{ animationDelay: `${60 * index + 120}ms` }}
             >
-              {t.nav[link.label]}
-            </NavLink>
-          </div>
-        ))}
-      </nav>
-      <div className="flex shrink-0 items-center justify-between border-t border-border px-8 py-6">
-        <LanguageSwitcher />
-        <Ribbon />
+              <NavLink
+                to={link.path ? `/${lang}/${link.path}` : `/${lang}`}
+                end={link.path === ''}
+                onClick={() => onClose(false)}
+                className={({ isActive }) =>
+                  cn(
+                    'font-display flex min-h-14 items-center justify-between gap-4 border-b border-border py-3 text-3xl transition-colors duration-500 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+                    isActive ? 'text-primary' : 'text-foreground',
+                  )
+                }
+              >
+                {t.nav[link.label]}
+                <ArrowRight
+                  className="h-5 w-5 shrink-0 text-secondary rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </NavLink>
+            </div>
+          ))}
+        </nav>
+        <div className="flex shrink-0 items-center justify-between border-t border-border px-7 py-6">
+          <LanguageSwitcher />
+          <Ribbon />
+        </div>
       </div>
     </div>
   )

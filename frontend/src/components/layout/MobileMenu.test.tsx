@@ -19,14 +19,15 @@ describe('mobile menu', () => {
     const { button, dialog } = await openMenu()
 
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus()
+    expect(button).toHaveAccessibleName('Close')
+    expect(within(dialog).getAllByRole('link')[0]).toHaveFocus()
     expect(document.body.style.overflow).toBe('hidden')
   })
 
-  it('closes with the close button and returns focus', async () => {
-    const { user, button, dialog } = await openMenu()
+  it('closes with the toggle (now an X) and returns focus', async () => {
+    const { user, button } = await openMenu()
 
-    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(button).toHaveFocus()
@@ -45,10 +46,13 @@ describe('mobile menu', () => {
   it('keeps Tab inside the menu', async () => {
     const { user, dialog } = await openMenu()
 
+    // The toggle in the header belongs to the loop; the language link is the last stop of the panel.
+    await user.tab({ shift: true })
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
     await user.tab({ shift: true })
     expect(within(dialog).getByRole('link', { name: 'التبديل إلى العربية' })).toHaveFocus()
     await user.tab()
-    expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
   })
 
   it('closes after following a link', async () => {
@@ -87,6 +91,14 @@ describe('mobile menu', () => {
       'page',
     )
     expect(within(dialog).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('closes when the dimmed page is clicked', async () => {
+    const { user } = await openMenu()
+
+    await user.click(document.querySelector('.menu-scrim')!)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('is a light panel like the header', async () => {
