@@ -38,3 +38,42 @@ describe('footer contact details', () => {
     expect(document.querySelector('a[href^="tel:"]')).toBeNull()
   })
 })
+
+describe('footer content', () => {
+  it('takes the delivery chips from the cart rules and links the pages as tags', () => {
+    renderFooter()
+
+    expect(screen.getByText('Delivery: ₪25.00')).toBeInTheDocument()
+    expect(screen.getByText('Free delivery on orders from ₪500.00')).toBeInTheDocument()
+    expect(screen.getByText('Cash on delivery')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Gift Boxes' })).toHaveAttribute(
+      'href',
+      '/en/gift-boxes',
+    )
+    expect(screen.getByRole('link', { name: 'Build a Box' })).toHaveAttribute(
+      'href',
+      '/en/build-your-box',
+    )
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/en/about')
+    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/en/contact')
+    expect(screen.getByRole('button', { name: 'Back to top' })).toBeInTheDocument()
+  })
+})
+
+describe('footer envelope', () => {
+  it('names the house in capitals and builds up only when armed', () => {
+    renderFooter()
+
+    expect(screen.getByText('AURA', { selector: '.sr-only' })).toBeInTheDocument()
+    expect(document.querySelectorAll('.footer-letter')).toHaveLength(4)
+    expect(screen.getByText('أورا')).toHaveAttribute('lang', 'ar')
+    // The seal carries the monogram file, as a decorative picture.
+    expect(document.querySelector('.footer-seal img')).toHaveAttribute(
+      'src',
+      '/brand/aura-mark.svg',
+    )
+    // Content is visible unless the script armed the build-up (never for reduced motion / jsdom).
+    expect(document.querySelector('footer')).not.toHaveAttribute('data-build')
+    expect(screen.getByText(/© \d{4} AURA/)).toBeInTheDocument()
+  })
+})

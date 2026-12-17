@@ -1,6 +1,7 @@
 import { ArrowUp } from 'lucide-react'
 import { REDUCED_MOTION } from '../../hooks/useMediaQuery'
 
+/** Back to the top: a round button with a champagne ring and an arrow. */
 export function BackToTop({ label }: { label: string }) {
   const scrollUp = () => {
     const reduced = window.matchMedia(REDUCED_MOTION).matches
@@ -11,12 +12,11 @@ export function BackToTop({ label }: { label: string }) {
     <button
       type="button"
       onClick={scrollUp}
-      className="group inline-flex items-center gap-2 text-xs text-sidebar-foreground/70 transition-colors hover:text-secondary"
+      aria-label={label}
+      title={label}
+      className="footer-top"
     >
-      {label}
-      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-sidebar-border transition-all duration-500 group-hover:-translate-y-1 group-hover:border-secondary">
-        <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-      </span>
+      <ArrowUp className="h-5 w-5" aria-hidden="true" />
     </button>
   )
 }
