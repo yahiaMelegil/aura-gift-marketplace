@@ -191,4 +191,18 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   with plural forms, dark order summary, focus returns to the title after a removal. UI only: the cart store, quantity
   and delivery rules are unchanged. The summary total uses the theme variable `--summary-highlight` (#F0C796). All pictures were already in `public/images/builder` and `public/images/catalog`.
 
+- Home, header and footer refresh (Issue #66): one shared `SectionHeading`, uniform section rhythm; the featured boxes
+  keep their staggered layout with the new pictures; header always visible (transparent, then ivory with a champagne
+  edge, shrinks without layout shift), sliding nav line, morphing menu button, focus-trapped side panel; footer as a
+  sealed envelope (triangular flap, champagne wax seal with the monogram, AURA in capitals, links with a drawn line,
+  delivery chips from `lib/cart.ts`, contact from `useSiteSettings()`); new logo and monogram SVGs (favicon and curtain);
+  the hero switches occasion by itself every 3 s round the ring (stops on hover, focus, touch, hidden tab, a button, and
+  never for reduced motion; a thin line shows the wait); the occasion rows ease on hover and focus.
+  Below the three featured boxes, `NoteTeaser` ("a note that sounds like them") is full width: gift-tag chips
+  (`OccasionChip`, shared with the gift boxes filter) from the occasion data, and a stack of gift cards with a
+  handwritten note (Aref Ruqaa for Arabic) that changes every 3 s through all notes, never paused by hover or focus.
+  Font added: `@fontsource/aref-ruqaa`.
+  New theme variables: `--header-full`, `--header-compact`, `--footer-lift`, `--footer-bg-1`, `--footer-bg-2`,
+  `--footer-flap`. The footer burgundy is `--primary` (#710625); no new colour was added.
+
 Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.
