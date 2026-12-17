@@ -18,7 +18,7 @@ export const packagings: Packaging[] = [
       en: 'Rigid box, magnetic lid, champagne ribbon.',
     },
     price: 75,
-    swatch: '#67162D',
+    swatch: '#710625',
     capacity: 8,
   },
   {
@@ -26,7 +26,7 @@ export const packagings: Packaging[] = [
     name: { ar: 'صندوق الذكرى', en: 'The Keepsake' },
     desc: { ar: 'صندوق كريمي يُحتفظ به بعد الهدية.', en: 'A cream box made to be kept long after.' },
     price: 60,
-    swatch: '#FCF6EC',
+    swatch: '#FBEBE4',
     capacity: 6,
   },
   {
@@ -67,7 +67,7 @@ export const boxItems: BoxItem[] = [
     name: { ar: 'عطر عود 10 مل', en: 'Oud parfum 10ml' },
     price: 185,
     kind: { ar: 'عطور', en: 'Fragrance' },
-    hue: '#67162D',
+    hue: '#710625',
   },
   {
     id: 'candle',
@@ -125,14 +125,14 @@ export const cardStyles: CardStyle[] = [
     id: 'cream',
     name: { ar: 'كريمي كلاسيكي', en: 'Classic cream' },
     price: 0,
-    bg: '#FCF6EC',
-    fg: '#67162D',
+    bg: '#FBEBE4',
+    fg: '#710625',
   },
   {
     id: 'burgundy',
     name: { ar: 'عنابي بحروف ذهبية', en: 'Burgundy, gold foil' },
     price: 15,
-    bg: '#67162D',
+    bg: '#710625',
     fg: '#D2AC86',
   },
   {
@@ -140,6 +140,6 @@ export const cardStyles: CardStyle[] = [
     name: { ar: 'خوخي داكن', en: 'Deep plum' },
     price: 15,
     bg: '#34232A',
-    fg: '#FCF6EC',
+    fg: '#FBEBE4',
   },
 ]

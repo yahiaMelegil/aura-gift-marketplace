@@ -63,62 +63,62 @@
   /* Automatic computation of border around primary / danger buttons */
   --opaque-button-border-intensity: -8; /* In terms of percentages */
 
-  --background: 38 76% 95%;
+  --background: 18 74% 94%; /* #FBEBE4 */
 
-  --foreground: 337 19% 17%;
+  --foreground: 334 28% 16%; /* #351E28 */
 
-  --border: 30 40% 84%;
+  --border: 22 34% 79%; /* #DCC5B8 */
 
-  --card: 40 80% 97%;
+  --card: 26 73% 96%; /* #FCF3EC */
 
-  --card-foreground: 337 19% 17%;
+  --card-foreground: 334 28% 16%;
 
-  --card-border: 30 40% 86%;
+  --card-border: 22 34% 82%;
 
-  --sidebar: 337 19% 17%;
+  --sidebar: 334 28% 16%;
 
-  --sidebar-foreground: 38 76% 95%;
+  --sidebar-foreground: 26 73% 96%;
 
   --sidebar-border: 337 15% 24%;
 
   --sidebar-primary: 30 45% 68%;
 
-  --sidebar-primary-foreground: 337 19% 17%;
+  --sidebar-primary-foreground: 334 28% 16%;
 
   --sidebar-accent: 337 16% 23%;
 
-  --sidebar-accent-foreground: 38 76% 95%;
+  --sidebar-accent-foreground: 26 73% 96%;
 
   --sidebar-ring: 30 45% 68%;
 
-  --popover: 40 80% 97%;
+  --popover: 26 73% 96%;
 
-  --popover-foreground: 337 19% 17%;
+  --popover-foreground: 334 28% 16%;
 
-  --popover-border: 30 40% 84%;
+  --popover-border: 22 34% 79%;
 
-  --primary: 344 65% 24%;
+  --primary: 343 90% 23%; /* #710625 */
 
-  --primary-foreground: 38 76% 95%;
+  --primary-foreground: 26 73% 96%;
 
   --secondary: 30 45% 68%;
 
-  --secondary-foreground: 337 19% 17%;
+  --secondary-foreground: 334 28% 16%;
 
-  --muted: 34 50% 90%;
+  --muted: 18 58% 90%;
 
   --muted-foreground: 337 10% 38%;
 
-  --accent: 32 52% 86%;
+  --accent: 18 56% 87%;
 
-  --accent-foreground: 344 65% 24%;
+  --accent-foreground: 343 90% 23%;
 
   --destructive: 2 62% 42%;
 
-  --destructive-foreground: 38 76% 95%;
+  --destructive-foreground: 26 73% 96%;
 
-  --input: 30 35% 78%;
-  --ring: 344 65% 34%;
+  --input: 20 36% 77%;
+  --ring: 343 80% 33%;
 
   --app-font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --app-font-serif: 'Fraunces Variable', 'Amiri', serif;

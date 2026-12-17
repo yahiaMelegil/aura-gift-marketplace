@@ -32,7 +32,7 @@ export function BoxScene({ step }: { step: number }) {
               <g clipPath="url(#us-above-rim)">
                 <g className="items">
                   <g className="item item-1">
-                    <rect x="142" y="150" width="34" height="110" fill="#FCF6EC" />
+                    <rect x="142" y="150" width="34" height="110" fill="#FBEBE4" />
                     <rect x="142" y="150" width="11" height="110" fill="#eadfcc" />
                     <ellipse cx="159" cy="150" rx="17" ry="6" fill="#f6ecda" />
                     <line x1="159" y1="150" x2="159" y2="142" stroke="#34232A" strokeWidth="1.5" />
@@ -53,7 +53,7 @@ export function BoxScene({ step }: { step: number }) {
                       fill="#f7ecd9"
                       opacity="0.85"
                     />
-                    <rect x="217" y="144" width="16" height="18" rx="2" fill="#67162D" />
+                    <rect x="217" y="144" width="16" height="18" rx="2" fill="#710625" />
                     <rect x="219" y="139" width="12" height="6" rx="1" fill="#D2AC86" />
                   </g>
                   <g transform="rotate(14 272 205)">
@@ -135,14 +135,14 @@ export function BoxScene({ step }: { step: number }) {
                   width="128"
                   height="88"
                   rx="3"
-                  fill="#FCF6EC"
+                  fill="#FBEBE4"
                   stroke="#D2AC86"
                 />
                 <path
                   className="card-script"
                   pathLength="160"
                   d="M-46 -18c9-11 13 9 22-2s13-9 22 1 15 8 23-2 12-6 18 0"
-                  stroke="#67162D"
+                  stroke="#710625"
                   strokeWidth="1.6"
                   fill="none"
                   strokeLinecap="round"
@@ -151,12 +151,12 @@ export function BoxScene({ step }: { step: number }) {
                   className="card-script"
                   pathLength="160"
                   d="M-46 2c8-9 14 8 21-1s14-8 21 1 14 7 21-1"
-                  stroke="#67162D"
+                  stroke="#710625"
                   strokeWidth="1.6"
                   fill="none"
                   strokeLinecap="round"
                 />
-                <circle cx="40" cy="24" r="10" fill="#67162D" />
+                <circle cx="40" cy="24" r="10" fill="#710625" />
                 <circle cx="40" cy="24" r="6.5" fill="none" stroke="#D2AC86" strokeWidth="1" />
               </g>
             </g>

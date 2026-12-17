@@ -6,8 +6,8 @@
 
 /* Brand colors by name, for places that need the exact hex. */
 @theme {
-  --color-burgundy: #67162d;
+  --color-burgundy: #710625;
   --color-champagne: #d2ac86;
-  --color-cream: #fcf6ec;
-  --color-ink: #34232a;
+  --color-cream: #fbebe4;
+  --color-ink: #351e28;
 }

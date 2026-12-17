@@ -47,7 +47,9 @@ Node runs only inside Docker through the `dnode` script (node:24-alpine, run fro
 - Docker Desktop must be running.
 
 ## Brand (keep identical to the original AURA prototype)
-- burgundy #67162D, champagne #D2AC86, cream #FCF6EC, ink #34232A (Tailwind theme tokens in `frontend/src/index.css`).
+- burgundy #710625, champagne #D2AC86, cream (page background) #FBEBE4, ink #351E28, card surface #FCF3EC,
+  border #DCC5B8 (Tailwind theme tokens in `frontend/src/index.css`; the page colors are in `frontend/src/styles/theme.css`).
+  These come from the builder design package (`_reference/builder-redesign`), sampled from its reference images.
 - Currency is the shekel (₪). Shipping 25 ₪, free from 500 ₪. Cash on delivery only.
 - The store is Palestinian: locale `ar-PS`, Latin digits (25) in both languages. Format every number through
   `frontend/src/lib/format.ts`.
@@ -80,7 +82,8 @@ Motion must respect `prefers-reduced-motion`. There is no custom cursor: the nor
    cart, about, contact.
 
 ### Colors
-burgundy `#67162D`, champagne `#D2AC86`, cream `#FCF6EC`, ink `#34232A`.
+burgundy `#710625`, champagne `#D2AC86`, cream `#FBEBE4` (page background), ink `#351E28`;
+surface `#FCF3EC`, border `#DCC5B8`. Use the theme variables, never a hardcoded hex for these.
 
 ### Fonts
 Fraunces (opsz; 300/400/500), Amiri (400/700), IBM Plex Sans Arabic (300/400/500/600).
