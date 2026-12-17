@@ -7,6 +7,7 @@ import { useOccasions } from '../../hooks/useOccasions'
 import { useI18n } from '../../i18n/context'
 import { clamp } from '../../lib/clamp'
 import { formatNumber } from '../../lib/format'
+import { SectionHeading } from '../brand/SectionHeading'
 import { Reveal } from '../motion/Reveal'
 
 export function Occasions() {
@@ -14,9 +15,9 @@ export function Occasions() {
   const { data } = useOccasions()
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-12 md:px-10 md:py-24">
+    <section className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
       <Reveal>
-        <h2 className="font-display text-3xl md:text-5xl">{t.home.occasionsTitle}</h2>
+        <SectionHeading title={t.home.occasionsTitle} lead={t.home.occasionsLead} />
       </Reveal>
       {data && <OccasionList rows={data} />}
     </section>
@@ -83,20 +84,20 @@ function OccasionList({ rows }: { rows: Occasion[] }) {
 
   return (
     <>
-      <ul ref={list} className="occ-list mt-12 divide-y divide-border border-y border-border">
+      <ul ref={list} className="occ-list mt-10 divide-y divide-border border-y border-border">
         {rows.map((row, index) => (
           <Reveal as="li" key={row.name.en} delay={index * 70} variant="fade" className="occ-row">
             <Link
               to={`/${lang}/gift-boxes`}
               onPointerEnter={() => setActive(index)}
               onFocus={() => setActive(index)}
-              className="row-sweep group -mx-4 flex items-center justify-between gap-3 px-4 md:gap-6 py-7 md:py-9"
+              className="occ-link row-sweep -mx-4 flex items-center justify-between gap-3 px-4 md:gap-6 py-6 md:py-8"
             >
               <span className="flex min-w-0 items-baseline gap-4 md:gap-8">
-                <span className="tabular w-8 text-sm text-muted-foreground">
+                <span className="occ-index tabular w-8 text-sm text-muted-foreground">
                   {formatNumber(index + 1, lang, 2)}
                 </span>
-                <span className="occ-name font-display text-3xl min-[400px]:text-4xl group-hover:translate-x-3 group-hover:text-primary md:text-6xl rtl:group-hover:-translate-x-3">
+                <span className="occ-name font-display text-3xl min-[400px]:text-4xl md:text-6xl">
                   {row.name[lang]}
                 </span>
               </span>
@@ -104,8 +105,8 @@ function OccasionList({ rows }: { rows: Occasion[] }) {
                 {row.count !== undefined && (
                   <span className="tabular">{formatNumber(row.count, lang)}</span>
                 )}
-                <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border transition-all duration-500 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
-                  <ArrowUpRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
+                <span className="occ-circle flex h-12 w-12 items-center justify-center rounded-full border border-border">
+                  <ArrowUpRight className="occ-arrow h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
                 </span>
               </span>
             </Link>

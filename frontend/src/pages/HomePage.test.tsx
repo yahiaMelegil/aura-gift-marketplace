@@ -34,11 +34,11 @@ describe('home page', () => {
 })
 
 describe('featured boxes', () => {
-  it('shows four boxes with shekel prices', async () => {
+  it('shows three boxes with shekel prices', async () => {
     renderAt('/en')
 
     expect(await screen.findByRole('heading', { name: 'Oud Evening' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /^Add to cart:/ })).toHaveLength(4)
+    expect(screen.getAllByRole('button', { name: /^Add to cart:/ })).toHaveLength(3)
     expect(screen.getByText('₪485.00')).toBeInTheDocument()
   })
 

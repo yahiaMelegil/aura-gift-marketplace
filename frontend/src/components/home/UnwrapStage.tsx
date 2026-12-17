@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/context'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
+import { SectionHeading } from '../brand/SectionHeading'
 import { Reveal } from '../motion/Reveal'
 import { BoxScene } from './BoxScene'
 
@@ -27,12 +28,9 @@ export function UnwrapStage() {
   }, [])
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-32">
-      <Reveal className="max-w-2xl">
-        <p className="eyebrow eyebrow-line">{t.home.stepsEyebrow}</p>
-        <h2 className="font-display mt-5 text-4xl leading-tight md:text-6xl">
-          {t.home.stepsTitle}
-        </h2>
+    <section className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
+      <Reveal>
+        <SectionHeading eyebrow={t.home.stepsEyebrow} title={t.home.stepsTitle} />
       </Reveal>
       <div className="mt-10 grid gap-x-20 md:mt-16 md:grid-cols-2">
         <div className="sticky top-16 z-10 -mx-5 bg-background/90 px-5 py-3 backdrop-blur-md md:top-24 md:order-2 md:mx-0 md:self-start md:bg-transparent md:p-0 md:backdrop-blur-none">
@@ -65,7 +63,7 @@ export function UnwrapStage() {
                   >
                     {formatNumber(index + 1, lang, 2)}
                   </span>
-                  <h3 className="font-display mt-6 text-3xl text-foreground md:text-4xl">
+                  <h3 className="font-display mt-6 text-3xl font-bold text-primary md:text-4xl">
                     {item.title}
                   </h3>
                   <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
