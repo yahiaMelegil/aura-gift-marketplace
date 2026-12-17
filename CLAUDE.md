@@ -186,4 +186,9 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   state, 3/2 column grid of cards with live prices on the tag paper. Pictures are in `frontend/public/images/catalog`,
   mapped to the product ids in `frontend/src/lib/catalogAssets.ts`. "View box" is disabled until a box details page exists.
 
+- Cart redesign (Issue #64): a card per line (custom box with its packaging picture and collapsible details with the
+  contents and the card message on its paper; ready-made box with its catalog thumbnail), box count in the title
+  with plural forms, dark order summary, focus returns to the title after a removal. UI only: the cart store, quantity
+  and delivery rules are unchanged. The summary total uses the theme variable `--summary-highlight` (#F0C796). All pictures were already in `public/images/builder` and `public/images/catalog`.
+
 Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.
