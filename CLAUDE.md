@@ -173,4 +173,13 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Git flow (Issue #53): `develop` is the default branch, task PRs merge into it with a merge commit and branches are
   kept; `main` is for tagged releases only. The pre-push hook, deny rules and CI cover both branches.
 
+- Box builder redesign (Issue #57): compact title, one stepper, one shared summary card (70/30 layout, native
+  `details` on phones), pictured packaging and contents with a capacity meter, card paper previews with live text
+  that shrinks to fit (flat paper with a wider text area under 420px), review with thumbnails. It reuses the same
+  builder state, rules and cart flow. Design images are in `frontend/public/images/builder`, mapped to the real
+  option ids in `frontend/src/lib/builderAssets.ts`.
+
+- Site colors (Issue #57): the whole site now uses the pinker background of the builder references (`#FBEBE4`),
+  with burgundy `#710625`, card surface `#FCF3EC`, border `#DCC5B8`, ink `#351E28`. Changed once in the theme variables.
+
 Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.
