@@ -13,6 +13,14 @@ const REST_POS = 0.0005
 const REST_VEL = 0.002
 const INTERACTIVE = 'a, button, input, select, textarea, label, summary'
 
+const mod = (value: number, size: number) => ((value % size) + size) % size
+
+/**
+ * The shortest signed distance around a ring of `size` scenes, in (-size/2, size/2]: from the last
+ * scene to the first is one step forward, not a trip back through every scene.
+ */
+export const ringDistance = (delta: number, size: number) => size / 2 - mod(size / 2 - delta, size)
+
 /** Moves a spring one step: semi-implicit Euler in small slices, so a slow frame cannot blow up. */
 export function stepSpring(pos: number, vel: number, target: number, seconds: number) {
   let left = Math.min(seconds, 1 / 20)
@@ -86,12 +94,14 @@ export function useCarousel(options: Options) {
     const seconds = last.current ? (now - last.current) / 1000 : 1 / 60
     last.current = now
     const next = stepSpring(pos.current, vel.current, target.current, seconds)
-    pos.current = clamp(next.pos, 0, latest.current.count - 1)
+    pos.current = next.pos
     vel.current = next.vel
     const resting =
       Math.abs(pos.current - target.current) < REST_POS && Math.abs(vel.current) < REST_VEL
     if (resting) {
-      pos.current = target.current
+      // The ring has no ends: rest on the scene's own number, which looks exactly the same.
+      pos.current = mod(target.current, latest.current.count)
+      target.current = pos.current
       vel.current = 0
       frame.current = 0
       latest.current.apply(pos.current, false)
@@ -110,13 +120,15 @@ export function useCarousel(options: Options) {
   // A new target only changes the goal: the position and its speed carry on, so nothing jumps.
   useLayoutEffect(() => {
     if (dragging.current) return
-    target.current = index
+    const delta = ringDistance(index - pos.current, latest.current.count)
+    target.current = pos.current + delta
     if (reduced) {
       stop()
       pos.current = index
+      target.current = index
       vel.current = 0
       latest.current.apply(index, false)
-    } else if (pos.current !== index || vel.current !== 0) run()
+    } else if (delta !== 0 || vel.current !== 0) run()
     else latest.current.apply(index, false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, reduced])

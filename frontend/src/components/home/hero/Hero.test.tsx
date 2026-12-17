@@ -281,6 +281,8 @@ describe('hero carousel', () => {
 
     await waitFor(() => expect(opacity('thank-you')).toBe(1))
     expect(opacity('birthday')).toBe(0)
+    // The header's nav line asks for one frame of its own; after that no loop is left running.
+    await frames(2)
     expect(pending.size).toBe(0)
   })
 
