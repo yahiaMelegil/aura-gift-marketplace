@@ -1,37 +1,70 @@
+import type { CSSProperties } from 'react'
 import type { BuilderState } from '../../hooks/useBuilder'
 import { useI18n } from '../../i18n/context'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import {
+  CARD_TEXT_AREA,
+  cardPaperImage,
+  cardPreviewImage,
+  FLAT_PAPER,
+  IMAGE_SIZES,
+  PHONE_TEXT_AREA,
+} from '../../lib/builderAssets'
 import { cn } from '../../lib/cn'
-import { Ribbon } from '../brand/Ribbon'
+import { CardText } from './CardText'
 
-/** The small version repeats what the form already says, so it is hidden from screen readers. */
-export function CardPreview({ builder, small }: { builder: BuilderState; small?: boolean }) {
+/**
+ * The big preview: a square photo of the paper with the live text laid on its safe area.
+ * It repeats the form next to it, so it is hidden from screen readers.
+ */
+export function CardPreview({ builder }: { builder: BuilderState }) {
   const { t } = useI18n()
-  const { draft, style } = builder
+  const { style } = builder
+  // On a phone the photo's paper is too small for the text, so the paper itself fills the width.
+  const flat = useMediaQuery(FLAT_PAPER)
 
   return (
-    <div
-      className={cn(
-        'flex -rotate-[1.5deg] flex-col rounded-sm shadow-2xl shadow-primary/15 animate-in fade-in duration-500',
-        small ? 'aspect-[5/3] p-5' : 'aspect-[5/6] p-8',
-      )}
-      style={{ background: style.bg, color: style.fg }}
-      aria-hidden={small || undefined}
-    >
-      <p className={cn('font-display italic', small ? 'text-lg' : 'text-2xl')}>
-        {draft.to ? `${t.build.to} ${draft.to}` : `${t.build.to}...`}
-      </p>
-      <p
+    <figure>
+      <figcaption className="mb-3 text-sm text-muted-foreground">{t.build.cardPreview}</figcaption>
+      <div
+        aria-hidden="true"
         className={cn(
-          'font-display flex-1 leading-relaxed break-words whitespace-pre-wrap opacity-90',
-          small ? 'mt-2 line-clamp-3 text-sm' : 'mt-6 text-lg',
+          'card-frame relative w-full overflow-hidden rounded-lg',
+          flat ? 'aspect-[4/5] shadow-lg shadow-primary/15' : 'aspect-square',
         )}
+        style={
+          {
+            '--card-ink': style.fg,
+            ...(flat && {
+              background: `${style.bg} url(${cardPaperImage(style.id)}) center / cover`,
+            }),
+          } as CSSProperties
+        }
       >
-        {draft.message || t.build.messagePh}
-      </p>
-      <p className={cn('font-display text-end italic', small ? 'text-sm' : 'text-lg')}>
-        {draft.from}
-      </p>
-      {!small && <Ribbon className="mx-auto mt-4" />}
-    </div>
+        {!flat && (
+          <img
+            src={cardPreviewImage(style.id)}
+            alt=""
+            width={IMAGE_SIZES.cardPreview.width}
+            height={IMAGE_SIZES.cardPreview.height}
+            className="absolute inset-0 h-full w-full object-contain"
+          />
+        )}
+        <div
+          className="absolute"
+          style={
+            flat
+              ? { inset: `${PHONE_TEXT_AREA.top}% ${PHONE_TEXT_AREA.side}%` }
+              : {
+                  insetInline: `${CARD_TEXT_AREA.left}%`,
+                  top: `${CARD_TEXT_AREA.top}%`,
+                  bottom: `${CARD_TEXT_AREA.bottom}%`,
+                }
+          }
+        >
+          <CardText builder={builder} scale={flat ? 1.3 : 1} />
+        </div>
+      </div>
+    </figure>
   )
 }

@@ -47,7 +47,9 @@ Node runs only inside Docker through the `dnode` script (node:24-alpine, run fro
 - Docker Desktop must be running.
 
 ## Brand (keep identical to the original AURA prototype)
-- burgundy #67162D, champagne #D2AC86, cream #FCF6EC, ink #34232A (Tailwind theme tokens in `frontend/src/index.css`).
+- burgundy #710625, champagne #D2AC86, cream (page background) #FBEBE4, ink #351E28, card surface #FCF3EC,
+  border #DCC5B8 (Tailwind theme tokens in `frontend/src/index.css`; the page colors are in `frontend/src/styles/theme.css`).
+  These come from the builder design package (`_reference/builder-redesign`), sampled from its reference images.
 - Currency is the shekel (₪). Shipping 25 ₪, free from 500 ₪. Cash on delivery only.
 - The store is Palestinian: locale `ar-PS`, Latin digits (25) in both languages. Format every number through
   `frontend/src/lib/format.ts`.
@@ -80,7 +82,8 @@ Motion must respect `prefers-reduced-motion`. There is no custom cursor: the nor
    cart, about, contact.
 
 ### Colors
-burgundy `#67162D`, champagne `#D2AC86`, cream `#FCF6EC`, ink `#34232A`.
+burgundy `#710625`, champagne `#D2AC86`, cream `#FBEBE4` (page background), ink `#351E28`;
+surface `#FCF3EC`, border `#DCC5B8`. Use the theme variables, never a hardcoded hex for these.
 
 ### Fonts
 Fraunces (opsz; 300/400/500), Amiri (400/700), IBM Plex Sans Arabic (300/400/500/600).
@@ -169,5 +172,14 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 
 - Git flow (Issue #53): `develop` is the default branch, task PRs merge into it with a merge commit and branches are
   kept; `main` is for tagged releases only. The pre-push hook, deny rules and CI cover both branches.
+
+- Box builder redesign (Issue #57): compact title, one stepper, one shared summary card (70/30 layout, native
+  `details` on phones), pictured packaging and contents with a capacity meter, card paper previews with live text
+  that shrinks to fit (flat paper with a wider text area under 420px), review with thumbnails. It reuses the same
+  builder state, rules and cart flow. Design images are in `frontend/public/images/builder`, mapped to the real
+  option ids in `frontend/src/lib/builderAssets.ts`.
+
+- Site colors (Issue #57): the whole site now uses the pinker background of the builder references (`#FBEBE4`),
+  with burgundy `#710625`, card surface `#FCF3EC`, border `#DCC5B8`, ink `#351E28`. Changed once in the theme variables.
 
 Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.

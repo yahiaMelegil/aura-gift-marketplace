@@ -12,7 +12,7 @@
 @property --c-r {
   syntax: '<color>';
   inherits: true;
-  initial-value: #67162d;
+  initial-value: #710625;
 }
 @property --c-in {
   syntax: '<color>';
@@ -194,7 +194,7 @@
   0%,
   30% {
     --c-l: #4f1024;
-    --c-r: #67162d;
+    --c-r: #710625;
     --c-in: #2e0914;
     --c-lt: #7d1d38;
     --c-ll: #5a1328;
@@ -211,7 +211,7 @@
   }
   100% {
     --c-l: #4f1024;
-    --c-r: #67162d;
+    --c-r: #710625;
     --c-in: #2e0914;
     --c-lt: #7d1d38;
     --c-ll: #5a1328;
@@ -243,7 +243,7 @@
     position: absolute;
     inset-inline: 0;
     height: 50.2%;
-    background: #67162d;
+    background: #710625;
   }
   .curtain-top {
     top: 0;
