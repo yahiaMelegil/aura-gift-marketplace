@@ -5,8 +5,8 @@ export type Category = 'celebration' | 'thanks' | 'wellness' | 'corporate'
 
 export const categories: { id: Category; label: Bi }[] = [
   { id: 'celebration', label: { ar: 'احتفال', en: 'Celebration' } },
-  { id: 'thanks', label: { ar: 'شكر وامتنان', en: 'Thank you' } },
-  { id: 'wellness', label: { ar: 'راحة واسترخاء', en: 'Wellness' } },
+  { id: 'thanks', label: { ar: 'شكر وامتنان', en: 'Thanks & appreciation' } },
+  { id: 'wellness', label: { ar: 'راحة واسترخاء', en: 'Rest & relaxation' } },
   { id: 'corporate', label: { ar: 'الشركات', en: 'Corporate' } },
 ]
 
@@ -39,21 +39,21 @@ export const products: Product[] = [
     id: 'oud-evening',
     name: { ar: 'مساء العود', en: 'Oud Evening' },
     description: {
-      ar: 'تمور محشوة، عطر عود صغير، شمعة بالعنبر.',
-      en: 'Stuffed dates, a petite oud parfum, an amber candle.',
+      ar: 'تمور محشوة، عطر عود وشمعة عنبر.',
+      en: 'Stuffed dates, oud fragrance and an amber candle.',
     },
     price: 485,
     image: '/images/box-oud.jpg',
     category: 'celebration',
-    tag: { ar: 'الأكثر طلبًا', en: 'Most gifted' },
+    tag: { ar: 'الأكثر طلبًا', en: 'Bestseller' },
     brand,
   },
   {
     id: 'silk-and-cacao',
     name: { ar: 'حرير وكاكاو', en: 'Silk & Cacao' },
     description: {
-      ar: 'شوكولاتة يدوية ووشاح حريري مطوي بعناية.',
-      en: 'Hand-made chocolates and a folded silk scarf.',
+      ar: 'شوكولاتة يدوية ووشاح حريري.',
+      en: 'Handmade chocolates and a silk scarf.',
     },
     price: 620,
     image: '/images/box-silk.jpg',
@@ -64,12 +64,12 @@ export const products: Product[] = [
     id: 'morning-ritual',
     name: { ar: 'طقس الصباح', en: 'Morning Ritual' },
     description: {
-      ar: 'كوب خزفي، بن مختص، وملعقة نحاسية.',
-      en: 'Ceramic cup, specialty beans, a brass spoon.',
+      ar: 'كوب خزفي وبن مختص وملعقة نحاسية.',
+      en: 'Ceramic mug, specialty coffee and a copper spoon.',
     },
     price: 265,
     image: '/images/box-coffee.jpg',
-    category: 'corporate',
+    category: 'thanks',
     tag: { ar: 'جديد', en: 'New' },
     brand,
   },
@@ -77,8 +77,8 @@ export const products: Product[] = [
     id: 'pearl-letter',
     name: { ar: 'رسالة لؤلؤ', en: 'Pearl Letter' },
     description: {
-      ar: 'ورد أبيض، سوار لؤلؤ، وبطاقة بخط اليد.',
-      en: 'White roses, a pearl bracelet, a handwritten card.',
+      ar: 'ورد أبيض وسوار لؤلؤ وبطاقة.',
+      en: 'White roses, a pearl bracelet and a card.',
     },
     price: 890,
     image: '/images/box-pearl.jpg',
@@ -89,8 +89,8 @@ export const products: Product[] = [
     id: 'quiet-hours',
     name: { ar: 'ساعات هادئة', en: 'Quiet Hours' },
     description: {
-      ar: 'شمعة، أملاح استحمام، وشاي أعشاب.',
-      en: 'A candle, bath salts, and herbal tea.',
+      ar: 'شمعة وأملاح استحمام وشاي أعشاب.',
+      en: 'Candle, bath salts and herbal tea.',
     },
     price: 340,
     image: '/images/hero.jpg',
@@ -99,15 +99,15 @@ export const products: Product[] = [
   },
   {
     id: 'the-atelier',
-    name: { ar: 'صندوق المشغل', en: 'The Atelier Box' },
+    name: { ar: 'صندوق المشغل', en: 'Atelier Box' },
     description: {
-      ar: 'تشكيلة موسمية يختارها فريقنا بنفسه.',
-      en: 'A seasonal selection, chosen by our team.',
+      ar: 'تشكيلة موسمية يختارها فريق أورا.',
+      en: 'A seasonal selection curated by Aura.',
     },
     price: 545,
     image: '/images/atelier.jpg',
-    category: 'thanks',
-    tag: { ar: 'إصدار محدود', en: 'Limited' },
+    category: 'corporate',
+    tag: { ar: 'إصدار محدود', en: 'Limited edition' },
     brand,
   },
 ]
