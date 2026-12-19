@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { useInView } from '../../hooks/useInView'
 import { useOccasions } from '../../hooks/useOccasions'
 import { REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery'
 import { useI18n } from '../../i18n/context'
@@ -24,7 +25,7 @@ const slug = (name: string) =>
  * "A note that sounds like them": a stack of gift cards with a handwritten note. Every 3 seconds the
  * next note comes in (the old one lifts and fades), through every note of every occasion, round and
  * round; the chip of the current occasion follows. Choosing an occasion jumps to its first note and
- * the loop goes on from there. It never waits for hover, focus or touch; it stops only while the tab
+ * the loop goes on from there. It also rests while it is off screen. It never waits for hover, focus or touch; it stops only while the tab
  * is hidden (and starts a fresh wait on return, with no catching up), and never runs for reduced motion.
  */
 export function NoteTeaser() {
@@ -59,7 +60,9 @@ export function NoteTeaser() {
     return () => window.clearTimeout(timer)
   }, [leaving])
 
-  const running = !reduced && !hidden
+  const root = useRef<HTMLElement>(null)
+  const inView = useInView(root)
+  const running = !reduced && !hidden && inView
   useEffect(() => {
     if (!running) return
     const timer = window.setTimeout(() => setPos((value) => (value + 1) % sequence.length), NOTE_MS)
@@ -76,7 +79,7 @@ export function NoteTeaser() {
     .filter((chip) => t.home.note.sets[chip.key as keyof typeof t.home.note.sets])
 
   return (
-    <section className="note-teaser" aria-labelledby="note-title">
+    <section ref={root} className="note-teaser" aria-labelledby="note-title">
       <div className="note-copy">
         <p className="eyebrow eyebrow-line">{t.home.note.eyebrow}</p>
         <h3

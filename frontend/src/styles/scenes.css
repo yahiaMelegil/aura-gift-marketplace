@@ -1121,9 +1121,9 @@
   .tilt {
     transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform 0.9s var(--ease-luxe);
-    will-change: transform;
   }
   .tilt[data-tilting='true'] {
+    will-change: transform;
     transition: transform 0.12s linear;
   }
   .tilt-glare {

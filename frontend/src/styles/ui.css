@@ -1446,3 +1446,16 @@ html[lang='en'] .note-msg {
     animation: none;
   }
 }
+
+/* ---------- Performance ---------- */
+/* Nothing keeps animating under a section that is off screen (see useInView). */
+[data-live='false'] *,
+[data-live='false'] *::before,
+[data-live='false'] *::after {
+  animation-play-state: paused !important;
+}
+/* The footer is far below the first screen: it is laid out when it gets close. */
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 46rem;
+}
