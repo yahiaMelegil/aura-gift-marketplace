@@ -21,11 +21,14 @@ function Layer({
   occasion,
   current,
   first,
+  load,
   register,
 }: {
   occasion: HeroOccasion
   current: boolean
   first: boolean
+  /** Whether to fetch the picture yet. */
+  load: boolean
   register: (occasion: HeroOccasion, element: HTMLDivElement | null) => void
 }) {
   const { t } = useI18n()
@@ -46,13 +49,13 @@ function Layer({
           '--x': `${card.x}%`,
           '--y': `${card.y}%`,
           '--r': `${card.rotate}deg`,
-          '--art': `url(${art.small})`,
+          '--art': load ? `url(${art.small})` : 'none',
         } as CSSProperties
       }
     >
       <img
-        src={art.full}
-        srcSet={art.srcSet}
+        src={load ? art.full : undefined}
+        srcSet={load ? art.srcSet : undefined}
         sizes={HERO_SIZES}
         width={HERO_ART.width}
         height={HERO_ART.height}
@@ -180,6 +183,7 @@ export function HeroScene({
               occasion={occasion}
               current={scene.selected === occasion}
               first={first === occasion}
+              load={first === occasion || scene.ready}
               register={register}
             />
           ))}
