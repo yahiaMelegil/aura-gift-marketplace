@@ -113,22 +113,25 @@ export const en: Dictionary = {
   },
   about: {
     pageTitle: 'About',
-    eyebrow: 'About AURA',
-    title: 'We believe a gift is measured in attention, not price.',
-    p1: 'AURA began with a simple question: why do most gifts look the same? We wanted to give every gift its time; our team chooses each piece with care and wraps every box as if it were for someone at home.',
-    p2: 'AURA is one brand, managed by one company with a consistent approach to selection, quality and presentation. Gifts & Gift Boxes is our first category, with more to follow, chosen with the same care.',
+    title: 'The details make the gift.',
+    story: [
+      'AURA started with a simple question. Why do so many gifts look alike?',
+      'We choose every item with care and wrap each gift as if it were for someone in our own family.',
+      'Gifts and gift boxes are our first category. We’ll choose future collections with the same care.',
+    ],
+    workshopAlt: 'Hands tying a champagne ribbon around an AURA burgundy gift box',
     values: [
       {
         title: 'Attention',
-        text: 'Every detail, from paper weight to the knot of a ribbon, is deliberate.',
+        text: 'Every detail is intentional, from the weight of the paper to the ribbon knot.',
       },
       {
         title: 'Craft',
-        text: 'Considered materials and careful wrapping give every detail the AURA signature.',
+        text: 'We choose materials and wrapping with care so every detail carries AURA’s touch.',
       },
       {
         title: 'Calm',
-        text: 'Shopping that never rushes you, and a gift that needs no explanation.',
+        text: 'An unhurried shopping experience and a gift that expresses what you mean.',
       },
     ],
   },
