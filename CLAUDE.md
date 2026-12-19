@@ -210,4 +210,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   not connected: the form says it is not available, validates, keeps what was typed and sends nothing. Pictures are in
   `frontend/public/images/pages`. `PageIntro` was removed.
 
+- Test stability (Issue #59): the hero tests render the hero alone (`src/test/renderHero.tsx`), Vitest uses half the
+  cores and a 10 s timeout (`vite.config.ts`).
+
 Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.
