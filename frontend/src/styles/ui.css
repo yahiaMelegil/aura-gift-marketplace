@@ -794,7 +794,7 @@ html[dir='ltr'] {
     width: 100%;
     min-height: 3rem;
     border-radius: 0.5rem;
-    border: 1px solid hsl(var(--input));
+    border: 1px solid var(--field-border);
     background: hsl(var(--card));
     padding: 0.7rem 1rem;
     font-size: 0.95rem;
@@ -809,12 +809,6 @@ html[dir='ltr'] {
     color: hsl(var(--muted-foreground) / 0.7);
   }
   .field:hover {
-    border-color: hsl(var(--secondary));
-  }
-  .contact-form .field {
-    border-color: var(--field-border);
-  }
-  .contact-form .field:hover {
     border-color: hsl(var(--primary));
   }
   .field:focus-visible {
