@@ -8,10 +8,14 @@ import { products } from '../data/catalog'
 import type { CustomBox } from '../lib/builder'
 import { CART_KEY, addToCart, loadCart } from '../lib/cart'
 
-const renderCart = (lang = 'en') =>
-  render(
+/** The pages load on demand, so the helper waits until the page is there. */
+const renderCart = async (lang = 'en') => {
+  const view = render(
     <RouterProvider router={createMemoryRouter(routes, { initialEntries: [`/${lang}/cart`] })} />,
   )
+  await screen.findByRole('heading', { level: 1 })
+  return view
+}
 
 const box = { id: 'a', name: { ar: 'صندوق', en: 'Oud Evening' }, price: 485 }
 
@@ -48,8 +52,8 @@ const customBox = (
 describe('cart page', () => {
   beforeEach(() => localStorage.clear())
 
-  it('invites to the catalog when empty', () => {
-    renderCart()
+  it('invites to the catalog when empty', async () => {
+    await renderCart()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Cart' })).toBeInTheDocument()
     expect(screen.getByText('Your cart is empty for now.')).toBeInTheDocument()
@@ -61,7 +65,7 @@ describe('cart page', () => {
 
   it('adds shipping below 500, changes quantity and removes a line', async () => {
     addToCart(box)
-    renderCart()
+    await renderCart()
     const summary = screen.getByRole('complementary', { name: 'Order summary' })
 
     expect(within(summary).getByText(/510\.00/)).toBeInTheDocument()
@@ -85,7 +89,7 @@ describe('cart page', () => {
 
   it('stops the quantity at 1 and says why', async () => {
     addToCart(box)
-    renderCart()
+    await renderCart()
 
     const minus = screen.getByRole('button', { name: 'Decrease: Oud Evening' })
     expect(minus).toBeDisabled()
@@ -96,9 +100,9 @@ describe('cart page', () => {
     expect(loadCart()[0].qty).toBe(1)
   })
 
-  it('keeps checkout off and says cash on delivery', () => {
+  it('keeps checkout off and says cash on delivery', async () => {
     addToCart(box)
-    renderCart()
+    await renderCart()
 
     const checkout = screen.getByRole('button', { name: 'Checkout' })
     expect(checkout).toBeDisabled()
@@ -110,19 +114,19 @@ describe('cart page', () => {
     )
   })
 
-  it('shows a ready-made box with its thumbnail from the catalog pictures', () => {
+  it('shows a ready-made box with its thumbnail from the catalog pictures', async () => {
     const oud = products.find((product) => product.id === 'oud-evening')!
     addToCart({ id: oud.id, name: oud.name, price: oud.price, image: oud.image })
-    renderCart()
+    await renderCart()
 
     const picture = document.querySelector('li img')!
     expect(picture).toHaveAttribute('src', '/images/catalog/products/oud-evening-compact.webp')
     expect(screen.queryByText('Custom gift box')).not.toBeInTheDocument()
   })
 
-  it('shows what a custom box contains, with the card on its paper', () => {
+  it('shows what a custom box contains, with the card on its paper', async () => {
     addToCart(customBox('c1', 'Lina', 'Happy birthday'))
-    renderCart()
+    await renderCart()
 
     expect(screen.getByText('Custom gift box')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'The Petite' })).toBeInTheDocument()
@@ -140,7 +144,7 @@ describe('cart page', () => {
 
   it('opens the details and keeps the choice when the cart changes', async () => {
     addToCart(customBox('c1', 'Lina', 'Hi'))
-    renderCart()
+    await renderCart()
 
     const details = document.querySelector('details')!
     expect(details.open).toBe(false)
@@ -155,7 +159,7 @@ describe('cart page', () => {
     addToCart(customBox('c1', 'Lina', 'First message'))
     addToCart(customBox('c2', 'Sami', 'Second message'))
     addToCart(box)
-    renderCart()
+    await renderCart()
 
     expect(screen.getByText('3 boxes')).toBeInTheDocument()
     expect(screen.getByText('First message')).toBeInTheDocument()
@@ -168,10 +172,10 @@ describe('cart page', () => {
     expect(screen.getByText('First message')).toBeInTheDocument()
   })
 
-  it('counts boxes in Arabic with the right plural', () => {
+  it('counts boxes in Arabic with the right plural', async () => {
     addToCart(box)
     addToCart(box)
-    renderCart('ar')
+    await renderCart('ar')
 
     expect(screen.getByRole('heading', { level: 1, name: 'السلة' })).toBeInTheDocument()
     expect(screen.getByText('صندوقان')).toBeInTheDocument()
@@ -180,7 +184,7 @@ describe('cart page', () => {
 
   it('never overwrites a damaged cart on its own, only when the buyer asks', async () => {
     localStorage.setItem(CART_KEY, 'not json')
-    renderCart()
+    await renderCart()
 
     expect(screen.getByRole('alert')).toHaveTextContent('damaged')
     expect(localStorage.getItem(CART_KEY)).toBe('not json')

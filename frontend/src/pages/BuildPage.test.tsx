@@ -7,8 +7,14 @@ import { routes } from '../app/routes'
 import { BUILDER_KEY } from '../lib/builder'
 import { loadCart } from '../lib/cart'
 
-const renderBuilder = (path = '/en/build-your-box') =>
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />)
+/** The pages load on demand, so the helper waits until the page is there. */
+const renderBuilder = async (path = '/en/build-your-box') => {
+  const view = render(
+    <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />,
+  )
+  await screen.findByRole('heading', { level: 1 })
+  return view
+}
 
 const click = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
 const choosePackaging = (name: RegExp) => userEvent.click(screen.getByRole('radio', { name }))
@@ -22,7 +28,7 @@ describe('box builder', { timeout: 20_000 }, () => {
   beforeEach(() => localStorage.clear())
 
   it('builds a box, shows the price only at the review and adds it to the cart', async () => {
-    renderBuilder()
+    await renderBuilder()
     expect(screen.getByRole('button', { name: 'Choose contents' })).toBeDisabled()
 
     await choosePackaging(/The Petite/)
@@ -42,7 +48,7 @@ describe('box builder', { timeout: 20_000 }, () => {
   })
 
   it('adds the box once when the button is double clicked', async () => {
-    renderBuilder()
+    await renderBuilder()
     await choosePackaging(/The Petite/)
     await toContents()
     await click(/Add: Rose tea/)
@@ -54,7 +60,7 @@ describe('box builder', { timeout: 20_000 }, () => {
   })
 
   it('stops at the capacity of the box and keeps the draft after a reload', async () => {
-    const first = renderBuilder()
+    const first = await renderBuilder()
     await choosePackaging(/The Petite/)
     await toContents()
     await click(/Add: Rose tea/)
@@ -68,12 +74,12 @@ describe('box builder', { timeout: 20_000 }, () => {
     expect(screen.getByRole('button', { name: 'Decrease: Rose tea' })).toBeEnabled()
 
     first.unmount()
-    renderBuilder()
+    await renderBuilder()
     expect(rose(4)).toBeInTheDocument()
   })
 
   it('keeps the earliest pieces when a smaller packaging is chosen after picking items', async () => {
-    renderBuilder()
+    await renderBuilder()
     await choosePackaging(/The Burgundy/)
     await toContents()
     await click(/Add: Rose tea/)
@@ -89,7 +95,7 @@ describe('box builder', { timeout: 20_000 }, () => {
   })
 
   it('starts empty and moves focus to the new step heading', async () => {
-    renderBuilder()
+    await renderBuilder()
     expect(screen.getByText('Choose packaging to see your box here.')).toBeInTheDocument()
 
     await choosePackaging(/The Keepsake/)
@@ -105,7 +111,7 @@ describe('box builder', { timeout: 20_000 }, () => {
   })
 
   it('shows the card text in the preview and the summary, and counts the characters', async () => {
-    renderBuilder()
+    await renderBuilder()
     await choosePackaging(/The Keepsake/)
     await toContents()
     await click(/Add: Silk scarf/)
@@ -121,7 +127,7 @@ describe('box builder', { timeout: 20_000 }, () => {
   })
 
   it('goes back to a step from the review with the box data intact', async () => {
-    renderBuilder()
+    await renderBuilder()
     await choosePackaging(/The Petite/)
     await toContents()
     await click(/Add: Rose tea/)
@@ -135,7 +141,7 @@ describe('box builder', { timeout: 20_000 }, () => {
   })
 
   it('opens the steps from the progress bar only when the builder allows it', async () => {
-    renderBuilder()
+    await renderBuilder()
     const bar = screen.getByRole('navigation', { name: 'Progress' })
     expect(within(bar).getByRole('button', { name: 'Contents' })).toBeDisabled()
 
@@ -148,8 +154,8 @@ describe('box builder', { timeout: 20_000 }, () => {
     )
   })
 
-  it('renders in Arabic with Arabic labels', () => {
-    renderBuilder('/ar/build-your-box')
+  it('renders in Arabic with Arabic labels', async () => {
+    await renderBuilder('/ar/build-your-box')
 
     expect(screen.getByRole('heading', { level: 1, name: 'صندوق يشبههم.' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'اختيار المحتويات' })).toBeInTheDocument()
@@ -158,7 +164,7 @@ describe('box builder', { timeout: 20_000 }, () => {
 
   it('reports a damaged draft and can start over', async () => {
     localStorage.setItem(BUILDER_KEY, '{"step":9}')
-    renderBuilder()
+    await renderBuilder()
 
     expect(screen.getByRole('alert')).toHaveTextContent('could not be saved')
     await userEvent.click(screen.getAllByRole('button', { name: 'Start over' })[0])
