@@ -1,13 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import { createMemoryRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
+import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { routes } from '../../../app/routes'
 import { clearHeroImageCache } from '../../../lib/heroImages'
+import { renderHeroAt } from '../../../test/renderHero'
 import { ringDistance, TRAVEL } from './useCarousel'
 import { AUTOPLAY_MS } from './useHeroAutoplay'
-
-vi.setConfig({ testTimeout: 20000 })
 
 class FakeImage {
   sizes = ''
@@ -38,7 +34,7 @@ const wait = (ms: number) =>
 
 const STAGE = 1000
 const renderHero = async () => {
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/en'] })} />)
+  renderHeroAt()
   await act(async () => {
     await vi.advanceTimersByTimeAsync(0)
   })
@@ -171,14 +167,10 @@ describe('hero automatic switching', () => {
     await renderHero()
     const timers = vi.getTimerCount()
 
-    document.body.innerHTML = ''
-    cleanupRender()
+    cleanup()
     expect(vi.getTimerCount()).toBeLessThan(timers)
     // Nothing is left that could switch a hero that is no longer there.
     await wait(AUTOPLAY_MS * 3)
     expect(document.querySelector('.hero-stage')).toBeNull()
   })
 })
-
-import { cleanup } from '@testing-library/react'
-const cleanupRender = () => cleanup()

@@ -1,10 +1,8 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { routes } from '../../../app/routes'
 import { clearHeroImageCache } from '../../../lib/heroImages'
+import { renderHeroAt } from '../../../test/renderHero'
 import { settleIndex, stepSpring, TRAVEL } from './useCarousel'
 
 /** Pictures decode at once; the carousel itself is what these tests are about. */
@@ -33,9 +31,7 @@ const frames = (count: number) =>
 
 const STAGE = 1000
 const renderHome = async (path = '/en') => {
-  const view = render(
-    <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />,
-  )
+  const view = renderHeroAt(path)
   await waitFor(() =>
     expect(document.querySelector('.hero-stage')).toHaveAttribute('data-ready', 'true'),
   )
@@ -137,7 +133,7 @@ describe('hero carousel', () => {
   })
 
   it('waits for the three pictures to be decoded before it shows the hero', async () => {
-    render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/en'] })} />)
+    renderHeroAt()
 
     expect(stage()).toHaveAttribute('data-ready', 'false')
     await waitFor(() => expect(stage()).toHaveAttribute('data-ready', 'true'))
@@ -281,8 +277,6 @@ describe('hero carousel', () => {
 
     await waitFor(() => expect(opacity('thank-you')).toBe(1))
     expect(opacity('birthday')).toBe(0)
-    // The header's nav line asks for one frame of its own; after that no loop is left running.
-    await frames(2)
     expect(pending.size).toBe(0)
   })
 
