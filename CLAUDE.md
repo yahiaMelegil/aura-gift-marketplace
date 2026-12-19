@@ -108,6 +108,14 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Never say something passed without running it and reading the result. Say what could not be verified.
 - Order: layout (theme, shell, motion), home, catalog, box builder, cart, about, contact.
 
+## Performance
+- Animate `transform` and `opacity` only; no transitions on layout properties. `will-change` only while moving.
+- Nothing runs off screen: use `hooks/useInView` (it also pauses CSS animations under `data-live="false"`) and
+  stop timers with it.
+- Follow scroll and resize through `lib/frame.ts` (read first, then write); no new scroll listeners.
+- Every page except the home page is lazy (`app/lazyPages.ts`). Images below the fold are lazy or not rendered yet.
+- CI fails when the main JS passes 150 kB or the CSS 40 kB, gzip (`npm run size`).
+
 ## Decisions
 - Frontend: Vite + React Router + TanStack Query + react-hook-form + zod + Vitest. Tailwind v4.
 - Backend: Laravel latest, REST under `/api/v1`, MySQL, Sanctum Bearer tokens, Pest, Pint, Larastan.
@@ -218,5 +226,9 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 
 - Docker Compose (Issue #4): `docker-compose.yml` with the `frontend` service and a `checks` profile,
   `docker/frontend/` (dev image and entrypoint). Backend services join the same file later.
+
+- Performance (Issue #60): lazy pages, one shared scroll frame, loops and timers rest off screen, hero and preview
+  pictures fetched when needed, footer `content-visibility`, a size budget in CI, an opt-in lighter look (`?lite=1`,
+  `lib/lite.ts`; choosing it by device is off).
 
 Phase 1 pages are complete.
