@@ -93,6 +93,9 @@ Fraunces (opsz; 300/400/500), Amiri (400/700), IBM Plex Sans Arabic (300/400/500
 
 Headings: Fraunces then Amiri on `/en`, Amiri alone on `/ar`. Body: IBM Plex Sans Arabic.
 
+Text fields use `--field-border` (at least 3:1 on the card and page surfaces); decorative borders keep `--border`.
+Text is at least 4.5:1.
+
 ## Site settings
 Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aura.gifts`.
 `useSiteSettings()` returns `{phone, email, instagram, whatsapp}` from `frontend/src/config/site.ts`
@@ -227,6 +230,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Docker Compose (Issue #4): `docker-compose.yml` with the `frontend` service and a `checks` profile,
   `docker/frontend/` (dev image and entrypoint). Backend services join the same file later.
 
+- Field contrast: every text field uses `--field-border` (3.13:1 or more), before 1.53:1 in the box builder.
 - Performance (Issue #60): lazy pages, one shared scroll frame, loops and timers rest off screen, hero and preview
   pictures fetched when needed, footer `content-visibility`, a size budget in CI, an opt-in lighter look (`?lite=1`,
   `lib/lite.ts`; choosing it by device is off).
