@@ -8,12 +8,15 @@ export function Field({
   error,
   children,
   className,
+  reserve,
 }: {
   id: string
   label: string
   error?: string
   children: ReactNode
   className?: string
+  /** Keeps the line of the error free, so the rows do not jump when it appears. */
+  reserve?: boolean
 }) {
   return (
     <div className={className}>
@@ -21,17 +24,19 @@ export function Field({
         {label}
       </label>
       {children}
-      {error && (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className={cn(
-            'animate-in fade-in slide-in-from-top-1 mt-1.5 text-xs text-destructive duration-300',
-          )}
-        >
-          {error}
-        </p>
-      )}
+      <div className={reserve ? 'min-h-6' : undefined}>
+        {error && (
+          <p
+            id={`${id}-error`}
+            role="alert"
+            className={cn(
+              'animate-in fade-in slide-in-from-top-1 mt-1.5 text-xs text-destructive duration-300',
+            )}
+          >
+            {error}
+          </p>
+        )}
+      </div>
     </div>
   )
 }
