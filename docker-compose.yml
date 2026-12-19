@@ -1,0 +1,24 @@
+# Development environment. `docker compose up` starts the frontend on http://localhost:5173.
+# The backend services (Laravel API, MySQL, Mailpit) will be added here next to `frontend`.
+services:
+  frontend:
+    build: ./docker/frontend
+    image: aura-frontend-dev
+    # Files created in the mounted folder belong to the host user. Override with UID/GID if yours differ.
+    user: '${UID:-1000}:${GID:-1000}'
+    init: true
+    volumes:
+      - ./frontend:/app
+    ports:
+      - '127.0.0.1:${FRONTEND_PORT:-5173}:5173'
+
+  # Everything CI checks, in one go: docker compose run --rm checks
+  checks:
+    extends:
+      service: frontend
+    profiles: [checks]
+    ports: !reset []
+    command:
+      - sh
+      - -c
+      - npm run format:check && npm run lint && npm test && npm run build
