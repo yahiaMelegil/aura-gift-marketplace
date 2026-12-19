@@ -205,4 +205,9 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   New theme variables: `--header-full`, `--header-compact`, `--footer-lift`, `--footer-bg-1`, `--footer-bg-2`,
   `--footer-flap`. The footer burgundy is `--primary` (#710625); no new colour was added.
 
+- About and contact redesign (Issue #68): compact headings (Amiri Bold in Arabic), About is the story beside the
+  workshop picture and three pictured values; Contact is the form card beside the envelope picture. Sending is still
+  not connected: the form says it is not available, validates, keeps what was typed and sends nothing. Pictures are in
+  `frontend/public/images/pages`. `PageIntro` was removed.
+
 Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.
