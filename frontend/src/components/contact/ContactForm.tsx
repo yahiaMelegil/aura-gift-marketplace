@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useI18n } from '../../i18n/context'
-import { cn } from '../../lib/cn'
 import { Field } from '../form/Field'
 
 export function ContactForm() {
@@ -27,7 +26,7 @@ export function ContactForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { name: '', email: '', phone: '', topic: t.contact.topics[0], message: '' },
@@ -45,10 +44,10 @@ export function ContactForm() {
       onSubmit={submit}
       onChange={() => setNotSent(false)}
       noValidate
-      className="space-y-5 lg:col-span-7"
+      className="contact-form shadow-luxe-sm rounded-2xl border border-border bg-card p-5 sm:p-7 [&_.field]:scroll-my-24 [&_.field]:text-base"
     >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="contact-name" label={t.contact.name} error={errors.name?.message}>
+      <div className="grid gap-x-5 gap-y-1 sm:grid-cols-2">
+        <Field reserve id="contact-name" label={t.contact.name} error={errors.name?.message}>
           <input
             id="contact-name"
             autoComplete="name"
@@ -57,7 +56,7 @@ export function ContactForm() {
             {...register('name')}
           />
         </Field>
-        <Field id="contact-email" label={t.contact.email} error={errors.email?.message}>
+        <Field reserve id="contact-email" label={t.contact.email} error={errors.email?.message}>
           <input
             id="contact-email"
             type="email"
@@ -68,7 +67,7 @@ export function ContactForm() {
             {...register('email')}
           />
         </Field>
-        <Field id="contact-phone" label={t.contact.phone}>
+        <Field reserve id="contact-phone" label={t.contact.phone}>
           <input
             id="contact-phone"
             type="tel"
@@ -78,7 +77,7 @@ export function ContactForm() {
             {...register('phone')}
           />
         </Field>
-        <Field id="contact-topic" label={t.contact.topic}>
+        <Field reserve id="contact-topic" label={t.contact.topic}>
           <select id="contact-topic" className="field" {...register('topic')}>
             {t.contact.topics.map((topic) => (
               <option key={topic}>{topic}</option>
@@ -86,22 +85,32 @@ export function ContactForm() {
           </select>
         </Field>
       </div>
-      <Field id="contact-message" label={t.contact.message} error={errors.message?.message}>
+      <Field reserve id="contact-message" label={t.contact.message} error={errors.message?.message}>
         <textarea
           id="contact-message"
           rows={6}
-          className={cn('field h-auto resize-none')}
+          className="field h-auto resize-none"
           {...invalid('message')}
           {...register('message')}
         />
       </Field>
-      <button type="submit" className="btn btn-primary">
-        <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-        {t.contact.send}
-      </button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          aria-describedby="contact-unavailable"
+          className="btn btn-primary scroll-my-24 max-sm:w-full"
+        >
+          <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+          {t.contact.send}
+        </button>
+        <p id="contact-unavailable" className="text-sm text-muted-foreground">
+          {t.contact.unavailable}
+        </p>
+      </div>
       <div aria-live="polite">
         {notSent && (
-          <div className="shadow-luxe-sm flex gap-3 rounded-sm border border-secondary bg-card p-5 text-sm animate-in fade-in slide-in-from-bottom-2 duration-500">
+          <div className="mt-4 flex gap-3 rounded-lg border border-secondary bg-background p-4 text-sm animate-in fade-in slide-in-from-bottom-2 duration-500">
             <Info className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <div>
               <p className="font-medium">{t.contact.notSentTitle}</p>

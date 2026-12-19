@@ -811,6 +811,12 @@ html[dir='ltr'] {
   .field:hover {
     border-color: hsl(var(--secondary));
   }
+  .contact-form .field {
+    border-color: var(--field-border);
+  }
+  .contact-form .field:hover {
+    border-color: hsl(var(--primary));
+  }
   .field:focus-visible {
     border-color: hsl(var(--primary));
     box-shadow: 0 0 0 4px hsl(var(--primary) / 0.1);
