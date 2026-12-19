@@ -128,7 +128,7 @@
   --destructive-foreground: 26 73% 96%;
 
   --input: 20 36% 77%;
-  /* A field edge that reaches 3:1 on the card surface (contact form). */
+  /* The edge of every text field: 3:1 at least on the card and page surfaces. */
   --field-border: color-mix(in oklab, hsl(var(--primary)) 55%, hsl(var(--card)));
   --ring: 343 80% 33%;
 
