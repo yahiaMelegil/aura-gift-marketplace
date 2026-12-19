@@ -24,7 +24,10 @@ export function ContactList({ className }: { className?: string }) {
     <ul className={className}>
       {items.map(({ value, href, Icon }) => (
         <li key={href}>
-          <a href={href} className="flex items-center gap-3 hover:text-secondary">
+          <a
+            href={href}
+            className="flex min-h-11 items-center gap-3 text-sidebar-foreground transition-colors hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary"
+          >
             <Icon className="h-4 w-4 text-secondary" aria-hidden="true" />
             <span dir="ltr">{value}</span>
           </a>

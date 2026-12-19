@@ -167,11 +167,8 @@ export const en: Dictionary = {
     loadFailed: 'The boxes could not be loaded.',
   },
   footer: {
-    tagline: 'AURA. Care in every detail.',
-    shop: 'Shop',
-    house: 'The house',
-    rights: 'All rights reserved',
-    phase: 'Preview build - Phase 1',
+    nav: 'Site links',
+    lead: 'Gift boxes designed with care and ready to give.',
     top: 'Back to top',
   },
   hero: {
@@ -224,9 +221,79 @@ export const en: Dictionary = {
       },
     ],
     featuredEyebrow: 'The edit',
+    note: {
+      eyebrow: 'Words that arrive before the gift',
+      title: 'A note that sounds like them',
+      lead: 'Pick the occasion and write your note in beautiful handwriting on paper you choose. It arrives with the box, in the hands of someone you love.',
+      occasionLegend: 'Choose the occasion of the note',
+      start: 'Write your note',
+      sets: {
+        birthdays: [
+          {
+            to: 'To my brother…',
+            text: 'Happy birthday. May every day feel as bright as you are.',
+            from: 'Yahya',
+          },
+          {
+            to: 'To my friend…',
+            text: 'A new year suits you, and so does this little gift.',
+            from: 'Layla',
+          },
+        ],
+        'new-baby': [
+          {
+            to: 'To the new mum…',
+            text: 'Welcome, little one. Your home is warmer with your smile.',
+            from: 'Maryam',
+          },
+          {
+            to: 'To my brother and his wife…',
+            text: 'Congratulations on your little one. May they bring you joy always.',
+            from: 'Yahya',
+          },
+        ],
+        graduation: [
+          {
+            to: 'To my cousin…',
+            text: 'Congratulations. Your hard work is now a dream in your hands.',
+            from: 'Salma',
+          },
+          {
+            to: 'To my friend…',
+            text: 'So proud of every step that brought you here. The best is ahead.',
+            from: 'Yahya',
+          },
+        ],
+        'ramadan-eid': [
+          {
+            to: 'To my family…',
+            text: 'Ramadan Kareem. May it bring you goodness and blessings.',
+            from: 'Yahya',
+          },
+          {
+            to: 'To our dear neighbour…',
+            text: 'Eid Mubarak. May your home be full of joy, always.',
+            from: 'Heba',
+          },
+        ],
+        'thank-you': [
+          {
+            to: 'To my mum…',
+            text: 'Thank you for being there when I needed you. This is a small part of my gratitude.',
+            from: 'Yahya',
+          },
+          {
+            to: 'To my teacher…',
+            text: 'My thanks are bigger than any box, but they have to start somewhere.',
+            from: 'Omar',
+          },
+        ],
+      },
+    },
     featuredTitle: 'Boxes, ready to give',
     viewAll: 'All boxes',
     occasionsTitle: 'A box for every occasion',
+    occasionsLead: 'Pick the moment, we will take care of the rest.',
     atelierEyebrow: 'From the atelier',
     atelierTitle: 'Every ribbon is tied by hand.',
     atelierBody:

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
+import { LogoMark } from '../brand/Logo'
 
 /**
  * First-load curtain: a burgundy lid that parts along a gold seam. The animation is pure CSS,
@@ -20,7 +21,7 @@ export function IntroCurtain() {
       <div className="curtain-half curtain-top" />
       <div className="curtain-half curtain-bottom" />
       <div className="curtain-mark">
-        <img src="/brand/aura-logo.png" alt="" className="h-20 w-auto object-contain" />
+        <LogoMark light className="h-24 w-auto" />
         <span className="curtain-rule" />
       </div>
     </div>

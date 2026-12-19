@@ -9,6 +9,7 @@ import { BrowseLink } from './BrowseLink'
 import { HeroScene } from './HeroScene'
 import { HeroSides } from './HeroSides'
 import { OccasionPicker } from './OccasionPicker'
+import { useHeroAutoplay } from './useHeroAutoplay'
 import { useHeroScene } from './useHeroScene'
 
 /**
@@ -21,6 +22,12 @@ export function Hero() {
   const reduced = useMediaQuery(REDUCED_MOTION)
   const finePointer = useMediaQuery(FINE_POINTER)
   const section = useRef<HTMLElement>(null)
+  useHeroAutoplay({
+    host: section,
+    selected: scene.selected,
+    select: scene.select,
+    allowed: scene.ready && !reduced,
+  })
 
   useEffect(() => {
     const el = section.current

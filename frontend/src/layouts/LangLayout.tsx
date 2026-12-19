@@ -39,7 +39,7 @@ function Shell() {
       <IntroCurtain />
       <ScrollProgress />
       <SiteHeader />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
         {/* Remounts on each page to replay the entrance; header and footer stay put. */}
         <div key={pathname} className="page-enter">
           <Outlet />

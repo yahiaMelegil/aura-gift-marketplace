@@ -28,7 +28,7 @@ describe('box builder', { timeout: 20_000 }, () => {
     await choosePackaging(/The Petite/)
     await toContents()
     await click(/Add: Oud parfum/)
-    expect(document.body).not.toHaveTextContent('₪')
+    expect(screen.getByRole('main')).not.toHaveTextContent('₪')
     await toCard()
     await userEvent.type(screen.getByLabelText('To'), 'Lina')
     await toReview()

@@ -1,73 +1,81 @@
-import { Link } from 'react-router'
+import { useLayoutEffect, useRef } from 'react'
+import { REDUCED_MOTION } from '../../hooks/useMediaQuery'
 import { useI18n } from '../../i18n/context'
-import { Logo } from '../brand/Logo'
-import { Ribbon } from '../brand/Ribbon'
+import { FREE_SHIPPING_FROM, SHIPPING_FEE } from '../../lib/cart'
+import { formatMoney, formatYear } from '../../lib/format'
 import { BackToTop } from './BackToTop'
 import { ContactList } from './ContactList'
-import { formatYear } from '../../lib/format'
+import { FooterLinks } from './FooterLinks'
+import { FooterName } from './FooterName'
 
-const linkClass =
-  'link-line text-sidebar-foreground/75 transition-colors duration-500 hover:text-secondary'
-
+/**
+ * The footer is a sealed envelope: a darker triangular flap across the full width, a champagne wax
+ * seal with the monogram at its tip, then the name of the house, the links, the delivery chips and
+ * the contact details. It builds up once when it scrolls into view (and shows at once for reduced
+ * motion, without IntersectionObserver, or without JS: the content is visible by default).
+ */
 export function SiteFooter() {
   const { lang, t } = useI18n()
-  const year = formatYear(new Date().getFullYear(), lang)
-  const columns = [
-    {
-      title: t.footer.shop,
-      links: [
-        ['gift-boxes', t.nav.boxes],
-        ['build-your-box', t.nav.build],
-        ['cart', t.nav.cart],
-      ],
-    },
-    {
-      title: t.footer.house,
-      links: [
-        ['about', t.nav.about],
-        ['contact', t.nav.contact],
-      ],
-    },
+  const footer = useRef<HTMLElement>(null)
+  const chips = [
+    `${t.cart.delivery}: ${formatMoney(SHIPPING_FEE, lang)}`,
+    t.cart.freeFrom.replace('%s', formatMoney(FREE_SHIPPING_FROM, lang)),
+    t.cart.note,
   ]
 
+  useLayoutEffect(() => {
+    const el = footer.current
+    if (!el || window.matchMedia(REDUCED_MOTION).matches || !('IntersectionObserver' in window)) {
+      return
+    }
+    el.dataset.build = 'armed'
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        el.dataset.build = 'done'
+        observer.disconnect()
+      },
+      { threshold: 0.2 },
+    )
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      delete el.dataset.build
+    }
+  }, [])
+
   return (
-    <footer className="on-dark relative mt-28 bg-[hsl(var(--sidebar))] text-sidebar-foreground">
-      <div
-        className="h-px bg-gradient-to-r from-transparent via-secondary/70 to-transparent"
-        aria-hidden="true"
-      />
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:grid-cols-12 md:px-10">
-        <div className="md:col-span-5">
-          <div className="shadow-luxe-sm inline-flex rounded-md bg-background px-4 py-3">
-            <Logo className="h-10" />
-          </div>
-          <p className="font-display mt-7 max-w-xs text-2xl leading-snug text-sidebar-foreground/90">
-            {t.footer.tagline}
-          </p>
-          <Ribbon className="mt-7" />
-        </div>
-        {columns.map((column) => (
-          <div key={column.title} className="md:col-span-2">
-            <h2 className="mb-5 text-sm text-secondary">{column.title}</h2>
-            <ul className="space-y-3 text-sm">
-              {column.links.map(([path, label]) => (
-                <li key={path}>
-                  <Link to={`/${lang}/${path}`} className={linkClass}>
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <ContactList className="space-y-4 text-sm text-sidebar-foreground/75 md:col-span-3" />
-      </div>
-      <div className="border-t border-sidebar-border">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-xs text-sidebar-foreground/60 md:flex-row md:items-center md:justify-between md:px-10">
-          <span>
-            &copy; {year} AURA. {t.footer.rights}
+    <footer ref={footer} className="site-footer on-dark relative mt-20 text-sidebar-foreground">
+      <div className="footer-envelope" aria-hidden="true">
+        <div className="footer-flap" />
+        <span className="footer-seal">
+          <span className="footer-seal-face">
+            <img src="/brand/aura-mark.svg" alt="" width={479} height={542} />
           </span>
-          <span>{t.footer.phase}</span>
+        </span>
+      </div>
+      <div className="relative mx-auto max-w-7xl px-5 pb-10 md:px-10">
+        <FooterName />
+        <div className="footer-step mt-10" style={{ '--s': 5 } as React.CSSProperties}>
+          <FooterLinks />
+        </div>
+        <ul
+          className="footer-step mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+          style={{ '--s': 6 } as React.CSSProperties}
+        >
+          {chips.map((chip) => (
+            <li key={chip} className="footer-chip">
+              {chip}
+            </li>
+          ))}
+        </ul>
+        <ContactList className="footer-step mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm empty:hidden" />
+      </div>
+      <div className="footer-bar relative">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 text-sm md:px-10">
+          <span dir="ltr" lang="en">
+            &copy; {formatYear(new Date().getFullYear(), lang)} AURA
+          </span>
           <BackToTop label={t.footer.top} />
         </div>
       </div>

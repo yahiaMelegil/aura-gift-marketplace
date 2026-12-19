@@ -19,15 +19,12 @@ const PAGES = [
 ]
 
 describe('site header', () => {
-  it.each([...PAGES, '/ar', '/ar/cart', '/en/no-such-page'])(
-    'is the same light header on %s',
-    (path) => {
-      const header = open(path)
-      expect(header).toHaveClass('bg-background/85')
-      expect(header).not.toHaveClass('on-dark')
-      expect(header.className).not.toMatch(/#67162D|sidebar/)
-    },
-  )
+  it.each([...PAGES, '/ar', '/ar/cart', '/en/no-such-page'])('is the same header on %s', (path) => {
+    const header = open(path)
+    expect(header).toHaveClass('site-header')
+    expect(header).not.toHaveClass('on-dark')
+    expect(header.className).not.toMatch(/#67162D|sidebar/)
+  })
 
   it('has Home as the first link of the navigation, in both languages', () => {
     const en = open('/en/about')

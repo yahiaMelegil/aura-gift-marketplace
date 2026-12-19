@@ -103,7 +103,7 @@ describe('cart page', () => {
     const checkout = screen.getByRole('button', { name: 'Checkout' })
     expect(checkout).toBeDisabled()
     expect(checkout).toHaveAccessibleDescription('Checkout is unavailable in this version.')
-    expect(screen.getByText('Cash on delivery')).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).getByText('Cash on delivery')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Continue shopping' })).toHaveAttribute(
       'href',
       '/en/gift-boxes',

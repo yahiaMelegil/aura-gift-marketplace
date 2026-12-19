@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { categories, type Category, type Product } from '../../data/catalog'
 import { useI18n } from '../../i18n/context'
 import { formatNumber } from '../../lib/format'
+import { OccasionChip } from './OccasionChip'
 import { GiftBoxCard } from './GiftBoxCard'
 
 /**
@@ -37,16 +38,15 @@ export function CatalogGrid({ products }: { products: Product[] }) {
           className="flex flex-wrap gap-2 sm:gap-3"
         >
           {filters.map((filter) => (
-            <button
+            <OccasionChip
               key={filter.id}
-              type="button"
-              aria-pressed={filter.id === selected}
+              pressed={filter.id === selected}
               onClick={() => setSelected(filter.id)}
-              className="occasion-chip max-sm:grow"
+              className="max-sm:grow"
             >
               <span>{filter.label}</span>{' '}
               <span className="tabular opacity-70">{formatNumber(filter.count, lang)}</span>
-            </button>
+            </OccasionChip>
           ))}
         </div>
       </div>

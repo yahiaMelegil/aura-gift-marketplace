@@ -1,38 +1,31 @@
 import { cn } from '../../lib/cn'
 
-export function Logo({ className, clear }: { className?: string; clear?: boolean }) {
-  // The transparent copy is for light backgrounds: the original file has its own cream square.
-  if (clear) {
-    return (
-      <img
-        src="/brand/aura-logo-clear.png"
-        alt="AURA"
-        width={489}
-        height={274}
-        className={cn('h-12 w-auto object-contain', className)}
-      />
-    )
-  }
+/**
+ * The AURA logo (Aura-Logo-Smooth): burgundy lettering and a gold ribbon on a transparent
+ * background, so it is for light surfaces. Dark surfaces use the typographic AURA name.
+ */
+export function Logo({ className }: { className?: string }) {
   return (
     <img
-      src="/brand/aura-logo.png"
+      src="/brand/aura-logo.svg"
       alt="AURA"
-      width={1000}
-      height={1000}
-      className={cn('h-10 w-auto object-contain', className)}
+      width={1958}
+      height={1073}
+      className={cn('h-12 w-auto object-contain', className)}
     />
   )
 }
 
-export function LogoMark({ className }: { className?: string }) {
+/** The A monogram with the ribbon. `light` swaps the burgundy letter for cream, for dark surfaces. */
+export function LogoMark({ className, light }: { className?: string; light?: boolean }) {
   return (
     <img
-      src="/brand/aura-mark.png"
+      src={light ? '/brand/aura-mark-light.svg' : '/brand/aura-mark.svg'}
       alt=""
       aria-hidden="true"
-      width={256}
-      height={256}
-      className={cn('h-8 w-8 object-contain', className)}
+      width={479}
+      height={542}
+      className={cn('h-8 w-auto object-contain', className)}
     />
   )
 }

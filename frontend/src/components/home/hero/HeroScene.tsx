@@ -3,11 +3,11 @@ import { HERO_OCCASIONS, heroCard, type HeroOccasion } from '../../../data/heroO
 import { useI18n } from '../../../i18n/context'
 import { delay } from '../../../lib/delay'
 import { HERO_ART, HERO_SIZES, heroImage } from '../../../lib/heroImages'
-import { TRAVEL, useCarousel } from './useCarousel'
+import { ringDistance, TRAVEL, useCarousel } from './useCarousel'
 import { usePointerTilt } from './usePointerTilt'
 import type { HeroScene as Scene } from './useHeroScene'
 
-/** What each scene does as a function of d = index - pos (0 = in front, ±1 = one scene away). */
+/** What each scene does as a function of d = the ring distance from pos to the scene (0 = in front, ±1 = one scene away). */
 const TURN_DEGREES = 7
 const SIDE_SHIFT = 0.06
 const SCALE_LOSS = 0.12
@@ -118,7 +118,7 @@ export function HeroScene({
     }
     HERO_OCCASIONS.forEach((occasion, index) => {
       const element = layers.current.get(occasion)
-      const d = index - pos
+      const d = ringDistance(index - pos, COUNT)
       const away = Math.abs(d)
       // One scene away is fully gone (the formula alone would leave a 5% ghost at rest).
       const opacity = away >= 1 ? 0 : Math.max(0, 1 - FADE * away)

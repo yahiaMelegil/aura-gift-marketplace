@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useI18n } from '../../i18n/context'
+import { SectionHeading } from '../brand/SectionHeading'
 import { Magnetic } from '../motion/Magnetic'
 import { Reveal } from '../motion/Reveal'
 import { Spotlight } from '../motion/Spotlight'
@@ -8,9 +9,9 @@ export function BrandPanel() {
   const { lang, t } = useI18n()
 
   return (
-    <section className="mx-auto max-w-7xl px-5 md:px-10">
+    <section className="mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24">
       <Reveal variant="zoom">
-        <Spotlight className="on-dark shadow-luxe-lg relative overflow-hidden rounded-sm bg-[hsl(var(--sidebar))] px-8 py-20 text-sidebar-foreground md:px-16 md:py-28">
+        <Spotlight className="on-dark shadow-luxe-lg relative overflow-hidden rounded-[0.35rem] bg-[hsl(var(--sidebar))] px-8 py-16 text-sidebar-foreground md:px-16 md:py-24">
           <div
             className="spin-slower pointer-events-none absolute -end-24 -top-24 h-80 w-80 rounded-full border border-dashed border-secondary/40"
             aria-hidden="true"
@@ -19,11 +20,13 @@ export function BrandPanel() {
             className="spin-slower-rev pointer-events-none absolute -end-10 -top-10 h-48 w-48 rounded-full border border-secondary/25"
             aria-hidden="true"
           />
-          <p className="eyebrow eyebrow-line relative !text-secondary">{t.home.brandEyebrow}</p>
-          <h2 className="font-display relative mt-5 max-w-xl text-4xl md:text-6xl">
-            {t.home.brandTitle}
-          </h2>
-          <p className="relative mt-6 max-w-lg leading-relaxed text-sidebar-foreground/75">
+          <SectionHeading
+            dark
+            className="relative"
+            eyebrow={t.home.brandEyebrow}
+            title={t.home.brandTitle}
+          />
+          <p className="relative mt-6 max-w-lg leading-relaxed text-sidebar-foreground/80">
             {t.home.brandBody}
           </p>
           <Magnetic className="relative mt-10">
