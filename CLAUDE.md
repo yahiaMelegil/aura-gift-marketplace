@@ -45,6 +45,9 @@ Node runs only inside Docker through the `dnode` script (node:24-alpine, run fro
 - `dnode` publishes port 5173 only for `run dev`, so checks can run while the dev server is up.
 - Stop the dev server when it is not needed.
 - Docker Desktop must be running.
+- `docker compose up` (from the repo root) starts the same dev server; `docker compose run --rm checks` runs the four
+  checks. It uses the same image and `frontend/node_modules` as `dnode`, so both ways work. Do not run it on port 5173
+  while a `dnode` dev server is up (`FRONTEND_PORT=5174`). See README.
 
 ## Brand (keep identical to the original AURA prototype)
 - burgundy #710625, champagne #D2AC86, cream (page background) #FBEBE4, ink #351E28, card surface #FCF3EC,
@@ -213,4 +216,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Test stability (Issue #59): the hero tests render the hero alone (`src/test/renderHero.tsx`), Vitest uses half the
   cores and a 10 s timeout (`vite.config.ts`).
 
-Phase 1 pages are complete. Next: Issue #4 Docker Compose for the frontend. Issue #4 Docker Compose for the frontend.
+- Docker Compose (Issue #4): `docker-compose.yml` with the `frontend` service and a `checks` profile,
+  `docker/frontend/` (dev image and entrypoint). Backend services join the same file later.
+
+Phase 1 pages are complete.
