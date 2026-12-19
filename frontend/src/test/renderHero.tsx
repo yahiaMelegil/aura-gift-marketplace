@@ -1,3 +1,5 @@
+// A test helper, never hot reloaded.
+/* eslint-disable react-refresh/only-export-components */
 import { render } from '@testing-library/react'
 import { createMemoryRouter, useParams } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -17,8 +19,6 @@ function HeroAlone() {
   )
 }
 
-// A test helper, never hot reloaded.
-// eslint-disable-next-line react-refresh/only-export-components
 export const renderHeroAt = (path = '/en') =>
   render(
     <RouterProvider
