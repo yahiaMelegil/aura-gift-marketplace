@@ -30,6 +30,8 @@ function OccasionList({ rows }: { rows: Occasion[] }) {
   const [active, setActive] = useState(0)
   const list = useRef<HTMLUListElement>(null)
   const preview = useRef<HTMLDivElement>(null)
+  // The pictures are fetched when a mouse first reaches the list: a touch screen never shows them.
+  const [reached, setReached] = useState(false)
 
   useEffect(() => {
     const ul = list.current
@@ -62,6 +64,7 @@ function OccasionList({ rows }: { rows: Occasion[] }) {
       }
     }
     const enter = () => {
+      setReached(true)
       box.dataset.on = 'true'
       if (!frame) frame = requestAnimationFrame(loop)
     }
@@ -117,14 +120,16 @@ function OccasionList({ rows }: { rows: Occasion[] }) {
         <div className="frame">
           {rows.map((row, index) => (
             <span key={row.name.en} className={index === active ? 'is-active' : undefined}>
-              <img
-                src={row.image}
-                alt=""
-                width={480}
-                height={600}
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
+              {reached && (
+                <img
+                  src={row.image}
+                  alt=""
+                  width={480}
+                  height={600}
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              )}
             </span>
           ))}
         </div>

@@ -1,12 +1,7 @@
 import type { RouteObject } from 'react-router'
 import { LangLayout } from '../layouts/LangLayout'
-import { AboutPage } from '../pages/AboutPage'
-import { BuildPage } from '../pages/BuildPage'
-import { ContactPage } from '../pages/ContactPage'
-import { CartPage } from '../pages/CartPage'
-import { CatalogPage } from '../pages/CatalogPage'
 import { HomePage } from '../pages/HomePage'
-import { NotFoundPage } from '../pages/NotFoundPage'
+import { AboutPage, BuildPage, CartPage, CatalogPage, ContactPage, NotFoundPage } from './lazyPages'
 import { RootRedirect } from './RootRedirect'
 
 export const routes: RouteObject[] = [

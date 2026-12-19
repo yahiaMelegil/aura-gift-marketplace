@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { REDUCED_MOTION } from '../../hooks/useMediaQuery'
 import { cn } from '../../lib/cn'
+import { onFrame } from '../../lib/frame'
 
 type Props = {
   children: ReactNode
@@ -19,37 +20,35 @@ export function Parallax({ children, className, intensity = 0.05 }: Props) {
     const target = layer.current
     if (!el || !target || window.matchMedia(REDUCED_MOTION).matches) return
     if (!('IntersectionObserver' in window)) return
-    let frame = 0
-    let visible = false
-    const update = () => {
-      frame = 0
-      const rect = el.getBoundingClientRect()
-      const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight
-      const limit = rect.height * intensity
-      const y = Math.max(-limit, Math.min(limit, -offset * limit * 1.6))
-      target.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`
-    }
-    const schedule = () => {
-      if (visible && !frame) frame = requestAnimationFrame(update)
-    }
+    let stop: (() => void) | null = null
+    const follow = () =>
+      onFrame(
+        () => {
+          const rect = el.getBoundingClientRect()
+          const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight
+          const limit = rect.height * intensity
+          return Math.max(-limit, Math.min(limit, -offset * limit * 1.6))
+        },
+        (y) => {
+          target.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`
+        },
+      )
+    // Followed, and kept on its own layer, only while it is on screen.
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      schedule()
+      stop?.()
+      stop = entry.isIntersecting ? follow() : null
+      target.style.willChange = entry.isIntersecting ? 'transform' : ''
     })
     observer.observe(el)
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
     return () => {
       observer.disconnect()
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
+      stop?.()
     }
   }, [intensity])
 
   return (
     <div ref={wrap} className={cn('overflow-hidden', className)}>
-      <div ref={layer} className="h-full w-full scale-[1.12] will-change-transform">
+      <div ref={layer} className="h-full w-full scale-[1.12]">
         {children}
       </div>
     </div>

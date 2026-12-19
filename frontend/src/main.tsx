@@ -15,6 +15,9 @@ import '@fontsource/ibm-plex-sans-arabic/600.css'
 import '@fontsource/ibm-plex-sans-arabic/700.css'
 import './index.css'
 import { routes } from './app/routes'
+import { applyLiteMode } from './lib/lite'
+
+applyLiteMode()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

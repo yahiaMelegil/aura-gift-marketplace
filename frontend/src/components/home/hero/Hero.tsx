@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { HERO_OCCASIONS } from '../../../data/heroOccasions'
 import { FINE_POINTER, REDUCED_MOTION, useMediaQuery } from '../../../hooks/useMediaQuery'
@@ -22,11 +22,13 @@ export function Hero() {
   const reduced = useMediaQuery(REDUCED_MOTION)
   const finePointer = useMediaQuery(FINE_POINTER)
   const section = useRef<HTMLElement>(null)
+  // Off screen, nothing switches or floats.
+  const [inView, setInView] = useState(true)
   useHeroAutoplay({
     host: section,
     selected: scene.selected,
     select: scene.select,
-    allowed: scene.ready && !reduced,
+    allowed: scene.ready && !reduced && inView,
   })
 
   useEffect(() => {
@@ -40,6 +42,7 @@ export function Hero() {
       'IntersectionObserver' in window
         ? new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting
+            setInView(visible)
             update()
           })
         : null

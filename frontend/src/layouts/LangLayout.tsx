@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'react-router'
 import { queryClient } from '../app/queryClient'
@@ -42,7 +43,10 @@ function Shell() {
       <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
         {/* Remounts on each page to replay the entrance; header and footer stay put. */}
         <div key={pathname} className="page-enter">
-          <Outlet />
+          {/* Holds a screen of height while a page loads, so the footer does not jump. */}
+          <Suspense fallback={<div className="min-h-[100dvh]" aria-busy="true" />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
       <SiteFooter />

@@ -1,9 +1,15 @@
+import { useRef } from 'react'
+import { useInView } from '../../hooks/useInView'
+
 /** Decorative band of promises; the track is repeated so the loop has no gap. */
 export function Marquee({ items }: { items: string[] }) {
   const track = [...items, ...items, ...items, ...items]
+  const root = useRef<HTMLDivElement>(null)
+  useInView(root)
 
   return (
     <div
+      ref={root}
       className="on-dark overflow-hidden border-y border-border bg-primary py-5 text-primary-foreground"
       aria-hidden="true"
     >

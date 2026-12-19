@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { Link } from 'react-router'
+import { useInView } from '../../hooks/useInView'
 import { useI18n } from '../../i18n/context'
 import { SectionHeading } from '../brand/SectionHeading'
 import { Magnetic } from '../motion/Magnetic'
@@ -7,9 +9,11 @@ import { Spotlight } from '../motion/Spotlight'
 
 export function BrandPanel() {
   const { lang, t } = useI18n()
+  const root = useRef<HTMLElement>(null)
+  useInView(root)
 
   return (
-    <section className="mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24">
+    <section ref={root} className="mx-auto max-w-7xl px-5 pb-16 md:px-10 md:pb-24">
       <Reveal variant="zoom">
         <Spotlight className="on-dark shadow-luxe-lg relative overflow-hidden rounded-[0.35rem] bg-[hsl(var(--sidebar))] px-8 py-16 text-sidebar-foreground md:px-16 md:py-24">
           <div

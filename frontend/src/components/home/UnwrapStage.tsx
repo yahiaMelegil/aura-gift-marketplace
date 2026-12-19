@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useInView } from '../../hooks/useInView'
 import { useI18n } from '../../i18n/context'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
@@ -10,6 +11,8 @@ import { BoxScene } from './BoxScene'
 export function UnwrapStage() {
   const { lang, t } = useI18n()
   const [step, setStep] = useState(0)
+  const root = useRef<HTMLElement>(null)
+  useInView(root)
   const items = useRef<(HTMLLIElement | null)[]>([])
 
   // The step crossing the middle of the screen is the active one.
@@ -28,7 +31,7 @@ export function UnwrapStage() {
   }, [])
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
+    <section ref={root} className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
       <Reveal>
         <SectionHeading eyebrow={t.home.stepsEyebrow} title={t.home.stepsTitle} />
       </Reveal>

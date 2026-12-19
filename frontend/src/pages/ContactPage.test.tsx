@@ -6,8 +6,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { routes } from '../app/routes'
 import { siteSettings } from '../config/site'
 
-const renderAt = (path: string) =>
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />)
+/** The pages load on demand, so the helper waits until the page is there. */
+const renderAt = async (path: string) => {
+  const view = render(
+    <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />,
+  )
+  await screen.findByRole('heading', { level: 1 })
+  return view
+}
 
 afterEach(() => {
   siteSettings.phone = ''
@@ -15,7 +21,7 @@ afterEach(() => {
 
 describe('contact page', () => {
   it('asks for the missing fields and rejects a bad email', async () => {
-    renderAt('/en/contact')
+    await renderAt('/en/contact')
 
     await userEvent.click(screen.getByRole('button', { name: 'Send message' }))
     expect(screen.getAllByText('This field is required')).toHaveLength(3)
@@ -27,8 +33,8 @@ describe('contact page', () => {
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
   })
 
-  it('says before any submit that sending is not available, with a special request as default', () => {
-    renderAt('/en/contact')
+  it('says before any submit that sending is not available, with a special request as default', async () => {
+    await renderAt('/en/contact')
 
     expect(screen.getByRole('button', { name: 'Send message' })).toHaveAccessibleDescription(
       'Sending is not available in this version.',
@@ -39,7 +45,7 @@ describe('contact page', () => {
   })
 
   it('keeps what was typed, with another topic and a long message', async () => {
-    renderAt('/en/contact')
+    await renderAt('/en/contact')
     const long = 'word '.repeat(400).trim()
 
     await userEvent.type(screen.getByLabelText('Name'), 'Lina')
@@ -58,7 +64,7 @@ describe('contact page', () => {
   })
 
   it('says plainly that nothing was sent after a valid submit', async () => {
-    renderAt('/ar/contact')
+    await renderAt('/ar/contact')
 
     await userEvent.type(screen.getByLabelText('الاسم'), 'لينا')
     await userEvent.type(screen.getByLabelText('البريد الإلكتروني'), 'lina@example.com')
@@ -68,14 +74,14 @@ describe('contact page', () => {
     expect(await screen.findByText('لم تُرسل رسالتك')).toBeInTheDocument()
   })
 
-  it('hides the details card until site settings have values', () => {
-    const first = renderAt('/en/contact')
+  it('hides the details card until site settings have values', async () => {
+    const first = await renderAt('/en/contact')
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     expect(document.body).not.toHaveTextContent(/Riyadh|\+966/)
     first.unmount()
 
     siteSettings.phone = '+972 2 000 0000'
-    renderAt('/en/contact')
+    await renderAt('/en/contact')
     expect(within(screen.getByRole('complementary')).getByRole('link')).toHaveAttribute(
       'href',
       'tel:+97220000000',

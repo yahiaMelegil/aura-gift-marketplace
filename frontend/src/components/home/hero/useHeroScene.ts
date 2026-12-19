@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   DEFAULT_HERO_OCCASION,
-  HERO_OCCASIONS,
   isHeroOccasion,
   type HeroOccasion,
 } from '../../../data/heroOccasions'
@@ -29,7 +28,7 @@ function curtainWait() {
 
 /**
  * The chosen occasion for the hero carousel.
- * - All three pictures are loaded and decoded before the hero shows, so no scene is ever half loaded.
+ * - The hero shows once the scene in front is decoded; the other two load behind it.
  * - The choice is highlighted at once; `stage` (what the carousel moves to) follows when that
  *   picture is decoded, and the newest choice always wins.
  */
@@ -39,6 +38,7 @@ export function useHeroScene() {
   const [ready, setReady] = useState(false)
   const [wait, setWait] = useState(0)
   const newest = useRef(0)
+  const first = useRef(selected)
 
   const markReady = useCallback(() => {
     setReady((was) => {
@@ -49,7 +49,8 @@ export function useHeroScene() {
 
   useEffect(() => {
     let current = true
-    void Promise.all(HERO_OCCASIONS.map(preloadHeroImage)).then(() => current && markReady())
+    // The scene in front is all the first paint needs; the others follow (see HeroScene).
+    void preloadHeroImage(first.current).then(() => current && markReady())
     const timer = window.setTimeout(markReady, READY_TIMEOUT_MS)
     return () => {
       current = false
