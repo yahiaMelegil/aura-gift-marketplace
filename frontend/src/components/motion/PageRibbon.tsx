@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { REDUCED_MOTION } from '../../hooks/useMediaQuery'
 import { clamp } from '../../lib/clamp'
+import { onFrame } from '../../lib/frame'
 import { ribbonPath } from './ribbonPath'
 
 type Geometry = { width: number; height: number; d: string }
@@ -35,23 +36,16 @@ export function PageRibbon() {
     if (!geometry || !parent || !el) return
     const length = el.getTotalLength()
     el.style.strokeDasharray = `${length}`
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const start = window.innerHeight * 0.9
-      const pen = -parent.getBoundingClientRect().top + window.innerHeight * 0.72
-      const drawn = clamp((pen - start) / (geometry.height - start), 0, 1)
-      el.style.strokeDashoffset = `${(length * (1 - drawn)).toFixed(1)}`
-    }
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', schedule, { passive: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
-    }
+    return onFrame(
+      () => {
+        const start = window.innerHeight * 0.9
+        const pen = -parent.getBoundingClientRect().top + window.innerHeight * 0.72
+        return clamp((pen - start) / (geometry.height - start), 0, 1)
+      },
+      (drawn) => {
+        el.style.strokeDashoffset = `${(length * (1 - drawn)).toFixed(1)}`
+      },
+    )
   }, [geometry])
 
   return (
