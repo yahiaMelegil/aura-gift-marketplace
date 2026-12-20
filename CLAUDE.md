@@ -276,4 +276,8 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 
 - One preload for the Reem Kufi title font (Issue #82): the duplicate in `index.html` is gone.
 
+- Exact capacity (Issue #84): the card and the review open only for a box filled exactly, with a message saying how many
+  pieces are left. A smaller packaging asks first in the shared dialog (`components/ui/Dialog.tsx`) and removes the
+  pieces added last (the draft keeps their order). An older part-filled draft opens at the contents.
+
 Phase 1 pages are complete.
