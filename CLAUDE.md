@@ -136,6 +136,33 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
     a later move to cookies stays possible.
   - HTTPS is mandatory for the backend.
 
+### Content management (decided with the owner after the content inventory)
+All content and data are managed from the admin panel without code changes: texts, pictures, prices, sections, their
+order and visibility. Design, motion and layout stay in the code. Interface strings (buttons, errors, field labels)
+stay in the dictionaries.
+
+1. Occasions are one entity linked to products; an occasion link really filters the catalog (`?occasion=`).
+2. Page titles and builder headings come from the admin panel.
+3. The platform name (Arabic and English) is a general setting; it feeds "AURA GIFTS" and "أورا".
+4. Header and footer links and the contact topics are managed, with order and visibility.
+5. A ready-made box has no details page. It has optional contents, several pictures and an available/unavailable
+   state (no stock quantity).
+6. Every box item has a `slots` column, 1 for now.
+7. A custom box must be filled exactly. Choosing a smaller box asks first (cancel, or remove the last added pieces);
+   nothing is ever removed silently.
+8. The logo and monogram are uploaded from the admin panel: WebP/PNG only, or SVG after sanitising.
+9. The product "brand" stays as an optional editable badge.
+10. Delivery areas are a table with a price each (default 25 ₪, free from 500 ₪). Privacy, terms and returns are
+    managed pages.
+11. Orders are placed as a guest, without an account.
+12. Every home section can be reordered and hidden. Layouts with a fixed count (3 hero scenes, 3 featured boxes...)
+    keep their count; only their content changes.
+
+### Dialogs
+Never `window.confirm`, `window.alert` or `prompt`. Every confirmation or notice uses the one shared dialog component:
+brand colours, fonts, corners and shadows, soft enter and exit, RTL and LTR, reduced motion, `role="dialog"` with
+`aria-modal`, focus trapped, Esc closes, focus returns, 44px targets.
+
 ## Roadmap (milestones)
 1 Frontend SPA, 2 Docker, 3 Backend API, 4 Integration, 5 Quality and CI, 6 Release v1.0.0.
 The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRATION`.
@@ -244,5 +271,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Occasion preview removed (Issue #78, owner's decision): the picture meant to follow the mouse over the occasions
   list was drawn off screen (`.page-enter` keeps a transform, so `position: fixed` inside a page is measured from
   the page). Its code, styles and pictures are gone; the list and its hover effect are unchanged.
+
+- Content decisions (Issue #80): the admin-managed content and the dialog rule are recorded under Decisions.
 
 Phase 1 pages are complete.
