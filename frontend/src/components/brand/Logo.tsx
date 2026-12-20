@@ -7,10 +7,10 @@ import { cn } from '../../lib/cn'
 export function Logo({ className }: { className?: string }) {
   return (
     <img
-      src="/brand/aura-logo.svg"
+      src="/brand/aura-logo-480.webp"
       alt="AURA"
-      width={1958}
-      height={1073}
+      width={480}
+      height={263}
       className={cn('h-12 w-auto object-contain', className)}
     />
   )
