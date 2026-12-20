@@ -5,7 +5,8 @@ import {
   BUILDER_KEY,
   canOpenStep,
   emptyDraft,
-  fitQuantities,
+  reorder,
+  trimToCapacity,
   parseDraft,
   summarize,
   type BuilderDraft,
@@ -46,18 +47,21 @@ export function useBuilder() {
     },
     choosePackaging: (id: string) => {
       const pkg = packagings.find((option) => option.id === id)
-      if (pkg) edit({ pkgId: id, quantities: fitQuantities(draft.quantities, pkg.capacity) })
+      if (!pkg) return
+      // The packaging step asks first when this takes pieces out.
+      const { order, quantities } = trimToCapacity(draft.order, pkg.capacity)
+      edit({ pkgId: id, order, quantities })
     },
     setQuantity: (id: string, qty: number) => {
       if (!boxItems.some((item) => item.id === id) || qty < 0) return
       if (summary.used - (draft.quantities[id] ?? 0) + qty > summary.capacity) return
       const quantities = { ...draft.quantities, [id]: qty }
       if (qty === 0) delete quantities[id]
-      edit({ quantities })
+      edit({ quantities, order: reorder(draft.order, id, qty - (draft.quantities[id] ?? 0)) })
     },
     addBox: () => {
-      const { pkg, style, items, used, total } = summary
-      if (!pkg || used === 0 || draft.addedLineId) return
+      const { pkg, style, items, full, total } = summary
+      if (!pkg || !full || draft.addedLineId) return
       // Not crypto.randomUUID: it is missing on plain http, e.g. a phone on the local network.
       const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
       try {

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -21,6 +21,11 @@ const choosePackaging = (name: RegExp) => userEvent.click(screen.getByRole('radi
 const toContents = () => click('Choose contents')
 const toCard = () => click('Write the card')
 const toReview = () => click('Review your box')
+/** Adds rose tea until the box holds `size` pieces; `have` are already in it. */
+const fill = async (size: number, have = 0) => {
+  await click(/Add: Rose tea/)
+  for (let i = have + 1; i < size; i++) await click('Increase: Rose tea')
+}
 const rose = (qty: number) =>
   within(screen.getByRole('group', { name: 'Quantity: Rose tea' })).getByText(String(qty))
 
@@ -34,24 +39,25 @@ describe('box builder', { timeout: 20_000 }, () => {
     await choosePackaging(/The Petite/)
     await toContents()
     await click(/Add: Oud parfum/)
+    await fill(4, 1)
     expect(screen.getByRole('main')).not.toHaveTextContent('₪')
     await toCard()
     await userEvent.type(screen.getByLabelText('To'), 'Lina')
     await toReview()
 
-    // 40 packaging + 185 oud + 0 card
-    expect(screen.getByText(/225\.00/)).toBeInTheDocument()
+    // 40 packaging + 185 oud + 3 x 39 rose tea + 0 card
+    expect(screen.getByText(/342\.00/)).toBeInTheDocument()
     await click('Add box to cart')
 
     expect(screen.getByRole('status')).toHaveTextContent('Your box is in the cart')
-    expect(loadCart()).toMatchObject([{ price: 225, qty: 1, custom: true }])
+    expect(loadCart()).toMatchObject([{ price: 342, qty: 1, custom: true }])
   })
 
   it('adds the box once when the button is double clicked', async () => {
     await renderBuilder()
     await choosePackaging(/The Petite/)
     await toContents()
-    await click(/Add: Rose tea/)
+    await fill(4)
     await toCard()
     await toReview()
     await userEvent.dblClick(screen.getByRole('button', { name: 'Add box to cart' }))
@@ -78,20 +84,87 @@ describe('box builder', { timeout: 20_000 }, () => {
     expect(rose(4)).toBeInTheDocument()
   })
 
-  it('keeps the earliest pieces when a smaller packaging is chosen after picking items', async () => {
+  it('asks for a full box, saying how many pieces are left', async () => {
+    await renderBuilder()
+    await choosePackaging(/The Petite/)
+    await toContents()
+    const next = screen.getByRole('button', { name: 'Write the card' })
+    const left = () => screen.getByRole('status')
+
+    expect(left()).toHaveTextContent('4 more pieces to fill the box')
+    await fill(3)
+    expect(left()).toHaveTextContent('1 more piece to fill the box')
+    expect(next).toBeDisabled()
+    await click('Increase: Rose tea')
+    expect(left()).toHaveTextContent('Your box is full')
+    expect(next).toBeEnabled()
+  })
+
+  it('counts in Arabic with the singular and the dual', async () => {
+    await renderBuilder('/ar/build-your-box')
+    await choosePackaging(/الصغير/)
+    await click('اختيار المحتويات')
+    await click(/أضف: شاي الورد/)
+    await click(/زيادة: شاي الورد/)
+    expect(screen.getByRole('status')).toHaveTextContent('باقي قطعتان')
+    await click(/زيادة: شاي الورد/)
+    expect(screen.getByRole('status')).toHaveTextContent('باقي قطعة واحدة')
+  })
+
+  /** Three rose tea, one oud, then two more rose tea: six pieces in the big box. */
+  const sixThenPetite = async () => {
     await renderBuilder()
     await choosePackaging(/The Burgundy/)
     await toContents()
-    await click(/Add: Rose tea/)
-    for (let i = 0; i < 5; i++) await click('Increase: Rose tea')
-    expect(rose(6)).toBeInTheDocument()
-
+    await fill(3)
+    await click(/Add: Oud parfum/)
+    for (let i = 0; i < 2; i++) await click('Increase: Rose tea')
     await click('Back')
     await choosePackaging(/The Petite/)
-    await toContents()
+    return screen.getByRole('dialog', { name: 'Too many pieces for The Petite' })
+  }
 
-    expect(rose(4)).toBeInTheDocument()
-    expect(screen.getByText('Your box is full')).toBeInTheDocument()
+  it('asks before a smaller box takes pieces out, and cancelling changes nothing', async () => {
+    const dialog = await sixThenPetite()
+    expect(dialog).toHaveTextContent('It holds 4 pieces and you have 6 pieces')
+    expect(screen.getByRole('radio', { name: /The Burgundy/ })).toBeChecked()
+
+    await click('Cancel the change')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await toContents()
+    expect(rose(5)).toBeInTheDocument()
+  })
+
+  it('removes the pieces added last, not the last kind chosen', async () => {
+    const dialog = await sixThenPetite()
+    expect(within(dialog).getByRole('listitem')).toHaveTextContent('Rose tea2')
+
+    await click('Remove the last added pieces')
+    expect(screen.getByRole('radio', { name: /The Petite/ })).toBeChecked()
+    await toContents()
+    expect(rose(3)).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Quantity: Oud parfum 10ml' })).toBeInTheDocument()
+  })
+
+  it('opens an older, part-filled draft at the contents with nothing lost', async () => {
+    localStorage.setItem(
+      BUILDER_KEY,
+      JSON.stringify({
+        step: 3,
+        pkgId: 'plum-petite',
+        quantities: { tea: 2 },
+        styleId: 'cream',
+        to: 'Lina',
+        from: '',
+        message: '',
+        addedLineId: null,
+      }),
+    )
+    await renderBuilder()
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(rose(2)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Write the card' })).toBeDisabled()
   })
 
   it('starts empty and moves focus to the new step heading', async () => {
@@ -106,6 +179,7 @@ describe('box builder', { timeout: 20_000 }, () => {
     expect(screen.getByRole('button', { name: 'Write the card' })).toBeDisabled()
 
     await click(/Add: Silk scarf/)
+    await fill(6, 1)
     await toCard()
     expect(screen.getByRole('heading', { level: 2, name: 'Write the card' })).toHaveFocus()
   })
@@ -115,6 +189,7 @@ describe('box builder', { timeout: 20_000 }, () => {
     await choosePackaging(/The Keepsake/)
     await toContents()
     await click(/Add: Silk scarf/)
+    await fill(6, 1)
     await toCard()
     await userEvent.click(screen.getByRole('radio', { name: /Burgundy with gold lettering/ }))
     await userEvent.type(screen.getByLabelText('To'), 'Lina')
@@ -130,14 +205,14 @@ describe('box builder', { timeout: 20_000 }, () => {
     await renderBuilder()
     await choosePackaging(/The Petite/)
     await toContents()
-    await click(/Add: Rose tea/)
+    await fill(4)
     await toCard()
     await toReview()
     await click('Edit: Packaging')
 
     expect(screen.getByRole('radio', { name: /The Petite/ })).toBeChecked()
     await toContents()
-    expect(rose(1)).toBeInTheDocument()
+    expect(rose(4)).toBeInTheDocument()
   })
 
   it('opens the steps from the progress bar only when the builder allows it', async () => {
