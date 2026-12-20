@@ -233,12 +233,16 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   `docker/frontend/` (dev image and entrypoint). Backend services join the same file later.
 
 - Field contrast: every text field uses `--field-border` (3.13:1 or more), before 1.53:1 in the box builder.
-- Performance (Issue #60): lazy pages, one shared scroll frame, loops and timers rest off screen, hero and preview
+- Performance (Issue #60): lazy pages, one shared scroll frame, loops and timers rest off screen, hero
   pictures fetched when needed, footer `content-visibility`, a size budget in CI, an opt-in lighter look (`?lite=1`,
   `lib/lite.ts`; choosing it by device is off).
 
 - Performance round 2 (Issue #76): trimmed font faces and a preload for the Arabic hero title; phones get the 720px
-  hero art and the other two scenes after the first paint; 600px occasion previews in `public/images/occasions`; the header
+  hero art and the other two scenes after the first paint; the header
   logo is `brand/aura-logo-480.webp` (`aura-logo.svg` stays as its source).
+
+- Occasion preview removed (Issue #78, owner's decision): the picture meant to follow the mouse over the occasions
+  list was drawn off screen (`.page-enter` keeps a transform, so `position: fixed` inside a page is measured from
+  the page). Its code, styles and pictures are gone; the list and its hover effect are unchanged.
 
 Phase 1 pages are complete.
