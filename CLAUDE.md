@@ -274,4 +274,6 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 
 - Content decisions (Issue #80): the admin-managed content and the dialog rule are recorded under Decisions.
 
+- One preload for the Reem Kufi title font (Issue #82): the duplicate in `index.html` is gone.
+
 Phase 1 pages are complete.
