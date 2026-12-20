@@ -117,6 +117,8 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
   stop timers with it.
 - Follow scroll and resize through `lib/frame.ts` (read first, then write); no new scroll listeners.
 - Every page except the home page is lazy (`app/lazyPages.ts`). Images below the fold are lazy or not rendered yet.
+- Fonts are declared only in `src/styles/fonts.css` (woff2, Arabic and Latin; Latin-ext holds the ₪ sign). Add the
+  face there before using a new family, weight or style.
 - CI fails when the main JS passes 150 kB or the CSS 40 kB, gzip (`npm run size`).
 
 ## Decisions
@@ -234,5 +236,9 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Performance (Issue #60): lazy pages, one shared scroll frame, loops and timers rest off screen, hero and preview
   pictures fetched when needed, footer `content-visibility`, a size budget in CI, an opt-in lighter look (`?lite=1`,
   `lib/lite.ts`; choosing it by device is off).
+
+- Performance round 2 (Issue #76): trimmed font faces and a preload for the Arabic hero title; phones get the 720px
+  hero art and the other two scenes after the first paint; 600px occasion previews in `public/images/occasions`; the header
+  logo is `brand/aura-logo-480.webp` (`aura-logo.svg` stays as its source).
 
 Phase 1 pages are complete.

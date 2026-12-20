@@ -183,7 +183,7 @@ export function HeroScene({
               occasion={occasion}
               current={scene.selected === occasion}
               first={first === occasion}
-              load={first === occasion || scene.ready}
+              load={first === occasion || scene.rest || scene.selected === occasion}
               register={register}
             />
           ))}
