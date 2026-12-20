@@ -27,11 +27,14 @@ const brand: Bi = { ar: 'أورا للهدايا', en: 'AURA Gifts' }
 export type Occasion = { name: Bi; count?: number; image: string }
 
 export const occasions: Occasion[] = [
-  { name: { ar: 'عيد ميلاد', en: 'Birthdays' }, image: '/images/box-pearl.jpg' },
-  { name: { ar: 'مولود جديد', en: 'New baby' }, image: '/images/box-silk.jpg' },
-  { name: { ar: 'تخرج', en: 'Graduation' }, image: '/images/box-coffee.jpg' },
-  { name: { ar: 'رمضان والعيد', en: 'Ramadan & Eid' }, image: '/images/box-oud.jpg' },
-  { name: { ar: 'شكر', en: 'Thank you' }, image: '/images/atelier.jpg' },
+  { name: { ar: 'عيد ميلاد', en: 'Birthdays' }, image: '/images/occasions/box-pearl-600.webp' },
+  { name: { ar: 'مولود جديد', en: 'New baby' }, image: '/images/occasions/box-silk-600.webp' },
+  { name: { ar: 'تخرج', en: 'Graduation' }, image: '/images/occasions/box-coffee-600.webp' },
+  {
+    name: { ar: 'رمضان والعيد', en: 'Ramadan & Eid' },
+    image: '/images/occasions/box-oud-600.webp',
+  },
+  { name: { ar: 'شكر', en: 'Thank you' }, image: '/images/occasions/atelier-600.webp' },
 ]
 
 export const products: Product[] = [
