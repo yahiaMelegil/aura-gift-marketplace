@@ -9,6 +9,8 @@ import { preloadHeroImage } from '../../../lib/heroImages'
 const STORAGE_KEY = 'aura.hero.occasion'
 /** Longer than the slowest picture's own timeout, so the scene never waits for ever. */
 const READY_TIMEOUT_MS = 5000
+/** After the curtain, long enough for the scene in front to be painted. */
+const REST_DELAY_MS = 300
 
 function readStored(): HeroOccasion {
   try {
@@ -37,6 +39,8 @@ export function useHeroScene() {
   const [stage, setStage] = useState<HeroOccasion>(selected)
   const [ready, setReady] = useState(false)
   const [wait, setWait] = useState(0)
+  /** Set once the hero has been painted: the other two pictures may be fetched. */
+  const [rest, setRest] = useState(false)
   const newest = useRef(0)
   const first = useRef(selected)
 
@@ -58,6 +62,12 @@ export function useHeroScene() {
     }
   }, [markReady])
 
+  useEffect(() => {
+    if (!ready) return
+    const timer = window.setTimeout(() => setRest(true), wait + REST_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [ready, wait])
+
   const select = useCallback((occasion: HeroOccasion) => {
     setSelected(occasion)
     try {
@@ -71,7 +81,7 @@ export function useHeroScene() {
     })
   }, [])
 
-  return { selected, stage, ready, wait, select, prefetch: preloadHeroImage }
+  return { selected, stage, ready, rest, wait, select, prefetch: preloadHeroImage }
 }
 
 export type HeroScene = ReturnType<typeof useHeroScene>

@@ -1,8 +1,11 @@
 import type { HeroOccasion } from '../data/heroOccasions'
 
 export const HERO_ART = { width: 1672, height: 941 }
-/** The scene is at most 1100px wide, otherwise as wide as the screen. */
-export const HERO_SIZES = '(min-width: 1148px) 1100px, 100vw'
+/**
+ * The scene is at most 1100px wide, otherwise as wide as the screen. On a phone a smaller width is
+ * declared on purpose, so that a dense screen takes the 720px file and not the 1672px one.
+ */
+export const HERO_SIZES = '(max-width: 639px) 40vw, (min-width: 1148px) 1100px, 100vw'
 
 export const heroImage = (occasion: HeroOccasion) => ({
   full: `/images/hero/aura-${occasion}.webp`,
