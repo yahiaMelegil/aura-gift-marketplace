@@ -1,7 +1,7 @@
 # AURA Gift Marketplace
 
 Bilingual (ar/en, RTL/LTR) gift store with a custom gift box builder.
-Monorepo: `frontend/` (Vite + React + TS + Tailwind v4 SPA), `backend/` (Laravel API, not started),
+Monorepo: `frontend/` (Vite + React + TS + Tailwind v4 SPA), `backend/` (Laravel API, design only so far; its rules are in `backend/CLAUDE.md`),
 `docker/`, `docs/`, `.github/`.
 
 ## How to talk to the owner
@@ -124,14 +124,17 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 ## Decisions
 - Frontend: Vite + React Router + TanStack Query + react-hook-form + zod + Vitest. Tailwind v4.
 - Backend: Laravel latest, REST under `/api/v1`, MySQL, Sanctum Bearer tokens, Pest, Pint, Larastan.
-- Admin panel lives inside the SPA at `/admin`. Emails: Mailpit in dev.
+- Admin panel lives inside the SPA at `/admin` (React, a lazy route chunk that never enters the public bundle). The
+  backend only exposes `/api/v1/admin/*`: no Filament and no server-rendered admin. Emails: Mailpit in dev.
+- Customers are guests at launch. Admin tokens carry the ability `admin` or `staff`, expire soon, and every admin
+  route also has a Policy. Money is stored and sent as integer agorot. The design is in `docs/backend-design.md`.
 - The design is based on the initial AURA prototype; the code is built from scratch. README says so.
 - Auth: Bearer tokens from Laravel Sanctum (Personal Access Tokens), not SPA cookies, because the frontend
   (Vercel) and the backend (Oracle) are on different domains.
   - The frontend sends `Authorization: Bearer` on every request. No CSRF, no cookies.
   - Backend CORS allows only the approved frontend domains and the `Authorization` header.
-  - Tokens expire; logout revokes the token on the backend; abilities differ for customer and admin;
-    login is rate limited.
+  - Tokens expire; logout revokes the token on the backend; abilities differ for admin and staff (customer accounts
+    may come later); login is rate limited.
   - Frontend: strict CSP and no `dangerouslySetInnerHTML`. The login/logout/me interface is designed so that
     a later move to cookies stays possible.
   - HTTPS is mandatory for the backend.
@@ -279,5 +282,8 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Exact capacity (Issue #84): the card and the review open only for a box filled exactly, with a message saying how many
   pieces are left. A smaller packaging asks first in the shared dialog (`components/ui/Dialog.tsx`) and removes the
   pieces added last (the draft keeps their order). An older part-filled draft opens at the contents.
+
+- Backend design, phase 0 (Issue #86): `docs/backend-design.md`, `backend/docs/openapi.yaml`, `backend/CLAUDE.md`.
+  Waiting for the owner's approval; Issue #72 does not start before it.
 
 Phase 1 pages are complete.

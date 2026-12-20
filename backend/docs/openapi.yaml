@@ -1,0 +1,4038 @@
+# AURA API, draft contract (public and admin). See docs/backend-design.md.
+openapi: "3.1.0"
+info:
+  title: "AURA API"
+  version: "0.1.0-draft"
+  description: "Draft for the design review. Bilingual fields are {ar, en}. Money is integer agorot. Errors follow Accept-Language."
+servers: [{"url": "/api/v1"}]
+paths:
+  "/site":
+    get:
+      tags: ["public"]
+      summary: "Identity, settings, menus and page titles"
+      responses:
+        "200":
+          description: "Cacheable (ETag, Cache-Control)"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Site"}}
+        "304": {"description": "Not modified"}
+  "/settings":
+    get:
+      tags: ["public"]
+      summary: "Contact details and delivery threshold"
+      responses:
+        "200":
+          description: "Cacheable (ETag, Cache-Control)"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Settings"}}
+        "304": {"description": "Not modified"}
+  "/home":
+    get:
+      tags: ["public"]
+      summary: "Everything the home page shows, in order"
+      responses:
+        "200":
+          description: "Cacheable (ETag, Cache-Control)"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Home"}}
+        "304": {"description": "Not modified"}
+  "/products":
+    get:
+      tags: ["public"]
+      summary: "Visible ready-made boxes"
+      parameters: [{"name": "occasion", "in": "query", "required": false, "schema": {"type": "string"}}]
+      responses:
+        "200":
+          description: "Cacheable (ETag, Cache-Control)"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Product"}}}
+        "304": {"description": "Not modified"}
+  "/occasions":
+    get:
+      tags: ["public"]
+      summary: "Occasions with product counts"
+      responses:
+        "200":
+          description: "Cacheable (ETag, Cache-Control)"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Occasion"}}}
+        "304": {"description": "Not modified"}
+  "/builder":
+    get:
+      tags: ["public"]
+      summary: "Packagings, items and card styles"
+      responses:
+        "200":
+          description: "Cacheable (ETag, Cache-Control)"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Builder"}}
+        "304": {"description": "Not modified"}
+  "/pages/{key}":
+    get:
+      tags: ["public"]
+      summary: "One page"
+      parameters:
+        -
+          name: "key"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            enum: ["home", "catalog", "builder", "about", "contact", "privacy", "terms", "returns"]
+      responses:
+        "200":
+          description: "Cacheable (ETag, Cache-Control)"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Page"}}
+        "304": {"description": "Not modified"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/delivery-areas":
+    get:
+      tags: ["public"]
+      summary: "Active delivery areas"
+      responses:
+        "200":
+          description: "Cacheable (ETag, Cache-Control)"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/DeliveryArea"}}}
+        "304": {"description": "Not modified"}
+  "/contact-topics":
+    get:
+      tags: ["public"]
+      summary: "Contact form topics"
+      responses:
+        "200":
+          description: "Cacheable (ETag, Cache-Control)"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/ContactTopic"}}}
+        "304": {"description": "Not modified"}
+  "/quotes":
+    post:
+      tags: ["public"]
+      summary: "Price a cart on the server"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/QuoteRequest"}}}
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Quote"}}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/orders":
+    post:
+      tags: ["public"]
+      summary: "Place a guest order, cash on delivery"
+      parameters:
+        -
+          name: "Idempotency-Key"
+          in: "header"
+          required: true
+          schema: {"type": "string", "format": "uuid"}
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/OrderRequest"}}}
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/OrderReceipt"}}
+        "200":
+          description: "Same Idempotency-Key: the existing order"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/OrderReceipt"}}
+        "409":
+          description: "The total changed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/PriceChanged"}}}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/contact-messages":
+    post:
+      tags: ["public"]
+      summary: "Send a contact message"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/ContactMessageRequest"}}}
+      responses:
+        "201": {"description": "Stored"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/auth/login":
+    post:
+      tags: ["admin auth"]
+      summary: "Sign in"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Login"}}}
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Session"}}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/auth/logout":
+    post:
+      tags: ["admin auth"]
+      summary: "Revoke the token"
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "204": {"description": "Revoked"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/auth/me":
+    get:
+      tags: ["admin auth"]
+      summary: "The signed-in user"
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminUser"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/occasions":
+    get:
+      tags: ["admin occasions"]
+      summary: "List occasions"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminOccasions"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin occasions"]
+      summary: "Create in occasions"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/OccasionsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminOccasions"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/occasions/{id}":
+    get:
+      tags: ["admin occasions"]
+      summary: "Show one of occasions"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminOccasions"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin occasions"]
+      summary: "Update one of occasions"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/OccasionsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminOccasions"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin occasions"]
+      summary: "Delete one of occasions"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Still in use"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/occasions/{id}/visibility":
+    patch:
+      tags: ["admin occasions"]
+      summary: "Show or hide"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminOccasions"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/occasions/reorder":
+    put:
+      tags: ["admin occasions"]
+      summary: "Reorder occasions: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/products":
+    get:
+      tags: ["admin products"]
+      summary: "List products"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+        - {"name": "occasion_id", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "is_visible", "in": "query", "required": false, "schema": {"type": "boolean"}}
+        - {"name": "is_available", "in": "query", "required": false, "schema": {"type": "boolean"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminProducts"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin products"]
+      summary: "Create in products"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/ProductsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminProducts"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/products/{id}":
+    get:
+      tags: ["admin products"]
+      summary: "Show one of products"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminProducts"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin products"]
+      summary: "Update one of products"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/ProductsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminProducts"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin products"]
+      summary: "Delete one of products"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Still in use"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/products/{id}/visibility":
+    patch:
+      tags: ["admin products"]
+      summary: "Show or hide"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminProducts"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/products/reorder":
+    put:
+      tags: ["admin products"]
+      summary: "Reorder products: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/products/{id}/media/{collection}":
+    post:
+      tags: ["admin products"]
+      summary: "Upload an image (WebP, PNG or JPEG)"
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        -
+          name: "collection"
+          in: "path"
+          required: true
+          schema: {"type": "string", "enum": ["gallery"]}
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              type: "object"
+              required: ["file"]
+              properties:
+                file: {"type": "string", "format": "binary"}
+                alt_ar: {"type": "string"}
+                alt_en: {"type": "string"}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Stored as WebP variants"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/products/{id}/availability":
+    patch:
+      tags: ["admin products"]
+      summary: "Mark available or not"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              required: ["is_available"]
+              properties: {"is_available": {"type": "boolean"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminProducts"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/products/{id}/media/reorder":
+    put:
+      tags: ["admin products"]
+      summary: "Reorder the gallery"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/products/featured":
+    put:
+      tags: ["admin products"]
+      summary: "Choose exactly three featured boxes, in order"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              required: ["ids"]
+              properties:
+                ids:
+                  type: "array"
+                  items: {"type": "integer"}
+                  minItems: 3
+                  maxItems: 3
+                  uniqueItems: true
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/box-items":
+    get:
+      tags: ["admin box-items"]
+      summary: "List box-items"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminBoxItems"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin box-items"]
+      summary: "Create in box-items"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/BoxItemsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminBoxItems"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/box-items/{id}":
+    get:
+      tags: ["admin box-items"]
+      summary: "Show one of box-items"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminBoxItems"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin box-items"]
+      summary: "Update one of box-items"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/BoxItemsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminBoxItems"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin box-items"]
+      summary: "Delete one of box-items"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Still in use"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/box-items/{id}/visibility":
+    patch:
+      tags: ["admin box-items"]
+      summary: "Show or hide"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminBoxItems"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/box-items/reorder":
+    put:
+      tags: ["admin box-items"]
+      summary: "Reorder box-items: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/box-items/{id}/media/{collection}":
+    post:
+      tags: ["admin box-items"]
+      summary: "Upload an image (WebP, PNG or JPEG)"
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        -
+          name: "collection"
+          in: "path"
+          required: true
+          schema: {"type": "string", "enum": ["image"]}
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              type: "object"
+              required: ["file"]
+              properties:
+                file: {"type": "string", "format": "binary"}
+                alt_ar: {"type": "string"}
+                alt_en: {"type": "string"}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Stored as WebP variants"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/packagings":
+    get:
+      tags: ["admin packagings"]
+      summary: "List packagings"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminPackagings"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin packagings"]
+      summary: "Create in packagings"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/PackagingsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminPackagings"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/packagings/{id}":
+    get:
+      tags: ["admin packagings"]
+      summary: "Show one of packagings"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminPackagings"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin packagings"]
+      summary: "Update one of packagings"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/PackagingsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminPackagings"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin packagings"]
+      summary: "Delete one of packagings"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Still in use"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/packagings/{id}/visibility":
+    patch:
+      tags: ["admin packagings"]
+      summary: "Show or hide"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminPackagings"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/packagings/reorder":
+    put:
+      tags: ["admin packagings"]
+      summary: "Reorder packagings: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/packagings/{id}/media/{collection}":
+    post:
+      tags: ["admin packagings"]
+      summary: "Upload an image (WebP, PNG or JPEG)"
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        -
+          name: "collection"
+          in: "path"
+          required: true
+          schema: {"type": "string", "enum": ["image"]}
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              type: "object"
+              required: ["file"]
+              properties:
+                file: {"type": "string", "format": "binary"}
+                alt_ar: {"type": "string"}
+                alt_en: {"type": "string"}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Stored as WebP variants"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/card-styles":
+    get:
+      tags: ["admin card-styles"]
+      summary: "List card-styles"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminCardStyles"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin card-styles"]
+      summary: "Create in card-styles"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/CardStylesInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminCardStyles"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/card-styles/{id}":
+    get:
+      tags: ["admin card-styles"]
+      summary: "Show one of card-styles"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminCardStyles"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin card-styles"]
+      summary: "Update one of card-styles"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/CardStylesInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminCardStyles"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin card-styles"]
+      summary: "Delete one of card-styles"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Still in use"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/card-styles/{id}/visibility":
+    patch:
+      tags: ["admin card-styles"]
+      summary: "Show or hide"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminCardStyles"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/card-styles/reorder":
+    put:
+      tags: ["admin card-styles"]
+      summary: "Reorder card-styles: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/card-styles/{id}/media/{collection}":
+    post:
+      tags: ["admin card-styles"]
+      summary: "Upload an image (WebP, PNG or JPEG)"
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        -
+          name: "collection"
+          in: "path"
+          required: true
+          schema: {"type": "string", "enum": ["paper", "preview"]}
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              type: "object"
+              required: ["file"]
+              properties:
+                file: {"type": "string", "format": "binary"}
+                alt_ar: {"type": "string"}
+                alt_en: {"type": "string"}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Stored as WebP variants"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/card-notes":
+    get:
+      tags: ["admin card-notes"]
+      summary: "List card-notes"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+        - {"name": "occasion_id", "in": "query", "required": false, "schema": {"type": "integer"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminCardNotes"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin card-notes"]
+      summary: "Create in card-notes"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/CardNotesInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminCardNotes"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/card-notes/{id}":
+    get:
+      tags: ["admin card-notes"]
+      summary: "Show one of card-notes"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminCardNotes"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin card-notes"]
+      summary: "Update one of card-notes"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/CardNotesInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminCardNotes"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin card-notes"]
+      summary: "Delete one of card-notes"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Still in use"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/card-notes/{id}/visibility":
+    patch:
+      tags: ["admin card-notes"]
+      summary: "Show or hide"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminCardNotes"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/card-notes/reorder":
+    put:
+      tags: ["admin card-notes"]
+      summary: "Reorder card-notes: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/hero-scenes":
+    get:
+      tags: ["admin hero-scenes"]
+      summary: "List hero-scenes"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminHeroScenes"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/hero-scenes/{id}":
+    get:
+      tags: ["admin hero-scenes"]
+      summary: "Show one of hero-scenes"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminHeroScenes"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin hero-scenes"]
+      summary: "Update one of hero-scenes"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/HeroScenesInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminHeroScenes"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/hero-scenes/reorder":
+    put:
+      tags: ["admin hero-scenes"]
+      summary: "Reorder hero-scenes: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/hero-scenes/{id}/media/{collection}":
+    post:
+      tags: ["admin hero-scenes"]
+      summary: "Upload an image (WebP, PNG or JPEG)"
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        -
+          name: "collection"
+          in: "path"
+          required: true
+          schema: {"type": "string", "enum": ["art", "icon"]}
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              type: "object"
+              required: ["file"]
+              properties:
+                file: {"type": "string", "format": "binary"}
+                alt_ar: {"type": "string"}
+                alt_en: {"type": "string"}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Stored as WebP variants"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/pages":
+    get:
+      tags: ["admin pages"]
+      summary: "List pages"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminPages"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/pages/{id}":
+    get:
+      tags: ["admin pages"]
+      summary: "Show one of pages"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminPages"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin pages"]
+      summary: "Update one of pages"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/PagesInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminPages"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/pages/{id}/media/{collection}":
+    post:
+      tags: ["admin pages"]
+      summary: "Upload an image (WebP, PNG or JPEG)"
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        -
+          name: "collection"
+          in: "path"
+          required: true
+          schema: {"type": "string", "enum": ["og"]}
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              type: "object"
+              required: ["file"]
+              properties:
+                file: {"type": "string", "format": "binary"}
+                alt_ar: {"type": "string"}
+                alt_en: {"type": "string"}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Stored as WebP variants"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/sections":
+    get:
+      tags: ["admin sections"]
+      summary: "List sections"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+        -
+          name: "page_key"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            enum: ["home", "catalog", "builder", "about", "contact", "privacy", "terms", "returns"]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminSections"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/sections/{id}":
+    get:
+      tags: ["admin sections"]
+      summary: "Show one of sections"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminSections"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin sections"]
+      summary: "Update one of sections"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/SectionsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminSections"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/sections/{id}/visibility":
+    patch:
+      tags: ["admin sections"]
+      summary: "Show or hide"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminSections"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/sections/reorder":
+    put:
+      tags: ["admin sections"]
+      summary: "Reorder sections: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/sections/{id}/media/{collection}":
+    post:
+      tags: ["admin sections"]
+      summary: "Upload an image (WebP, PNG or JPEG)"
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        -
+          name: "collection"
+          in: "path"
+          required: true
+          schema: {"type": "string", "enum": ["image"]}
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              type: "object"
+              required: ["file"]
+              properties:
+                file: {"type": "string", "format": "binary"}
+                alt_ar: {"type": "string"}
+                alt_en: {"type": "string"}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Stored as WebP variants"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/menu-links":
+    get:
+      tags: ["admin menu-links"]
+      summary: "List menu-links"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminMenuLinks"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin menu-links"]
+      summary: "Create in menu-links"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/MenuLinksInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminMenuLinks"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/menu-links/{id}":
+    get:
+      tags: ["admin menu-links"]
+      summary: "Show one of menu-links"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminMenuLinks"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin menu-links"]
+      summary: "Update one of menu-links"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/MenuLinksInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminMenuLinks"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin menu-links"]
+      summary: "Delete one of menu-links"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Still in use"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/menu-links/{id}/visibility":
+    patch:
+      tags: ["admin menu-links"]
+      summary: "Show or hide"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminMenuLinks"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/menu-links/reorder":
+    put:
+      tags: ["admin menu-links"]
+      summary: "Reorder menu-links: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/contact-topics":
+    get:
+      tags: ["admin contact-topics"]
+      summary: "List contact-topics"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminContactTopics"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin contact-topics"]
+      summary: "Create in contact-topics"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/ContactTopicsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminContactTopics"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/contact-topics/{id}":
+    get:
+      tags: ["admin contact-topics"]
+      summary: "Show one of contact-topics"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminContactTopics"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin contact-topics"]
+      summary: "Update one of contact-topics"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/ContactTopicsInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminContactTopics"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin contact-topics"]
+      summary: "Delete one of contact-topics"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Still in use"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/contact-topics/{id}/visibility":
+    patch:
+      tags: ["admin contact-topics"]
+      summary: "Show or hide"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminContactTopics"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/contact-topics/reorder":
+    put:
+      tags: ["admin contact-topics"]
+      summary: "Reorder contact-topics: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/delivery-areas":
+    get:
+      tags: ["admin delivery-areas"]
+      summary: "List delivery-areas"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminDeliveryAreas"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin delivery-areas"]
+      summary: "Create in delivery-areas"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/DeliveryAreasInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminDeliveryAreas"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/delivery-areas/{id}":
+    get:
+      tags: ["admin delivery-areas"]
+      summary: "Show one of delivery-areas"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminDeliveryAreas"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin delivery-areas"]
+      summary: "Update one of delivery-areas"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/DeliveryAreasInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminDeliveryAreas"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Changed by someone else"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin delivery-areas"]
+      summary: "Delete one of delivery-areas"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Still in use"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/delivery-areas/reorder":
+    put:
+      tags: ["admin delivery-areas"]
+      summary: "Reorder delivery-areas: send every id"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/sections/{section}/items":
+    get:
+      tags: ["admin section items"]
+      summary: "Items of a section"
+      parameters: [{"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/AdminSectionItem"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin section items"]
+      summary: "Add an item"
+      parameters: [{"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/SectionItemInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminSectionItem"}}
+        "409":
+          description: "Section count limit"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/sections/{section}/items/{id}":
+    put:
+      tags: ["admin section items"]
+      summary: "Update an item"
+      parameters:
+        - {"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/SectionItemInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminSectionItem"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin section items"]
+      summary: "Delete an item"
+      parameters:
+        - {"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "409":
+          description: "Section count limit"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/sections/{section}/items/reorder":
+    put:
+      tags: ["admin section items"]
+      summary: "Reorder items"
+      parameters: [{"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Saved"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/sections/{section}/items/{id}/media/image":
+    post:
+      tags: ["admin section items"]
+      summary: "Upload the item image"
+      parameters:
+        - {"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              type: "object"
+              required: ["file"]
+              properties: {"file": {"type": "string", "format": "binary"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Stored"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/media/{id}":
+    delete:
+      tags: ["admin media"]
+      summary: "Remove an image"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Removed"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/settings":
+    get:
+      tags: ["admin settings"]
+      summary: "Read settings"
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminSettings"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    put:
+      tags: ["admin settings"]
+      summary: "Save settings"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/AdminSettings"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminSettings"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/settings/media/{collection}":
+    post:
+      tags: ["admin settings"]
+      summary: "Upload logo or monogram (WebP or PNG)"
+      parameters:
+        -
+          name: "collection"
+          in: "path"
+          required: true
+          schema: {"type": "string", "enum": ["logo", "mark_light", "mark_dark"]}
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              type: "object"
+              required: ["file"]
+              properties: {"file": {"type": "string", "format": "binary"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Stored"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/orders":
+    get:
+      tags: ["admin orders"]
+      summary: "List orders"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+        -
+          name: "status"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            enum: ["new", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]
+        -
+          name: "from"
+          in: "query"
+          required: false
+          schema: {"type": "string", "format": "date"}
+        -
+          name: "to"
+          in: "query"
+          required: false
+          schema: {"type": "string", "format": "date"}
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/OrderSummary"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/orders/{id}":
+    get:
+      tags: ["admin orders"]
+      summary: "Order with its full invoice"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminOrder"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/orders/{id}/status":
+    patch:
+      tags: ["admin orders"]
+      summary: "Move to the next status or cancel"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              required: ["status"]
+              properties:
+                status:
+                  type: "string"
+                  enum: ["new", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]
+                note: {"type": "string", "maxLength": 500}
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminOrder"}}
+        "409":
+          description: "Transition not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/orders/{id}/notifications/resend":
+    post:
+      tags: ["admin orders"]
+      summary: "Queue the notification again"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "202": {"description": "Queued"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/contact-messages":
+    get:
+      tags: ["admin messages"]
+      summary: "Inbox"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
+        -
+          name: "status"
+          in: "query"
+          required: false
+          schema: {"type": "string", "enum": ["new", "read", "archived"]}
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminMessage"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/contact-messages/{id}":
+    get:
+      tags: ["admin messages"]
+      summary: "One message"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminMessage"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    patch:
+      tags: ["admin messages"]
+      summary: "Change its status"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              required: ["status"]
+              properties: {"status": {"type": "string", "enum": ["new", "read", "archived"]}}
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminMessage"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    delete:
+      tags: ["admin messages"]
+      summary: "Delete a message"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "204": {"description": "Deleted"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/users":
+    get:
+      tags: ["admin users"]
+      summary: "Staff accounts"
+      parameters: [{"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}]
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data: {"type": "array", "items": {"$ref": "#/components/schemas/AdminUser"}}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+    post:
+      tags: ["admin users"]
+      summary: "Create an account"
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/UserInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "201":
+          description: "Created"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminUser"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/users/{id}":
+    put:
+      tags: ["admin users"]
+      summary: "Update or deactivate"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/UserInput"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminUser"}}
+        "409":
+          description: "Cannot remove the last admin"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/audit-logs":
+    get:
+      tags: ["admin audit"]
+      summary: "Who changed what"
+      parameters:
+        - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
+        - {"name": "subject_type", "in": "query", "required": false, "schema": {"type": "string"}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data", "meta"]
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      type: "object"
+                      required: ["user", "action", "subject_type", "subject_id", "changes", "at"]
+                      properties:
+                        user: {"type": ["string", "null"]}
+                        action: {"type": "string"}
+                        subject_type: {"type": "string"}
+                        subject_id: {"type": "integer"}
+                        changes: {"type": "object"}
+                        at: {"type": "string", "format": "date-time"}
+                  meta: {"$ref": "#/components/schemas/Meta"}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+components:
+  securitySchemes:
+    bearer: {"type": "http", "scheme": "bearer", "description": "Sanctum personal access token"}
+  schemas:
+    Bi:
+      type: "object"
+      required: ["ar", "en"]
+      properties: {"ar": {"type": "string"}, "en": {"type": "string"}}
+    Image:
+      type: "object"
+      required: ["id", "url", "width", "height", "alt", "variants"]
+      properties:
+        id: {"type": "integer"}
+        url: {"type": "string"}
+        width: {"type": "integer"}
+        height: {"type": "integer"}
+        alt: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        variants:
+          type: "array"
+          items:
+            type: "object"
+            required: ["url", "width", "height"]
+            properties: {"url": {"type": "string"}, "width": {"type": "integer"}, "height": {"type": "integer"}}
+    Error:
+      type: "object"
+      required: ["message", "code"]
+      properties:
+        message: {"type": "string"}
+        code: {"type": "string"}
+        errors: {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}
+    Meta:
+      type: "object"
+      required: ["current_page", "per_page", "total", "last_page"]
+      properties:
+        current_page: {"type": "integer"}
+        per_page: {"type": "integer"}
+        total: {"type": "integer"}
+        last_page: {"type": "integer"}
+    Settings:
+      type: "object"
+      required: ["phone", "email", "instagram", "whatsapp", "free_delivery_threshold_agorot"]
+      properties:
+        phone: {"type": "string"}
+        email: {"type": "string"}
+        instagram: {"type": "string"}
+        whatsapp: {"type": "string"}
+        free_delivery_threshold_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+    MenuLink:
+      type: "object"
+      required: ["route_key", "label"]
+      properties:
+        route_key:
+          type: "string"
+          enum:
+            - "home"
+            - "gift-boxes"
+            - "build-your-box"
+            - "about"
+            - "contact"
+            - "privacy"
+            - "terms"
+            - "returns"
+        label: {"$ref": "#/components/schemas/Bi"}
+    Site:
+      type: "object"
+      required:
+        - "platform_name"
+        - "footer_lead"
+        - "settings"
+        - "logo"
+        - "mark_light"
+        - "mark_dark"
+        - "menus"
+        - "page_titles"
+        - "content_version"
+      properties:
+        platform_name: {"$ref": "#/components/schemas/Bi"}
+        footer_lead: {"$ref": "#/components/schemas/Bi"}
+        settings: {"$ref": "#/components/schemas/Settings"}
+        logo: {"$ref": "#/components/schemas/Image"}
+        mark_light: {"$ref": "#/components/schemas/Image"}
+        mark_dark: {"$ref": "#/components/schemas/Image"}
+        menus:
+          type: "object"
+          required: ["header", "footer"]
+          properties:
+            header: {"type": "array", "items": {"$ref": "#/components/schemas/MenuLink"}}
+            footer: {"type": "array", "items": {"$ref": "#/components/schemas/MenuLink"}}
+        page_titles: {"type": "object", "additionalProperties": {"$ref": "#/components/schemas/Bi"}}
+        content_version: {"type": "integer"}
+    Occasion:
+      type: "object"
+      required: ["slug", "name", "products_count"]
+      properties:
+        slug: {"type": "string"}
+        name: {"$ref": "#/components/schemas/Bi"}
+        products_count: {"type": "integer"}
+    Product:
+      type: "object"
+      required:
+        - "id"
+        - "slug"
+        - "name"
+        - "description"
+        - "price_agorot"
+        - "badge"
+        - "brand"
+        - "contents"
+        - "is_available"
+        - "images"
+        - "occasions"
+      properties:
+        id: {"type": "integer"}
+        slug: {"type": "string"}
+        name: {"$ref": "#/components/schemas/Bi"}
+        description: {"$ref": "#/components/schemas/Bi"}
+        price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        badge: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        brand: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        contents: {"type": "array", "items": {"$ref": "#/components/schemas/Bi"}}
+        is_available: {"type": "boolean"}
+        images: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+        occasions: {"type": "array", "items": {"type": "string"}}
+    Packaging:
+      type: "object"
+      required: ["id", "slug", "name", "description", "price_agorot", "capacity", "image"]
+      properties:
+        id: {"type": "integer"}
+        slug: {"type": "string"}
+        name: {"$ref": "#/components/schemas/Bi"}
+        description: {"$ref": "#/components/schemas/Bi"}
+        price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        capacity: {"type": "integer"}
+        image: {"$ref": "#/components/schemas/Image"}
+    BoxItem:
+      type: "object"
+      required: ["id", "slug", "name", "price_agorot", "slots", "is_available", "image"]
+      properties:
+        id: {"type": "integer"}
+        slug: {"type": "string"}
+        name: {"$ref": "#/components/schemas/Bi"}
+        price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        slots: {"type": "integer"}
+        is_available: {"type": "boolean"}
+        image: {"$ref": "#/components/schemas/Image"}
+    CardStyle:
+      type: "object"
+      required:
+        - "id"
+        - "slug"
+        - "name"
+        - "price_agorot"
+        - "bg_color"
+        - "ink_color"
+        - "text_area"
+        - "paper"
+        - "preview"
+      properties:
+        id: {"type": "integer"}
+        slug: {"type": "string"}
+        name: {"$ref": "#/components/schemas/Bi"}
+        price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        bg_color: {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+        ink_color: {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+        text_area:
+          type: "object"
+          required: ["top", "right", "bottom", "left"]
+          properties:
+            top: {"type": "number"}
+            right: {"type": "number"}
+            bottom: {"type": "number"}
+            left: {"type": "number"}
+        paper: {"$ref": "#/components/schemas/Image"}
+        preview: {"$ref": "#/components/schemas/Image"}
+    Builder:
+      type: "object"
+      required: ["packagings", "items", "card_styles"]
+      properties:
+        packagings: {"type": "array", "items": {"$ref": "#/components/schemas/Packaging"}}
+        items: {"type": "array", "items": {"$ref": "#/components/schemas/BoxItem"}}
+        card_styles: {"type": "array", "items": {"$ref": "#/components/schemas/CardStyle"}}
+    HeroScene:
+      type: "object"
+      required:
+        - "slug"
+        - "label"
+        - "message"
+        - "alt"
+        - "occasion"
+        - "card_x"
+        - "card_y"
+        - "card_rotate"
+        - "tint_color"
+        - "art"
+        - "icon"
+      properties:
+        slug: {"type": "string"}
+        label: {"$ref": "#/components/schemas/Bi"}
+        message: {"$ref": "#/components/schemas/Bi"}
+        alt: {"$ref": "#/components/schemas/Bi"}
+        occasion: {"type": ["string", "null"]}
+        card_x: {"type": "number"}
+        card_y: {"type": "number"}
+        card_rotate: {"type": "number"}
+        tint_color: {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+        art: {"$ref": "#/components/schemas/Image"}
+        icon: {"$ref": "#/components/schemas/Image"}
+    CardNote:
+      type: "object"
+      required: ["occasion", "recipient", "body", "sender"]
+      properties:
+        occasion: {"type": "string"}
+        recipient: {"$ref": "#/components/schemas/Bi"}
+        body: {"$ref": "#/components/schemas/Bi"}
+        sender: {"$ref": "#/components/schemas/Bi"}
+    Section:
+      type: "object"
+      required: ["key", "eyebrow", "title", "body", "cta_label", "images", "items"]
+      properties:
+        key: {"type": "string"}
+        eyebrow: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        title: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        body: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        cta_label: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        images: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+        items:
+          type: "array"
+          items:
+            type: "object"
+            required: ["title", "text", "image"]
+            properties:
+              title: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+              text: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+              image: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]}
+    Home:
+      type: "object"
+      required: ["sections", "hero_scenes", "featured", "occasions", "card_notes", "content_version"]
+      properties:
+        sections: {"type": "array", "items": {"$ref": "#/components/schemas/Section"}}
+        hero_scenes:
+          type: "array"
+          items: {"$ref": "#/components/schemas/HeroScene"}
+          minItems: 3
+          maxItems: 3
+        featured: {"type": "array", "items": {"$ref": "#/components/schemas/Product"}, "maxItems": 3}
+        occasions: {"type": "array", "items": {"$ref": "#/components/schemas/Occasion"}}
+        card_notes: {"type": "array", "items": {"$ref": "#/components/schemas/CardNote"}}
+        content_version: {"type": "integer"}
+    Page:
+      type: "object"
+      required: ["key", "title", "lead", "blocks", "seo_title", "seo_description", "sections"]
+      properties:
+        key:
+          type: "string"
+          enum: ["home", "catalog", "builder", "about", "contact", "privacy", "terms", "returns"]
+        title: {"$ref": "#/components/schemas/Bi"}
+        lead: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        blocks:
+          type: "array"
+          items:
+            type: "object"
+            required: ["type", "text"]
+            properties:
+              type: {"type": "string", "enum": ["heading", "paragraph", "list"]}
+              text: {"$ref": "#/components/schemas/Bi"}
+        seo_title: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        seo_description: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        sections: {"type": "array", "items": {"$ref": "#/components/schemas/Section"}}
+    DeliveryArea:
+      type: "object"
+      required: ["id", "name", "fee_agorot"]
+      properties:
+        id: {"type": "integer"}
+        name: {"$ref": "#/components/schemas/Bi"}
+        fee_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+    ContactTopic:
+      type: "object"
+      required: ["id", "label"]
+      properties: {"id": {"type": "integer"}, "label": {"$ref": "#/components/schemas/Bi"}}
+    ProductLineInput:
+      type: "object"
+      required: ["type", "product_id", "qty"]
+      properties:
+        type: {"type": "string", "enum": ["product"]}
+        product_id: {"type": "integer"}
+        qty: {"type": "integer", "minimum": 1, "maximum": 99}
+    BoxLineInput:
+      type: "object"
+      required: ["type", "qty", "packaging_id", "items", "card"]
+      properties:
+        type: {"type": "string", "enum": ["custom_box"]}
+        qty: {"type": "integer", "minimum": 1, "maximum": 99}
+        packaging_id: {"type": "integer"}
+        items:
+          type: "array"
+          items:
+            type: "object"
+            required: ["box_item_id", "qty"]
+            properties: {"box_item_id": {"type": "integer"}, "qty": {"type": "integer", "minimum": 1}}
+        card:
+          type: "object"
+          required: ["style_id"]
+          properties:
+            style_id: {"type": "integer"}
+            to: {"type": "string", "maxLength": 40}
+            from: {"type": "string", "maxLength": 40}
+            message: {"type": "string", "maxLength": 240}
+    LineInput:
+      oneOf:
+        - {"$ref": "#/components/schemas/ProductLineInput"}
+        - {"$ref": "#/components/schemas/BoxLineInput"}
+    QuoteRequest:
+      type: "object"
+      required: ["lines"]
+      properties:
+        lines:
+          type: "array"
+          items: {"$ref": "#/components/schemas/LineInput"}
+          minItems: 1
+          maxItems: 30
+        area_id: {"type": ["integer", "null"]}
+    QuoteLine:
+      type: "object"
+      required: ["type", "name", "unit_price_agorot", "qty", "line_total_agorot"]
+      properties:
+        type: {"type": "string", "enum": ["product", "custom_box"]}
+        name: {"$ref": "#/components/schemas/Bi"}
+        unit_price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        qty: {"type": "integer"}
+        line_total_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+    Quote:
+      type: "object"
+      required: ["lines", "subtotal_agorot", "delivery_fee_agorot", "total_agorot"]
+      properties:
+        lines: {"type": "array", "items": {"$ref": "#/components/schemas/QuoteLine"}}
+        subtotal_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        delivery_fee_agorot: {"type": ["integer", "null"], "minimum": 0, "description": "ILS agorot (price x 100)"}
+        total_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+    OrderRequest:
+      type: "object"
+      required: ["lines", "area_id", "customer_name", "phone", "address", "lang", "expected_total_agorot"]
+      properties:
+        lines:
+          type: "array"
+          items: {"$ref": "#/components/schemas/LineInput"}
+          minItems: 1
+          maxItems: 30
+        area_id: {"type": "integer"}
+        customer_name: {"type": "string", "maxLength": 120}
+        phone: {"type": "string", "maxLength": 30}
+        address: {"type": "string", "maxLength": 500}
+        notes: {"type": "string", "maxLength": 500}
+        lang: {"type": "string", "enum": ["ar", "en"]}
+        expected_total_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+    OrderReceipt:
+      type: "object"
+      required: ["number", "status", "quote"]
+      properties:
+        number: {"type": "string"}
+        status:
+          type: "string"
+          enum: ["new", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]
+        quote: {"$ref": "#/components/schemas/Quote"}
+    PriceChanged:
+      type: "object"
+      required: ["message", "code", "quote"]
+      properties:
+        message: {"type": "string"}
+        code: {"type": "string", "enum": ["price_changed"]}
+        quote: {"$ref": "#/components/schemas/Quote"}
+    ContactMessageRequest:
+      type: "object"
+      required: ["name", "email", "message", "lang"]
+      properties:
+        name: {"type": "string", "maxLength": 120}
+        email: {"type": "string", "format": "email"}
+        phone: {"type": "string", "maxLength": 30}
+        topic_id: {"type": "integer"}
+        message: {"type": "string", "maxLength": 3000}
+        lang: {"type": "string", "enum": ["ar", "en"]}
+    Login:
+      type: "object"
+      required: ["email", "password"]
+      properties: {"email": {"type": "string", "format": "email"}, "password": {"type": "string"}}
+    AdminUser:
+      type: "object"
+      required: ["id", "name", "email", "role", "is_active"]
+      properties:
+        id: {"type": "integer"}
+        name: {"type": "string"}
+        email: {"type": "string"}
+        role: {"type": "string", "enum": ["admin", "staff"]}
+        is_active: {"type": "boolean"}
+    Session:
+      type: "object"
+      required: ["token", "expires_at", "user"]
+      properties:
+        token: {"type": "string"}
+        expires_at: {"type": "string", "format": "date-time"}
+        user: {"$ref": "#/components/schemas/AdminUser"}
+    Reorder:
+      type: "object"
+      required: ["ids"]
+      properties: {"ids": {"type": "array", "items": {"type": "integer"}}}
+    Visibility:
+      type: "object"
+      required: ["is_visible"]
+      properties: {"is_visible": {"type": "boolean"}}
+    OccasionsInput:
+      type: "object"
+      required: ["slug", "name", "is_visible"]
+      properties:
+        slug: {"type": "string", "maxLength": 60}
+        name: {"$ref": "#/components/schemas/Bi"}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminOccasions:
+      allOf:
+        - {"$ref": "#/components/schemas/OccasionsInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+    ProductsInput:
+      type: "object"
+      required: ["slug", "name", "description", "price_agorot", "is_available", "is_visible"]
+      properties:
+        slug: {"type": "string", "maxLength": 60}
+        name: {"$ref": "#/components/schemas/Bi"}
+        description: {"$ref": "#/components/schemas/Bi"}
+        price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        badge: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        brand: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        contents: {"type": "array", "items": {"$ref": "#/components/schemas/Bi"}}
+        is_available: {"type": "boolean"}
+        occasion_ids: {"type": "array", "items": {"type": "integer"}}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminProducts:
+      allOf:
+        - {"$ref": "#/components/schemas/ProductsInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at", "featured_position", "media"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+            featured_position: {"type": ["integer", "null"]}
+            media:
+              type: "object"
+              additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+    BoxItemsInput:
+      type: "object"
+      required: ["slug", "name", "price_agorot", "slots", "is_available", "is_visible"]
+      properties:
+        slug: {"type": "string", "maxLength": 60}
+        name: {"$ref": "#/components/schemas/Bi"}
+        kind: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        slots: {"type": "integer", "minimum": 1}
+        is_available: {"type": "boolean"}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminBoxItems:
+      allOf:
+        - {"$ref": "#/components/schemas/BoxItemsInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at", "media"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+            media:
+              type: "object"
+              additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+    PackagingsInput:
+      type: "object"
+      required: ["slug", "name", "description", "price_agorot", "capacity", "is_visible"]
+      properties:
+        slug: {"type": "string", "maxLength": 60}
+        name: {"$ref": "#/components/schemas/Bi"}
+        description: {"$ref": "#/components/schemas/Bi"}
+        price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        capacity: {"type": "integer", "minimum": 1}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminPackagings:
+      allOf:
+        - {"$ref": "#/components/schemas/PackagingsInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at", "media"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+            media:
+              type: "object"
+              additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+    CardStylesInput:
+      type: "object"
+      required: ["slug", "name", "price_agorot", "bg_color", "ink_color", "text_area", "is_visible"]
+      properties:
+        slug: {"type": "string", "maxLength": 60}
+        name: {"$ref": "#/components/schemas/Bi"}
+        price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        bg_color: {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+        ink_color: {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+        text_area:
+          type: "object"
+          required: ["top", "right", "bottom", "left"]
+          properties:
+            top: {"type": "number"}
+            right: {"type": "number"}
+            bottom: {"type": "number"}
+            left: {"type": "number"}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminCardStyles:
+      allOf:
+        - {"$ref": "#/components/schemas/CardStylesInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at", "media"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+            media:
+              type: "object"
+              additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+    CardNotesInput:
+      type: "object"
+      required: ["occasion_id", "recipient", "body", "sender", "is_visible"]
+      properties:
+        occasion_id: {"type": "integer"}
+        recipient: {"$ref": "#/components/schemas/Bi"}
+        body: {"$ref": "#/components/schemas/Bi"}
+        sender: {"$ref": "#/components/schemas/Bi"}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminCardNotes:
+      allOf:
+        - {"$ref": "#/components/schemas/CardNotesInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+    HeroScenesInput:
+      type: "object"
+      required: ["label", "message", "alt", "card_x", "card_y", "card_rotate", "tint_color"]
+      properties:
+        label: {"$ref": "#/components/schemas/Bi"}
+        message: {"$ref": "#/components/schemas/Bi"}
+        alt: {"$ref": "#/components/schemas/Bi"}
+        occasion_id: {"type": ["integer", "null"]}
+        card_x: {"type": "number"}
+        card_y: {"type": "number"}
+        card_rotate: {"type": "number"}
+        tint_color: {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminHeroScenes:
+      allOf:
+        - {"$ref": "#/components/schemas/HeroScenesInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at", "slug", "media"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+            slug: {"type": "string"}
+            media:
+              type: "object"
+              additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+    PagesInput:
+      type: "object"
+      required: ["title", "is_visible"]
+      properties:
+        title: {"$ref": "#/components/schemas/Bi"}
+        lead: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        blocks:
+          type: "array"
+          items:
+            type: "object"
+            required: ["type", "text"]
+            properties:
+              type: {"type": "string", "enum": ["heading", "paragraph", "list"]}
+              text: {"$ref": "#/components/schemas/Bi"}
+        seo_title: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        seo_description: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminPages:
+      allOf:
+        - {"$ref": "#/components/schemas/PagesInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at", "key", "media"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+            key:
+              type: "string"
+              enum: ["home", "catalog", "builder", "about", "contact", "privacy", "terms", "returns"]
+            media:
+              type: "object"
+              additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+    SectionsInput:
+      type: "object"
+      required: ["is_visible"]
+      properties:
+        eyebrow: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        title: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        body: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        cta_label: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminSections:
+      allOf:
+        - {"$ref": "#/components/schemas/SectionsInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at", "page_key", "key", "min_items", "max_items", "media"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+            page_key:
+              type: "string"
+              enum: ["home", "catalog", "builder", "about", "contact", "privacy", "terms", "returns"]
+            key: {"type": "string"}
+            min_items: {"type": "integer"}
+            max_items: {"type": "integer"}
+            media:
+              type: "object"
+              additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+    MenuLinksInput:
+      type: "object"
+      required: ["location", "route_key", "label", "is_visible"]
+      properties:
+        location: {"type": "string", "enum": ["header", "footer"]}
+        route_key:
+          type: "string"
+          enum:
+            - "home"
+            - "gift-boxes"
+            - "build-your-box"
+            - "about"
+            - "contact"
+            - "privacy"
+            - "terms"
+            - "returns"
+        label: {"$ref": "#/components/schemas/Bi"}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminMenuLinks:
+      allOf:
+        - {"$ref": "#/components/schemas/MenuLinksInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+    ContactTopicsInput:
+      type: "object"
+      required: ["label", "is_visible"]
+      properties:
+        label: {"$ref": "#/components/schemas/Bi"}
+        is_visible: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminContactTopics:
+      allOf:
+        - {"$ref": "#/components/schemas/ContactTopicsInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+    DeliveryAreasInput:
+      type: "object"
+      required: ["name", "fee_agorot", "is_active"]
+      properties:
+        name: {"$ref": "#/components/schemas/Bi"}
+        fee_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        is_active: {"type": "boolean"}
+        updated_at: {"type": "string", "format": "date-time"}
+    AdminDeliveryAreas:
+      allOf:
+        - {"$ref": "#/components/schemas/DeliveryAreasInput"}
+        -
+          type: "object"
+          required: ["id", "created_at", "updated_at"]
+          properties:
+            id: {"type": "integer"}
+            created_at: {"type": "string", "format": "date-time"}
+            updated_at: {"type": "string", "format": "date-time"}
+    SectionItemInput:
+      type: "object"
+      required: ["is_visible"]
+      properties:
+        title: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        text: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        is_visible: {"type": "boolean"}
+    AdminSectionItem:
+      allOf:
+        - {"$ref": "#/components/schemas/SectionItemInput"}
+        -
+          type: "object"
+          required: ["id", "image"]
+          properties:
+            id: {"type": "integer"}
+            image: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]}
+    AdminSettings:
+      type: "object"
+      required:
+        - "platform_name"
+        - "footer_lead"
+        - "phone"
+        - "email"
+        - "instagram"
+        - "whatsapp"
+        - "free_delivery_threshold_agorot"
+        - "default_delivery_fee_agorot"
+      properties:
+        platform_name: {"$ref": "#/components/schemas/Bi"}
+        footer_lead: {"$ref": "#/components/schemas/Bi"}
+        phone: {"type": "string"}
+        email: {"type": "string"}
+        instagram: {"type": "string"}
+        whatsapp: {"type": "string"}
+        free_delivery_threshold_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        default_delivery_fee_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+    Notification:
+      type: "object"
+      required: ["status", "attempts", "error", "sent_at"]
+      properties:
+        status: {"type": "string", "enum": ["pending", "sent", "failed"]}
+        attempts: {"type": "integer"}
+        error: {"type": ["string", "null"]}
+        sent_at: {"type": ["string", "null"], "format": "date-time"}
+    OrderSummary:
+      type: "object"
+      required:
+        - "id"
+        - "number"
+        - "status"
+        - "customer_name"
+        - "phone"
+        - "area_name"
+        - "total_agorot"
+        - "created_at"
+        - "notification_status"
+      properties:
+        id: {"type": "integer"}
+        number: {"type": "string"}
+        status:
+          type: "string"
+          enum: ["new", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]
+        customer_name: {"type": "string"}
+        phone: {"type": "string"}
+        area_name: {"$ref": "#/components/schemas/Bi"}
+        total_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        created_at: {"type": "string", "format": "date-time"}
+        notification_status: {"type": "string", "enum": ["pending", "sent", "failed"]}
+    AdminOrder:
+      allOf:
+        - {"$ref": "#/components/schemas/OrderSummary"}
+        -
+          type: "object"
+          required:
+            - "address"
+            - "notes"
+            - "lang"
+            - "subtotal_agorot"
+            - "delivery_fee_agorot"
+            - "payment_method"
+            - "lines"
+            - "history"
+            - "notifications"
+          properties:
+            address: {"type": "string"}
+            notes: {"type": ["string", "null"]}
+            lang: {"type": "string", "enum": ["ar", "en"]}
+            subtotal_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+            delivery_fee_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+            payment_method: {"type": "string", "enum": ["cod"]}
+            lines:
+              type: "array"
+              items:
+                allOf:
+                  - {"$ref": "#/components/schemas/QuoteLine"}
+                  -
+                    type: "object"
+                    required: ["items", "card"]
+                    properties:
+                      items:
+                        type: "array"
+                        items:
+                          type: "object"
+                          required: ["name", "unit_price_agorot", "slots", "qty"]
+                          properties:
+                            name: {"$ref": "#/components/schemas/Bi"}
+                            unit_price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+                            slots: {"type": "integer"}
+                            qty: {"type": "integer"}
+                      card:
+                        type: ["object", "null"]
+                        required: ["style", "to", "from", "message"]
+                        properties:
+                          style: {"$ref": "#/components/schemas/Bi"}
+                          to: {"type": "string"}
+                          from: {"type": "string"}
+                          message: {"type": "string"}
+            history:
+              type: "array"
+              items:
+                type: "object"
+                required: ["from", "to", "user", "note", "at"]
+                properties:
+                  from:
+                    type: ["string", "null"]
+                    enum: ["new", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]
+                  to:
+                    type: "string"
+                    enum: ["new", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]
+                  user: {"type": ["string", "null"]}
+                  note: {"type": ["string", "null"]}
+                  at: {"type": "string", "format": "date-time"}
+            notifications: {"type": "array", "items": {"$ref": "#/components/schemas/Notification"}}
+    AdminMessage:
+      type: "object"
+      required: ["id", "name", "email", "phone", "topic", "message", "lang", "status", "created_at"]
+      properties:
+        id: {"type": "integer"}
+        name: {"type": "string"}
+        email: {"type": "string"}
+        phone: {"type": ["string", "null"]}
+        topic: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
+        message: {"type": "string"}
+        lang: {"type": "string", "enum": ["ar", "en"]}
+        status: {"type": "string", "enum": ["new", "read", "archived"]}
+        created_at: {"type": "string", "format": "date-time"}
+    UserInput:
+      type: "object"
+      required: ["name", "email", "role", "is_active"]
+      properties:
+        name: {"type": "string", "maxLength": 120}
+        email: {"type": "string", "format": "email"}
+        role: {"type": "string", "enum": ["admin", "staff"]}
+        is_active: {"type": "boolean"}
+        password: {"type": "string", "minLength": 12, "writeOnly": true}

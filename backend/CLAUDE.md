@@ -1,0 +1,93 @@
+# CLAUDE.md — AURA backend (Laravel API + admin panel)
+
+Read the root CLAUDE.md first (git workflow, safety rules, visual-approval rule). This file adds backend rules.
+If anything here conflicts with a request, stop and ask.
+
+## Scope
+Laravel REST API (`/api/v1`) + admin panel. Everything that is CONTENT or DATA is managed from the admin panel:
+text, images, prices, products, builder options, occasions, home sections (order and visibility), menus,
+pages (about, contact, privacy, terms, returns), site settings, delivery regions, orders.
+Design, layout and motion stay in the frontend code. Fixed-count layouts (3 hero scenes, 3 featured, 3 steps)
+keep a fixed count: admin edits content, never the count (validate it).
+
+## Stack
+- Laravel (latest stable), PHP in Docker, MySQL, Pest for tests, Laravel Pint for style.
+- Admin panel: part of the frontend SPA under `/admin` (React, lazy-loaded route chunk, never in the public bundle).
+  The backend only exposes an admin API under `/api/v1/admin/*`. No Filament, no server-rendered admin.
+- Queue: database driver at first (worker container), Redis later if needed.
+- Media: spatie/laravel-medialibrary with WebP conversions (sizes tuned for the frontend: hero 720/1200/1672,
+  cards 600, logo 480). Never serve original uploads to the public site.
+- Translatable fields: JSON columns (spatie/laravel-translatable), keys `ar` and `en`. Every editable text has both.
+- Everything runs through Docker (`docker compose`). No host PHP/Composer.
+
+## API rules
+- Versioned under `/api/v1`, JSON only, API Resources for every response, Form Requests for every input.
+- Public read endpoints are cacheable (ETag/Cache-Control), so the frontend can render fast and revalidate.
+  The hero/home payload must be small and fast: the frontend's mobile LCP budget depends on it.
+- Contract first: keep an OpenAPI file in `backend/docs/`; the frontend builds types from it.
+- Errors: consistent shape, translated messages (Accept-Language ar/en), proper HTTP codes, 422 with field errors.
+- CORS only for approved frontend domains; HTTPS only in production.
+- Rate limiting on every public write endpoint (orders, contact form, login).
+- Admin API (`/api/v1/admin/*`): one resource controller per entity (list with pagination/search/filter, show,
+  create, update, delete), bilingual payloads (`{ar, en}`), `is_visible` toggles, a `reorder` endpoint for
+  every sortable entity, and image upload endpoints (multipart, validated, converted to WebP variants).
+  Fixed-count layouts (3 hero scenes, 3 featured, 3 steps) are validated server-side: content is editable,
+  the count is not. The admin API contract lives in the same OpenAPI file as the public one.
+
+## Money and orders (critical)
+- Currency ILS. Store money as integers in agorot (price * 100). Format only in the frontend.
+- NEVER trust prices, totals, delivery fees or capacity from the client. Recompute everything on the server.
+- Order flow: `POST /quotes` (server prices a cart/builder box, validates capacity and availability, returns totals)
+  then `POST /orders` (guest checkout, cash on delivery only).
+- Builder rule: items count must EQUAL the chosen box capacity exactly (sum of item slots). Reject otherwise.
+- Order items are SNAPSHOTS (name, price, options at order time). Later product edits never change past orders.
+- Delivery: regions table with a price per region (default 25 ILS), free-shipping threshold (default 500 ILS) in settings.
+- Order statuses: new, confirmed, preparing, out_for_delivery, delivered, cancelled. Every change is logged.
+- Invoice: full detailed invoice always visible in the admin panel (and printable). WhatsApp is a notification on top.
+
+## WhatsApp notification
+- The order is saved FIRST. Sending is a queued job with retries and a stored status (pending, sent, failed + error).
+- A failed WhatsApp send must never fail or delay the order response.
+- Provider is an interface (`OrderNotifier`) so it can be swapped. Before choosing a provider, verify current
+  terms, cost and availability for our region, and report to the owner.
+- Fallback: admin panel shows failed notifications with a "resend" action.
+
+## Security
+- No secrets in git. `.env` is local; production secrets via the server environment. Provide `.env.example` only.
+- Validate and sanitize all input. Uploads: allow-list mime types, size limits, re-encode images.
+  SVG uploads (logo) must be sanitized or rejected; never store raw user SVG.
+- Admin: strong passwords, roles/permissions (at least admin and staff), login throttling, audit log of changes
+  to orders and settings.
+- Auth: Sanctum Personal Access Tokens (Bearer), because frontend and backend are on different domains.
+  Admin login returns a token with ability `admin` (or `staff`), short expiry, logout revokes it, login is
+  throttled. Every `/api/v1/admin/*` route requires `auth:sanctum` + ability check + a Policy. Customers are
+  guests at launch (no accounts). Keep the auth surface (login/logout/me) portable to cookies later.
+- Frontend side (reminder for the contract): strict CSP, no `dangerouslySetInnerHTML`, token kept out of URLs
+  and logs, admin routes `noindex`.
+- No raw SQL with user input. Mass-assignment protected. Policies on every admin resource.
+- Contact-form messages are stored in the DB and shown in the admin inbox; they are never sent anywhere else
+  unless the owner decides.
+
+## Data rules
+- Every table has timestamps; content tables have `is_visible` and `sort_order` where ordering/hiding applies.
+- Soft deletes for products, occasions, pieces, pages (never lose data referenced by old orders).
+- Seeders reproduce the current frontend content exactly (from `_reference/content-inventory.md`, local only),
+  so the site looks identical after switching from mock data to the API.
+- Migrations are forward-only in shared branches; never edit a merged migration, add a new one.
+
+## Testing and CI
+- Pest feature tests for every endpoint (success, validation, authorization), and unit tests for pricing and
+  capacity rules. A bug fix starts with a failing test.
+- CI (`backend-ci.yml`, path filter `backend/**`): Pint check, static analysis (Larastan), Pest, on every PR.
+- Deploy to Oracle via GitHub Actions over SSH only when `backend/**` changed. Daily DB backups, tested restore.
+
+## Working agreements
+- One Issue and one branch per task, merge commits, branches kept, as in the root CLAUDE.md.
+- Backend tasks have no visual approval step, but anything that changes the public API contract used by the
+  frontend must be announced with the exact change before the frontend is touched.
+- Report: result, PR link, CI status, what was NOT verified.
+
+## Done so far
+(Update this section when tasks merge.)
+
+- Phase 0 design (Issue #86): `docs/backend-design.md` and `docs/openapi.yaml`, waiting for the owner's approval.
