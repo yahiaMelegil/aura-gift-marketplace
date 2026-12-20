@@ -24,17 +24,14 @@ export type Product = {
 const brand: Bi = { ar: 'أورا للهدايا', en: 'AURA Gifts' }
 
 /** `count` is only set once it comes from real data; the UI hides it otherwise. */
-export type Occasion = { name: Bi; count?: number; image: string }
+export type Occasion = { name: Bi; count?: number }
 
 export const occasions: Occasion[] = [
-  { name: { ar: 'عيد ميلاد', en: 'Birthdays' }, image: '/images/occasions/box-pearl-600.webp' },
-  { name: { ar: 'مولود جديد', en: 'New baby' }, image: '/images/occasions/box-silk-600.webp' },
-  { name: { ar: 'تخرج', en: 'Graduation' }, image: '/images/occasions/box-coffee-600.webp' },
-  {
-    name: { ar: 'رمضان والعيد', en: 'Ramadan & Eid' },
-    image: '/images/occasions/box-oud-600.webp',
-  },
-  { name: { ar: 'شكر', en: 'Thank you' }, image: '/images/occasions/atelier-600.webp' },
+  { name: { ar: 'عيد ميلاد', en: 'Birthdays' } },
+  { name: { ar: 'مولود جديد', en: 'New baby' } },
+  { name: { ar: 'تخرج', en: 'Graduation' } },
+  { name: { ar: 'رمضان والعيد', en: 'Ramadan & Eid' } },
+  { name: { ar: 'شكر', en: 'Thank you' } },
 ]
 
 export const products: Product[] = [

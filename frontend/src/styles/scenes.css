@@ -1287,47 +1287,6 @@
     stroke-opacity: 0.18;
     stroke-dasharray: 2 7;
   }
-
-  /* --------------------------------------------------- Occasions: floating preview */
-  .occ-preview {
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 45;
-    width: 15rem;
-    aspect-ratio: 4 / 5;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s var(--ease-luxe);
-    will-change: transform;
-  }
-  .occ-preview[data-on='true'] {
-    opacity: 1;
-  }
-  .occ-preview .frame {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    border-radius: 3px;
-    box-shadow: var(--shadow-luxe-lg);
-    background: hsl(var(--card));
-    padding: 0.45rem;
-  }
-  .occ-preview .frame > span {
-    position: absolute;
-    inset: 0.45rem;
-    border-radius: 2px;
-    overflow: hidden;
-    opacity: 0;
-    transform: scale(1.08);
-    transition:
-      opacity 0.6s var(--ease-luxe),
-      transform 1s var(--ease-luxe);
-  }
-  .occ-preview .frame > span.is-active {
-    opacity: 1;
-    transform: scale(1);
-  }
   /* Every property that changes on hover or focus eases both ways with the same curve. Only transform,
      opacity and colour move, so nothing shifts the layout. (Tailwind's translate utilities set the
      separate `translate` property, which a `transition: transform` would not catch: that was the jump.) */
@@ -1450,12 +1409,6 @@
   }
   .spotlight[data-lit='true']::before {
     opacity: 1;
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  .occ-preview {
-    display: none !important;
   }
 }
 
