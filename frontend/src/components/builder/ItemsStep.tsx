@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n/context'
 import { IMAGE_SIZES, productImage } from '../../lib/builderAssets'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
+import { plural } from '../../lib/plural'
 import { StepHeading } from './StepHeading'
 
 const stepper =
@@ -12,8 +13,7 @@ const stepper =
 
 export function ItemsStep({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
-  const { draft, used, capacity, setQuantity } = builder
-  const full = used >= capacity
+  const { draft, used, capacity, remaining, full, setQuantity } = builder
 
   return (
     <>
@@ -35,11 +35,17 @@ export function ItemsStep({ builder }: { builder: BuilderState }) {
             />
           ))}
         </div>
-        {full && (
-          <p className="mt-2 text-sm text-muted-foreground" role="status">
-            {t.build.limit}
-          </p>
-        )}
+        <p
+          className={cn(
+            'mt-2 text-sm',
+            full ? 'text-muted-foreground' : 'font-medium text-primary',
+          )}
+          role="status"
+        >
+          {full
+            ? t.build.limit
+            : plural(t.build.remaining, remaining, formatNumber(remaining, lang), lang)}
+        </p>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {boxItems.map((item) => {

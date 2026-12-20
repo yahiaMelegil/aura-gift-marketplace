@@ -1468,3 +1468,59 @@ html[lang='en'] .note-msg {
 [data-lite] .stage * {
   animation: none !important;
 }
+
+/* ---------- The shared dialog (components/ui/Dialog.tsx) ---------- */
+.dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+.dialog-scrim {
+  position: absolute;
+  inset: 0;
+  background: hsl(var(--foreground) / 0.45);
+  backdrop-filter: blur(2px);
+}
+.dialog-panel {
+  position: relative;
+  width: min(100%, 30rem);
+  max-height: 100%;
+  overflow-y: auto;
+}
+.dialog-layer[data-state='closing'] {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-scrim {
+    animation: dialog-fade 0.3s ease both;
+  }
+  .dialog-panel {
+    animation: dialog-rise 0.35s var(--ease-luxe) both;
+  }
+  .dialog-layer[data-state='closing'] .dialog-scrim {
+    animation: dialog-fade 0.2s ease reverse forwards;
+  }
+  .dialog-layer[data-state='closing'] .dialog-panel {
+    animation: dialog-fall 0.2s ease forwards;
+  }
+}
+@keyframes dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+}
+@keyframes dialog-fall {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+}

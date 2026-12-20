@@ -5,6 +5,8 @@ import { useBuilder } from '../../hooks/useBuilder'
 import { useI18n } from '../../i18n/context'
 import { canOpenStep, STEP_COUNT } from '../../lib/builder'
 import { cn } from '../../lib/cn'
+import { formatNumber } from '../../lib/format'
+import { plural } from '../../lib/plural'
 import { Ribbon } from '../brand/Ribbon'
 import { BoxSummary } from './BoxSummary'
 import { CardStep } from './CardStep'
@@ -18,7 +20,7 @@ const STEPS = [PackagingStep, ItemsStep, CardStep, ReviewStep]
 export function Builder() {
   const { lang, t } = useI18n()
   const builder = useBuilder()
-  const { draft, failed, pkg, used, setStep, addBox, reset } = builder
+  const { draft, failed, full, remaining, setStep, addBox, reset } = builder
   const Step = STEPS[draft.step]
   const rtl = lang === 'ar'
   const Next = rtl ? ArrowLeft : ArrowRight
@@ -96,7 +98,16 @@ export function Builder() {
             )}
           >
             <Step builder={builder} />
-            <div className="safe-bottom sticky bottom-0 z-20 -mx-5 mt-8 flex items-center gap-3 border-t border-border bg-background/90 px-5 pt-4 backdrop-blur-md md:static md:mx-0 md:bg-transparent md:px-0 md:pt-6 md:backdrop-blur-none">
+            <div className="safe-bottom sticky bottom-0 z-20 -mx-5 mt-8 flex flex-wrap items-center gap-3 border-t border-border bg-background/90 px-5 pt-4 backdrop-blur-md md:static md:mx-0 md:bg-transparent md:px-0 md:pt-6 md:backdrop-blur-none">
+              {/* On phones the meter is far above the button, so the reason is repeated over it. */}
+              {draft.step === 1 && !full && (
+                <p
+                  aria-hidden="true"
+                  className="basis-full text-center text-xs text-primary md:hidden"
+                >
+                  {plural(t.build.remaining, remaining, formatNumber(remaining, lang), lang)}
+                </p>
+              )}
               {draft.step > 0 && (
                 <button
                   type="button"
@@ -111,7 +122,7 @@ export function Builder() {
                 <button
                   type="button"
                   onClick={addBox}
-                  disabled={!pkg || used === 0}
+                  disabled={!full}
                   className="btn btn-primary btn-sm flex-1 !px-3 sm:!px-[1.4rem] md:ms-auto md:flex-none [&>svg]:shrink-0"
                 >
                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />

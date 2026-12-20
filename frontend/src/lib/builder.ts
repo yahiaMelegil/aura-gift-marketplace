@@ -17,6 +17,8 @@ export type BuilderDraft = {
   step: number
   pkgId: string | null
   quantities: Record<string, number>
+  /** One id for each piece, in the order it was added. */
+  order: string[]
   styleId: string
   to: string
   from: string
@@ -28,6 +30,7 @@ export const emptyDraft = (): BuilderDraft => ({
   step: 0,
   pkgId: null,
   quantities: {},
+  order: [],
   styleId: cardStyles[0].id,
   to: '',
   from: '',
@@ -45,27 +48,45 @@ export function summarize(draft: BuilderDraft) {
   const capacity = pkg?.capacity ?? 0
   const total =
     (pkg?.price ?? 0) + items.reduce((sum, item) => sum + item.price * item.qty, 0) + style.price
-  return { pkg, style, items, used, capacity, total }
+  // A box is finished only when it is filled exactly.
+  const full = !!pkg && used === capacity
+  const remaining = Math.max(capacity - used, 0)
+  return { pkg, style, items, used, capacity, remaining, full, total }
 }
 
-/** A step opens only when the choices before it are made. */
+/** A step opens only when the choices before it are made: the card and the review need a full box. */
 export function canOpenStep(draft: BuilderDraft, step: number) {
-  const { pkg, used } = summarize(draft)
+  const { pkg, full } = summarize(draft)
   if (step === 0) return true
   if (!pkg) return false
-  return step === 1 || used > 0
+  return step === 1 || full
 }
 
-/** A smaller box keeps the earliest chosen pieces. */
-export function fitQuantities(quantities: Record<string, number>, capacity: number) {
-  const result: Record<string, number> = {}
-  let remaining = capacity
-  for (const [id, qty] of Object.entries(quantities)) {
-    const kept = Math.min(qty, remaining)
-    if (kept > 0) result[id] = kept
-    remaining -= kept
-  }
+/** The saved order made to agree with the quantities; pieces it lacks go at the end. */
+export function pieceOrder(order: unknown, quantities: Record<string, number>) {
+  const left = { ...quantities }
+  const result = (Array.isArray(order) ? (order as string[]) : []).filter(
+    (id) => left[id] > 0 && left[id]-- > 0,
+  )
+  for (const [id, qty] of Object.entries(left)) for (let i = 0; i < qty; i++) result.push(id)
   return result
+}
+
+/** The order after one item's quantity changes: new pieces go last, the latest leave first. */
+export function reorder(order: string[], id: string, change: number) {
+  if (change >= 0) return [...order, ...Array<string>(change).fill(id)]
+  const result = [...order]
+  for (let i = 0; i < -change; i++) result.splice(result.lastIndexOf(id), 1)
+  return result
+}
+
+const count = (ids: string[]) =>
+  ids.reduce<Record<string, number>>((all, id) => ({ ...all, [id]: (all[id] ?? 0) + 1 }), {})
+
+/** What fits a smaller box, and what has to leave it: the pieces added last. */
+export function trimToCapacity(order: string[], capacity: number) {
+  const kept = order.slice(0, capacity)
+  return { order: kept, quantities: count(kept), removed: count(order.slice(capacity)) }
 }
 
 const isText = (value: unknown, max: number) => typeof value === 'string' && value.length <= max
@@ -91,7 +112,10 @@ export function parseDraft(value: unknown): BuilderDraft {
     isText(draft.message, MAX_MESSAGE) &&
     (draft.addedLineId === null || typeof draft.addedLineId === 'string')
   if (!valid) throw new Error('draft')
-  const { used, capacity } = summarize(draft)
-  if (used > capacity || !canOpenStep(draft, draft.step)) throw new Error('draft')
-  return draft
+  const restored = { ...draft, order: pieceOrder(draft.order, draft.quantities) }
+  const { pkg, used, capacity, full } = summarize(restored)
+  if (used > capacity || (restored.step > 0 && !pkg)) throw new Error('draft')
+  // Saved before a box had to be full: it opens at the contents, with nothing lost.
+  if (restored.step > 1 && !full) return { ...restored, step: 1 }
+  return restored
 }

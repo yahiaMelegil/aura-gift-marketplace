@@ -1,14 +1,29 @@
+import { useState } from 'react'
 import type { BuilderState } from '../../hooks/useBuilder'
-import { packagings } from '../../data/builder'
+import { boxItems, packagings } from '../../data/builder'
 import { useI18n } from '../../i18n/context'
+import { trimToCapacity } from '../../lib/builder'
 import { IMAGE_SIZES, packagingThumb } from '../../lib/builderAssets'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
+import { plural } from '../../lib/plural'
+import { Dialog } from '../ui/Dialog'
 import { StepHeading } from './StepHeading'
 
 /** Four pictured options, one choice. Native radios give the arrow-key behaviour for free. */
 export function PackagingStep({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
+  // A smaller box waiting for a yes. It is kept while the dialog leaves, so the words do not vanish.
+  const [asked, setAsked] = useState<(typeof packagings)[number] | null>(null)
+  const [asking, setAsking] = useState(false)
+  const pieces = (count: number) => plural(t.cart.pieces, count, formatNumber(count, lang), lang)
+  const removed = asked ? trimToCapacity(builder.draft.order, asked.capacity).removed : {}
+
+  const choose = (option: (typeof packagings)[number]) => {
+    if (builder.used <= option.capacity) return builder.choosePackaging(option.id)
+    setAsked(option)
+    setAsking(true)
+  }
 
   return (
     <>
@@ -35,7 +50,7 @@ export function PackagingStep({ builder }: { builder: BuilderState }) {
                 name="packaging"
                 value={option.id}
                 checked={selected}
-                onChange={() => builder.choosePackaging(option.id)}
+                onChange={() => choose(option)}
                 className="sr-only"
               />
               <img
@@ -64,6 +79,50 @@ export function PackagingStep({ builder }: { builder: BuilderState }) {
           )
         })}
       </div>
+      <Dialog
+        open={asking}
+        title={t.build.shrinkTitle.replace('%s', asked?.name[lang] ?? '')}
+        onClose={() => setAsking(false)}
+        actions={
+          <>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setAsking(false)}
+            >
+              {t.build.shrinkCancel}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => {
+                if (asked) builder.choosePackaging(asked.id)
+                setAsking(false)
+              }}
+            >
+              {t.build.shrinkConfirm}
+            </button>
+          </>
+        }
+      >
+        <p>
+          {t.build.shrinkBody
+            .replace('%cap', pieces(asked?.capacity ?? 0))
+            .replace('%used', pieces(builder.used))}
+        </p>
+        <ul className="mt-2 text-foreground">
+          {boxItems
+            .filter((item) => removed[item.id])
+            .map((item) => (
+              <li key={item.id} className="flex justify-between gap-4">
+                <span>{item.name[lang]}</span>
+                <span dir="ltr" className="tabular text-muted-foreground">
+                  {formatNumber(removed[item.id], lang)} &times;
+                </span>
+              </li>
+            ))}
+        </ul>
+      </Dialog>
     </>
   )
 }
