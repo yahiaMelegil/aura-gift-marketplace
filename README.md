@@ -102,6 +102,13 @@ Create the first admin (it asks for the name, email and password; nothing is sto
 docker compose exec api php artisan admin:create
 ```
 
+Reset a password (there is no "forgot password" page). It asks for the email and the new password (hidden, 12
+characters at least), signs that account out everywhere and writes the reset to the audit log:
+
+```bash
+docker compose exec api php artisan admin:reset-password
+```
+
 MySQL has no password and no published port, so nothing secret is in the repository; open a client with
 `docker compose exec db mysql`. If port 8000 is taken, use `BACKEND_PORT=8001 docker compose up`.
 
