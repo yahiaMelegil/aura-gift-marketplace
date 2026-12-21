@@ -317,4 +317,11 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - nginx config mount (Issue #94): the web service mounts the folder `docker/nginx`, not a single file (a file mount
   broke on Docker Desktop with WSL when Git replaced the file). No other single-file mount exists.
 
+- Admin sign-in, stage 2 (Issue #96): `users` (admin/staff) and `audit_logs`, `POST /admin/auth/login`, `GET /me`,
+  `POST /logout`, `PUT /password`, Sanctum Bearer with the role as ability, 8 hour life and 1 hour idle limit, tokens deleted
+  when the account is deactivated, its role or password changes (the session changing its own password stays), login limited
+  to 5 a minute per email and address, one answer for every failed login, 12 character passwords, Policies, no-store and
+  noindex on `/api/v1/admin/*`, errors in the contract's body. The first admin: `docker compose exec api php artisan admin:create`
+  (it asks; no password is written in any file).
+
 Phase 1 pages are complete.

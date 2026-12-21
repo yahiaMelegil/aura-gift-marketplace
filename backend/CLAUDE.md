@@ -102,3 +102,5 @@ keep a fixed count: admin edits content, never the count (validate it).
 - Skeleton (Issue #72): Laravel 13 on PHP 8.4 in Docker, packages locked in `composer.lock`, health endpoint, CI.
   The framework tables (cache, jobs) and Sanctum's tokens table exist; the skeleton's own `users` migration and model
   were removed because the admin `users` table is created by the sign-in stage.
+- Sign-in (Issue #96): admin/staff `users`, `audit_logs`, auth routes, token rules (8 hours, 1 hour idle, deleted on
+  deactivation, role or password change), login limit, Policies, admin headers. First admin: `php artisan admin:create`.

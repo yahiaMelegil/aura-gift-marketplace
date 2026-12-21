@@ -85,6 +85,16 @@ Format the PHP code, or run one command in the backend container:
 docker compose run --rm backend-checks vendor/bin/pint
 ```
 
+If `web` fails with a mount error after you switch to an older branch (one without `docker/nginx`), Git deleted the
+folder under a container that still points at it. Recreate the container: `docker compose up -d --force-recreate web`.
+
+Create the first admin (it asks for the name, email and password; nothing is stored in a file). Start the API first with
+`docker compose up -d web queue`:
+
+```bash
+docker compose exec api php artisan admin:create
+```
+
 MySQL has no password and no published port, so nothing secret is in the repository; open a client with
 `docker compose exec db mysql`. If port 8000 is taken, use `BACKEND_PORT=8001 docker compose up`.
 
