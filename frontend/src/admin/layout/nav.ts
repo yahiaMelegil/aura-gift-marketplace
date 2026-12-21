@@ -1,0 +1,23 @@
+import { LayoutDashboard, type LucideIcon } from 'lucide-react'
+import type { Role } from '../api/types'
+import { t } from '../i18n'
+
+export interface NavItem {
+  to: string
+  label: string
+  icon: LucideIcon
+  /** Who sees the link. The page itself is guarded as well. */
+  roles: Role[]
+  end?: boolean
+}
+
+/** Each later stage adds its entries here, with the roles that may open them. */
+export const NAV: NavItem[] = [
+  {
+    to: '/admin',
+    label: t.nav.dashboard,
+    icon: LayoutDashboard,
+    roles: ['admin', 'staff'],
+    end: true,
+  },
+]

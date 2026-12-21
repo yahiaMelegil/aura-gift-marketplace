@@ -4,6 +4,9 @@
 @import './styles/ui.css';
 @import './styles/scenes.css';
 
+/* The admin panel has its own stylesheet (admin/admin.css): its classes must not enter the public CSS. */
+@source not './admin';
+
 /* Brand colors by name, for places that need the exact hex. */
 @theme {
   --color-burgundy: #710625;

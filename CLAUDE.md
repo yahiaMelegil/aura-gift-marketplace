@@ -131,7 +131,8 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Every page except the home page is lazy (`app/lazyPages.ts`). Images below the fold are lazy or not rendered yet.
 - Fonts are declared only in `src/styles/fonts.css` (woff2, Arabic and Latin; Latin-ext holds the ₪ sign). Add the
   face there before using a new family, weight or style.
-- CI fails when the main JS passes 150 kB or the CSS 40 kB, gzip (`npm run size`).
+- CI fails when the main JS passes 150 kB or the CSS 40 kB, gzip (`npm run size`). The same check proves the admin panel
+  (`src/admin`) is in no public file and stays under 300 kB.
 
 ## Decisions
 - Frontend: Vite + React Router + TanStack Query + react-hook-form + zod + Vitest. Tailwind v4.
@@ -323,5 +324,14 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   to 5 a minute per email and address, one answer for every failed login, 12 character passwords, Policies, no-store and
   noindex on `/api/v1/admin/*`, errors in the contract's body. The first admin: `docker compose exec api php artisan admin:create`
   (it asks; no password is written in any file).
+
+- Admin panel shell (Issue #98): `/admin/*` is one lazy chunk outside `/:lang` (no curtain, header or footer), Arabic only,
+  words in `frontend/src/admin/i18n`. Sign-in page, side menu and top bar (a drawer on phones), route guards, `useCan(roles)`,
+  an API client with the Bearer token in sessionStorage (401 ends the session; 403, 409, 422 and 429 reach the screen),
+  automatic sign-out after an hour without activity (warning 5 minutes before), noindex meta and X-Robots-Tag, a CSP in
+  report-only mode (`vercel.json`; the dev server sends the same). ESLint forbids importing `src/admin` from outside
+  (only `app/lazyPages.ts` loads it), `src/index.css` does not scan it (`@source not`), it has its own `admin.css`, and
+  `npm run size` fails if any admin code or style reaches a file the public site downloads or if the panel passes 300 kB gzip.
+  The API address is `VITE_API_URL` (`frontend/.env.example`).
 
 Phase 1 pages are complete.

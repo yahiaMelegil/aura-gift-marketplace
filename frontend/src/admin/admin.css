@@ -1,0 +1,43 @@
+/*
+ * The panel's own stylesheet. Tailwind scans only src/admin for this file, and index.css is told not to scan
+ * src/admin (@source not), so the panel's classes never reach the public CSS and the site's never repeat here.
+ * It is imported by AdminApp.tsx, so it loads with the panel's chunk and not before.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import '../styles/theme.css';
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './';
+
+:root {
+  /* scripts/size-budget.mjs looks for this to tell the panel's CSS from the site's. */
+  --aura-admin-css-marker: 1;
+}
+
+/* The grain over the whole site is for the shop: the panel stays plain. */
+html[data-admin] body::after {
+  display: none;
+}
+
+@layer components {
+  .admin-btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors motion-reduce:transition-none;
+  }
+  .admin-btn:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+  .admin-btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+  .admin-btn-quiet {
+    @apply border border-border bg-card text-foreground hover:bg-accent;
+  }
+  .admin-link {
+    @apply flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-primary-foreground/80 transition-colors hover:bg-white/10 hover:text-primary-foreground motion-reduce:transition-none;
+  }
+  .admin-link[aria-current='page'] {
+    @apply bg-white/15 text-primary-foreground;
+  }
+  .admin-link[aria-current='page'] > svg {
+    @apply text-secondary;
+  }
+}

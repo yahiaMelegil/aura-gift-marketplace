@@ -19,3 +19,6 @@ export const ContactPage = lazy(() =>
 export const NotFoundPage = lazy(() =>
   import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 )
+
+/* The admin panel is one lazy chunk; this line is the only place the public app names it (see eslint.config.js). */
+export const AdminApp = lazy(() => import('../admin/AdminApp'))
