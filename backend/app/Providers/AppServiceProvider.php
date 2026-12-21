@@ -2,23 +2,62 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        $this->configureRateLimits();
+        $this->configureTokens();
+    }
+
+    /**
+     * Sign-in is limited per email and address together, so one guesser cannot lock the real owner out
+     * from another address, and one address cannot try many accounts quickly.
+     */
+    private function configureRateLimits(): void
+    {
+        RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(config('admin.login_attempts_per_minute'))
+            ->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
+
+        RateLimiter::for('admin-password', fn (Request $request) => Limit::perMinute(config('admin.login_attempts_per_minute'))
+            ->by('password|'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+    }
+
+    /**
+     * Sanctum already checks the 8 hour life. This adds: a token that sat unused longer than the idle limit
+     * dies (and is deleted), and a token whose account is deactivated stops working. A role change deletes the tokens (UserObserver).
+     */
+    private function configureTokens(): void
+    {
+        Sanctum::authenticateAccessTokensUsing(function (PersonalAccessToken $token, bool $valid): bool {
+            if (! $valid) {
+                return false;
+            }
+
+            $user = $token->tokenable;
+            $idleMinutes = (int) config('admin.idle_timeout_minutes');
+            $lastSeen = $token->last_used_at ?? $token->created_at;
+
+            if ($idleMinutes > 0 && $lastSeen->lt(now()->subMinutes($idleMinutes))) {
+                $token->delete();
+
+                return false;
+            }
+
+            return $user instanceof User && $user->is_active;
+        });
     }
 }
