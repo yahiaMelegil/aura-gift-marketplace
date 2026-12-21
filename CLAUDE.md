@@ -334,4 +334,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   `npm run size` fails if any admin code or style reaches a file the public site downloads or if the panel passes 300 kB gzip.
   The API address is `VITE_API_URL` (`frontend/.env.example`).
 
+- Password reset command (Issue #100): `php artisan admin:reset-password` asks for the email and a hidden new password,
+  ends all of that account's sessions and writes `user.password_reset` to `audit_logs`.
+
 Phase 1 pages are complete.
