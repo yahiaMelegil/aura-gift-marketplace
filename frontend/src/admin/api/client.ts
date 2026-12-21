@@ -1,0 +1,109 @@
+import { t } from '../i18n'
+import { clearSession, readToken } from '../auth/session'
+
+/** The body every API error has (docs/openapi.yaml, schema Error). */
+interface ErrorBody {
+  message?: string
+  code?: string
+  errors?: Record<string, string[]>
+}
+
+/** What a failed call throws. The screens decide what to show; none of them parses a response. */
+export class ApiError extends Error {
+  readonly status: number
+  readonly code: string
+  readonly errors: Record<string, string[]>
+  readonly retryAfter: number | null
+
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    errors: Record<string, string[]> = {},
+    retryAfter: number | null = null,
+  ) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+    this.errors = errors
+    this.retryAfter = retryAfter
+  }
+
+  get isNetwork() {
+    return this.status === 0
+  }
+}
+
+/** The backend address is an environment setting (VITE_API_URL), never written in the code. */
+export function apiBase(): string {
+  const url = import.meta.env.VITE_API_URL as string | undefined
+  if (url) return url.replace(/\/+$/, '')
+  if (import.meta.env.PROD) throw new ApiError(0, 'config', 'VITE_API_URL is not set')
+  return 'http://localhost:8000/api/v1'
+}
+
+type Listener = () => void
+const unauthorized = new Set<Listener>()
+
+/** Called once for every 401 on a signed-in call, after the stored session is gone. */
+export function onUnauthorized(listener: Listener): () => void {
+  unauthorized.add(listener)
+  return () => unauthorized.delete(listener)
+}
+
+interface Options {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  body?: unknown
+  signal?: AbortSignal
+  /** False for the sign-in call, which has no token yet. */
+  auth?: boolean
+}
+
+/**
+ * The one way the panel talks to the API: Bearer token from sessionStorage, JSON both ways.
+ * 401 ends the session; 403, 409, 422 and 429 reach the caller as an ApiError with the server's code and field errors.
+ */
+export async function request<T>(path: string, options: Options = {}): Promise<T> {
+  const { method = 'GET', body, signal, auth = true } = options
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const token = auth ? readToken() : null
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let response: Response
+  try {
+    response = await fetch(`${apiBase()}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+      // No cookies, ever: the token is the only credential.
+      credentials: 'omit',
+    })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    throw new ApiError(0, 'network', t.errors.network)
+  }
+
+  if (response.status === 204) return undefined as T
+
+  const data: unknown = await response.json().catch(() => null)
+  if (response.ok) return (data as { data: T }).data
+
+  const error = (data ?? {}) as ErrorBody
+  const retry = Number(response.headers.get('Retry-After'))
+  const failure = new ApiError(
+    response.status,
+    error.code ?? 'error',
+    error.message ?? t.errors.server,
+    error.errors,
+    Number.isFinite(retry) && retry > 0 ? retry : null,
+  )
+
+  if (response.status === 401 && auth && token) {
+    clearSession()
+    unauthorized.forEach((listener) => listener())
+  }
+  throw failure
+}
