@@ -10,10 +10,6 @@ parameters:
         - routes
     level: 6
     ignoreErrors:
-        # The admin User model arrives with the sign-in stage (docs/backend-design.md, section 8).
-        -
-            message: '#Class App\\Models\\User not found#'
-            path: config/auth.php
         # The paid "Pro" package of medialibrary is not used.
         -
             message: '#Class Spatie\\MediaLibraryPro\\Models\\TemporaryUpload not found#'
