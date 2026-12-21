@@ -1,0 +1,6 @@
+# Lint rules for the API contract (docker compose run --rm openapi-lint).
+extends:
+  - recommended
+rules:
+  # The repository is private: no license is claimed for the contract.
+  info-license: off

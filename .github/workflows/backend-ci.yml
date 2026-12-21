@@ -1,0 +1,61 @@
+name: Backend CI
+
+# Runs only when the backend or the Docker files it depends on change.
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+      - 'docker/backend/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/backend-ci.yml'
+  push:
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+      - 'docker/backend/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/backend-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Pint, Larastan, Pest, OpenAPI
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # The containers write into the checked out folder, so they run as the runner's own user.
+      - name: Use the runner's user id
+        run: |
+          echo "UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "GID=$(id -g)" >> "$GITHUB_ENV"
+
+      - name: Build the image
+        run: docker compose build api
+
+      - name: Composer file is valid
+        run: docker compose run --rm backend-checks composer validate --strict
+
+      - name: Pint (code style)
+        run: docker compose run --rm backend-checks vendor/bin/pint --test
+
+      - name: Larastan (static analysis)
+        run: docker compose run --rm backend-checks vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Pest (tests on MySQL)
+        run: docker compose run --rm backend-checks vendor/bin/pest
+
+      - name: OpenAPI lint
+        run: docker compose run --rm openapi-lint
+
+      - name: Stop the containers
+        if: always()
+        run: docker compose down --volumes

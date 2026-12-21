@@ -12,15 +12,8 @@ coverage/
 .env.*
 !.env.example
 
-# Laravel runtime files
-backend/storage/*.key
-backend/storage/logs/*
-backend/storage/framework/cache/*
-backend/storage/framework/sessions/*
-backend/storage/framework/views/*
-backend/bootstrap/cache/*
-backend/public/storage
-backend/public/hot
+# Laravel runtime files are ignored by backend/.gitignore and the .gitignore files inside backend/storage
+# and backend/bootstrap/cache (they keep those folders in Git, so a fresh clone boots).
 
 # Docker local overrides
 docker-compose.override.yml

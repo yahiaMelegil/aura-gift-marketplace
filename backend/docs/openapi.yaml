@@ -10,6 +10,8 @@ paths:
     get:
       tags: ["public"]
       summary: "Identity, settings, menus and page titles"
+      operationId: "getSite"
+      security: []
       responses:
         "200":
           description: "Cacheable (ETag, Cache-Control)"
@@ -20,10 +22,15 @@ paths:
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/Site"}}
         "304": {"description": "Not modified"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/settings":
     get:
       tags: ["public"]
       summary: "Contact details and delivery threshold"
+      operationId: "getSettings"
+      security: []
       responses:
         "200":
           description: "Cacheable (ETag, Cache-Control)"
@@ -34,10 +41,15 @@ paths:
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/Settings"}}
         "304": {"description": "Not modified"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/home":
     get:
       tags: ["public"]
       summary: "Everything the home page shows, in order"
+      operationId: "getHome"
+      security: []
       responses:
         "200":
           description: "Cacheable (ETag, Cache-Control)"
@@ -48,10 +60,15 @@ paths:
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/Home"}}
         "304": {"description": "Not modified"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/products":
     get:
       tags: ["public"]
       summary: "Visible ready-made boxes"
+      operationId: "getProducts"
+      security: []
       parameters: [{"name": "occasion", "in": "query", "required": false, "schema": {"type": "string"}}]
       responses:
         "200":
@@ -63,10 +80,15 @@ paths:
                 required: ["data"]
                 properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Product"}}}
         "304": {"description": "Not modified"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/occasions":
     get:
       tags: ["public"]
       summary: "Occasions with product counts"
+      operationId: "getOccasions"
+      security: []
       responses:
         "200":
           description: "Cacheable (ETag, Cache-Control)"
@@ -77,10 +99,15 @@ paths:
                 required: ["data"]
                 properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Occasion"}}}
         "304": {"description": "Not modified"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/builder":
     get:
       tags: ["public"]
       summary: "Packagings, items and card styles"
+      operationId: "getBuilder"
+      security: []
       responses:
         "200":
           description: "Cacheable (ETag, Cache-Control)"
@@ -91,10 +118,15 @@ paths:
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/Builder"}}
         "304": {"description": "Not modified"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/pages/{key}":
     get:
       tags: ["public"]
       summary: "One page"
+      operationId: "getPagesByKey"
+      security: []
       parameters:
         -
           name: "key"
@@ -113,6 +145,9 @@ paths:
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/Page"}}
         "304": {"description": "Not modified"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "404":
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -120,6 +155,8 @@ paths:
     get:
       tags: ["public"]
       summary: "Active delivery areas"
+      operationId: "getDeliveryAreas"
+      security: []
       responses:
         "200":
           description: "Cacheable (ETag, Cache-Control)"
@@ -130,10 +167,15 @@ paths:
                 required: ["data"]
                 properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/DeliveryArea"}}}
         "304": {"description": "Not modified"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/contact-topics":
     get:
       tags: ["public"]
       summary: "Contact form topics"
+      operationId: "getContactTopics"
+      security: []
       responses:
         "200":
           description: "Cacheable (ETag, Cache-Control)"
@@ -144,10 +186,15 @@ paths:
                 required: ["data"]
                 properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/ContactTopic"}}}
         "304": {"description": "Not modified"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/quotes":
     post:
       tags: ["public"]
       summary: "Price a cart on the server"
+      operationId: "postQuotes"
+      security: []
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/QuoteRequest"}}}
@@ -170,6 +217,8 @@ paths:
     post:
       tags: ["public"]
       summary: "Place a guest order, cash on delivery"
+      operationId: "postOrders"
+      security: []
       parameters:
         -
           name: "Idempotency-Key"
@@ -209,6 +258,8 @@ paths:
     post:
       tags: ["public"]
       summary: "Send a contact message"
+      operationId: "postContactMessages"
+      security: []
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/ContactMessageRequest"}}}
@@ -220,10 +271,28 @@ paths:
         "422":
           description: "Validation failed"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/health":
+    get:
+      tags: ["public"]
+      summary: "Is the API up and is its database reachable? Never cached"
+      operationId: "getHealth"
+      security: []
+      responses:
+        "200":
+          description: "Up"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Health"}}}
+        "503":
+          description: "The database is not reachable"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Health"}}}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/admin/auth/login":
     post:
       tags: ["admin auth"]
       summary: "Sign in"
+      operationId: "postAdminAuthLogin"
+      security: []
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Login"}}}
@@ -246,6 +315,7 @@ paths:
     post:
       tags: ["admin auth"]
       summary: "Revoke the token"
+      operationId: "postAdminAuthLogout"
       security: [{"bearer": []}]
       x-roles: ["admin", "staff"]
       responses:
@@ -260,6 +330,7 @@ paths:
     put:
       tags: ["admin auth"]
       summary: "Change your own password; revokes your other tokens"
+      operationId: "putAdminAuthPassword"
       requestBody:
         required: true
         content:
@@ -288,6 +359,7 @@ paths:
     get:
       tags: ["admin auth"]
       summary: "The signed-in user"
+      operationId: "getAdminAuthMe"
       security: [{"bearer": []}]
       x-roles: ["admin", "staff"]
       responses:
@@ -309,6 +381,7 @@ paths:
     get:
       tags: ["admin occasions"]
       summary: "List occasions"
+      operationId: "getAdminOccasions"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -335,6 +408,7 @@ paths:
     post:
       tags: ["admin occasions"]
       summary: "Create in occasions"
+      operationId: "postAdminOccasions"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/OccasionsInput"}}}
@@ -362,6 +436,7 @@ paths:
     get:
       tags: ["admin occasions"]
       summary: "Show one of occasions"
+      operationId: "getAdminOccasionsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -386,6 +461,7 @@ paths:
     put:
       tags: ["admin occasions"]
       summary: "Update one of occasions"
+      operationId: "putAdminOccasionsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -419,6 +495,7 @@ paths:
     delete:
       tags: ["admin occasions"]
       summary: "Delete one of occasions"
+      operationId: "deleteAdminOccasionsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -440,6 +517,7 @@ paths:
     patch:
       tags: ["admin occasions"]
       summary: "Show or hide"
+      operationId: "patchAdminOccasionsByIdVisibility"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -468,6 +546,7 @@ paths:
     put:
       tags: ["admin occasions"]
       summary: "Reorder occasions: send every id"
+      operationId: "putAdminOccasionsReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -488,6 +567,7 @@ paths:
     get:
       tags: ["admin products"]
       summary: "List products"
+      operationId: "getAdminProducts"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -517,6 +597,7 @@ paths:
     post:
       tags: ["admin products"]
       summary: "Create in products"
+      operationId: "postAdminProducts"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/ProductsInput"}}}
@@ -544,6 +625,7 @@ paths:
     get:
       tags: ["admin products"]
       summary: "Show one of products"
+      operationId: "getAdminProductsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin", "staff"]
@@ -568,6 +650,7 @@ paths:
     put:
       tags: ["admin products"]
       summary: "Update one of products"
+      operationId: "putAdminProductsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -601,6 +684,7 @@ paths:
     delete:
       tags: ["admin products"]
       summary: "Delete one of products"
+      operationId: "deleteAdminProductsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -622,6 +706,7 @@ paths:
     patch:
       tags: ["admin products"]
       summary: "Show or hide"
+      operationId: "patchAdminProductsByIdVisibility"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -650,6 +735,7 @@ paths:
     put:
       tags: ["admin products"]
       summary: "Reorder products: send every id"
+      operationId: "putAdminProductsReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -670,6 +756,7 @@ paths:
     post:
       tags: ["admin products"]
       summary: "Upload an image (WebP, PNG or JPEG)"
+      operationId: "postAdminProductsByIdMediaByCollection"
       parameters:
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         -
@@ -712,6 +799,7 @@ paths:
     patch:
       tags: ["admin products"]
       summary: "Mark available or not"
+      operationId: "patchAdminProductsByIdAvailability"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -745,6 +833,7 @@ paths:
     put:
       tags: ["admin products"]
       summary: "Reorder the gallery"
+      operationId: "putAdminProductsByIdMediaReorder"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -766,6 +855,7 @@ paths:
     put:
       tags: ["admin products"]
       summary: "Choose exactly three featured boxes, in order"
+      operationId: "putAdminProductsFeatured"
       requestBody:
         required: true
         content:
@@ -797,6 +887,7 @@ paths:
     get:
       tags: ["admin box-items"]
       summary: "List box-items"
+      operationId: "getAdminBoxItems"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -823,6 +914,7 @@ paths:
     post:
       tags: ["admin box-items"]
       summary: "Create in box-items"
+      operationId: "postAdminBoxItems"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/BoxItemsInput"}}}
@@ -850,6 +942,7 @@ paths:
     get:
       tags: ["admin box-items"]
       summary: "Show one of box-items"
+      operationId: "getAdminBoxItemsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -874,6 +967,7 @@ paths:
     put:
       tags: ["admin box-items"]
       summary: "Update one of box-items"
+      operationId: "putAdminBoxItemsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -907,6 +1001,7 @@ paths:
     delete:
       tags: ["admin box-items"]
       summary: "Delete one of box-items"
+      operationId: "deleteAdminBoxItemsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -928,6 +1023,7 @@ paths:
     patch:
       tags: ["admin box-items"]
       summary: "Show or hide"
+      operationId: "patchAdminBoxItemsByIdVisibility"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -956,6 +1052,7 @@ paths:
     put:
       tags: ["admin box-items"]
       summary: "Reorder box-items: send every id"
+      operationId: "putAdminBoxItemsReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -976,6 +1073,7 @@ paths:
     post:
       tags: ["admin box-items"]
       summary: "Upload an image (WebP, PNG or JPEG)"
+      operationId: "postAdminBoxItemsByIdMediaByCollection"
       parameters:
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         -
@@ -1018,6 +1116,7 @@ paths:
     get:
       tags: ["admin packagings"]
       summary: "List packagings"
+      operationId: "getAdminPackagings"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -1044,6 +1143,7 @@ paths:
     post:
       tags: ["admin packagings"]
       summary: "Create in packagings"
+      operationId: "postAdminPackagings"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/PackagingsInput"}}}
@@ -1071,6 +1171,7 @@ paths:
     get:
       tags: ["admin packagings"]
       summary: "Show one of packagings"
+      operationId: "getAdminPackagingsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -1095,6 +1196,7 @@ paths:
     put:
       tags: ["admin packagings"]
       summary: "Update one of packagings"
+      operationId: "putAdminPackagingsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -1128,6 +1230,7 @@ paths:
     delete:
       tags: ["admin packagings"]
       summary: "Delete one of packagings"
+      operationId: "deleteAdminPackagingsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -1149,6 +1252,7 @@ paths:
     patch:
       tags: ["admin packagings"]
       summary: "Show or hide"
+      operationId: "patchAdminPackagingsByIdVisibility"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -1177,6 +1281,7 @@ paths:
     put:
       tags: ["admin packagings"]
       summary: "Reorder packagings: send every id"
+      operationId: "putAdminPackagingsReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -1197,6 +1302,7 @@ paths:
     post:
       tags: ["admin packagings"]
       summary: "Upload an image (WebP, PNG or JPEG)"
+      operationId: "postAdminPackagingsByIdMediaByCollection"
       parameters:
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         -
@@ -1239,6 +1345,7 @@ paths:
     get:
       tags: ["admin card-styles"]
       summary: "List card-styles"
+      operationId: "getAdminCardStyles"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -1265,6 +1372,7 @@ paths:
     post:
       tags: ["admin card-styles"]
       summary: "Create in card-styles"
+      operationId: "postAdminCardStyles"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/CardStylesInput"}}}
@@ -1292,6 +1400,7 @@ paths:
     get:
       tags: ["admin card-styles"]
       summary: "Show one of card-styles"
+      operationId: "getAdminCardStylesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -1316,6 +1425,7 @@ paths:
     put:
       tags: ["admin card-styles"]
       summary: "Update one of card-styles"
+      operationId: "putAdminCardStylesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -1349,6 +1459,7 @@ paths:
     delete:
       tags: ["admin card-styles"]
       summary: "Delete one of card-styles"
+      operationId: "deleteAdminCardStylesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -1370,6 +1481,7 @@ paths:
     patch:
       tags: ["admin card-styles"]
       summary: "Show or hide"
+      operationId: "patchAdminCardStylesByIdVisibility"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -1398,6 +1510,7 @@ paths:
     put:
       tags: ["admin card-styles"]
       summary: "Reorder card-styles: send every id"
+      operationId: "putAdminCardStylesReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -1418,6 +1531,7 @@ paths:
     post:
       tags: ["admin card-styles"]
       summary: "Upload an image (WebP, PNG or JPEG)"
+      operationId: "postAdminCardStylesByIdMediaByCollection"
       parameters:
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         -
@@ -1460,6 +1574,7 @@ paths:
     get:
       tags: ["admin card-notes"]
       summary: "List card-notes"
+      operationId: "getAdminCardNotes"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -1487,6 +1602,7 @@ paths:
     post:
       tags: ["admin card-notes"]
       summary: "Create in card-notes"
+      operationId: "postAdminCardNotes"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/CardNotesInput"}}}
@@ -1514,6 +1630,7 @@ paths:
     get:
       tags: ["admin card-notes"]
       summary: "Show one of card-notes"
+      operationId: "getAdminCardNotesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -1538,6 +1655,7 @@ paths:
     put:
       tags: ["admin card-notes"]
       summary: "Update one of card-notes"
+      operationId: "putAdminCardNotesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -1571,6 +1689,7 @@ paths:
     delete:
       tags: ["admin card-notes"]
       summary: "Delete one of card-notes"
+      operationId: "deleteAdminCardNotesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -1592,6 +1711,7 @@ paths:
     patch:
       tags: ["admin card-notes"]
       summary: "Show or hide"
+      operationId: "patchAdminCardNotesByIdVisibility"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -1620,6 +1740,7 @@ paths:
     put:
       tags: ["admin card-notes"]
       summary: "Reorder card-notes: send every id"
+      operationId: "putAdminCardNotesReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -1640,6 +1761,7 @@ paths:
     get:
       tags: ["admin hero-scenes"]
       summary: "List hero-scenes"
+      operationId: "getAdminHeroScenes"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -1667,6 +1789,7 @@ paths:
     get:
       tags: ["admin hero-scenes"]
       summary: "Show one of hero-scenes"
+      operationId: "getAdminHeroScenesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -1691,6 +1814,7 @@ paths:
     put:
       tags: ["admin hero-scenes"]
       summary: "Update one of hero-scenes"
+      operationId: "putAdminHeroScenesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -1725,6 +1849,7 @@ paths:
     put:
       tags: ["admin hero-scenes"]
       summary: "Reorder hero-scenes: send every id"
+      operationId: "putAdminHeroScenesReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -1745,6 +1870,7 @@ paths:
     post:
       tags: ["admin hero-scenes"]
       summary: "Upload an image (WebP, PNG or JPEG)"
+      operationId: "postAdminHeroScenesByIdMediaByCollection"
       parameters:
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         -
@@ -1787,6 +1913,7 @@ paths:
     get:
       tags: ["admin pages"]
       summary: "List pages"
+      operationId: "getAdminPages"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -1814,6 +1941,7 @@ paths:
     get:
       tags: ["admin pages"]
       summary: "Show one of pages"
+      operationId: "getAdminPagesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -1838,6 +1966,7 @@ paths:
     put:
       tags: ["admin pages"]
       summary: "Update one of pages"
+      operationId: "putAdminPagesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -1872,6 +2001,7 @@ paths:
     post:
       tags: ["admin pages"]
       summary: "Upload an image (WebP, PNG or JPEG)"
+      operationId: "postAdminPagesByIdMediaByCollection"
       parameters:
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         -
@@ -1914,6 +2044,7 @@ paths:
     get:
       tags: ["admin sections"]
       summary: "List sections"
+      operationId: "getAdminSections"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -1948,6 +2079,7 @@ paths:
     get:
       tags: ["admin sections"]
       summary: "Show one of sections"
+      operationId: "getAdminSectionsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -1972,6 +2104,7 @@ paths:
     put:
       tags: ["admin sections"]
       summary: "Update one of sections"
+      operationId: "putAdminSectionsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2006,6 +2139,7 @@ paths:
     patch:
       tags: ["admin sections"]
       summary: "Show or hide"
+      operationId: "patchAdminSectionsByIdVisibility"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2034,6 +2168,7 @@ paths:
     put:
       tags: ["admin sections"]
       summary: "Reorder sections: send every id"
+      operationId: "putAdminSectionsReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -2054,6 +2189,7 @@ paths:
     post:
       tags: ["admin sections"]
       summary: "Upload an image (WebP, PNG or JPEG)"
+      operationId: "postAdminSectionsByIdMediaByCollection"
       parameters:
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
         -
@@ -2096,6 +2232,7 @@ paths:
     get:
       tags: ["admin menu-links"]
       summary: "List menu-links"
+      operationId: "getAdminMenuLinks"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -2122,6 +2259,7 @@ paths:
     post:
       tags: ["admin menu-links"]
       summary: "Create in menu-links"
+      operationId: "postAdminMenuLinks"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/MenuLinksInput"}}}
@@ -2149,6 +2287,7 @@ paths:
     get:
       tags: ["admin menu-links"]
       summary: "Show one of menu-links"
+      operationId: "getAdminMenuLinksById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -2173,6 +2312,7 @@ paths:
     put:
       tags: ["admin menu-links"]
       summary: "Update one of menu-links"
+      operationId: "putAdminMenuLinksById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2206,6 +2346,7 @@ paths:
     delete:
       tags: ["admin menu-links"]
       summary: "Delete one of menu-links"
+      operationId: "deleteAdminMenuLinksById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -2227,6 +2368,7 @@ paths:
     patch:
       tags: ["admin menu-links"]
       summary: "Show or hide"
+      operationId: "patchAdminMenuLinksByIdVisibility"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2255,6 +2397,7 @@ paths:
     put:
       tags: ["admin menu-links"]
       summary: "Reorder menu-links: send every id"
+      operationId: "putAdminMenuLinksReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -2275,6 +2418,7 @@ paths:
     get:
       tags: ["admin contact-topics"]
       summary: "List contact-topics"
+      operationId: "getAdminContactTopics"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -2301,6 +2445,7 @@ paths:
     post:
       tags: ["admin contact-topics"]
       summary: "Create in contact-topics"
+      operationId: "postAdminContactTopics"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/ContactTopicsInput"}}}
@@ -2328,6 +2473,7 @@ paths:
     get:
       tags: ["admin contact-topics"]
       summary: "Show one of contact-topics"
+      operationId: "getAdminContactTopicsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -2352,6 +2498,7 @@ paths:
     put:
       tags: ["admin contact-topics"]
       summary: "Update one of contact-topics"
+      operationId: "putAdminContactTopicsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2385,6 +2532,7 @@ paths:
     delete:
       tags: ["admin contact-topics"]
       summary: "Delete one of contact-topics"
+      operationId: "deleteAdminContactTopicsById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -2406,6 +2554,7 @@ paths:
     patch:
       tags: ["admin contact-topics"]
       summary: "Show or hide"
+      operationId: "patchAdminContactTopicsByIdVisibility"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2434,6 +2583,7 @@ paths:
     put:
       tags: ["admin contact-topics"]
       summary: "Reorder contact-topics: send every id"
+      operationId: "putAdminContactTopicsReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -2454,6 +2604,7 @@ paths:
     get:
       tags: ["admin delivery-areas"]
       summary: "List delivery-areas"
+      operationId: "getAdminDeliveryAreas"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -2480,6 +2631,7 @@ paths:
     post:
       tags: ["admin delivery-areas"]
       summary: "Create in delivery-areas"
+      operationId: "postAdminDeliveryAreas"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/DeliveryAreasInput"}}}
@@ -2507,6 +2659,7 @@ paths:
     get:
       tags: ["admin delivery-areas"]
       summary: "Show one of delivery-areas"
+      operationId: "getAdminDeliveryAreasById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -2531,6 +2684,7 @@ paths:
     put:
       tags: ["admin delivery-areas"]
       summary: "Update one of delivery-areas"
+      operationId: "putAdminDeliveryAreasById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2564,6 +2718,7 @@ paths:
     delete:
       tags: ["admin delivery-areas"]
       summary: "Delete one of delivery-areas"
+      operationId: "deleteAdminDeliveryAreasById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -2585,6 +2740,7 @@ paths:
     put:
       tags: ["admin delivery-areas"]
       summary: "Reorder delivery-areas: send every id"
+      operationId: "putAdminDeliveryAreasReorder"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/Reorder"}}}
@@ -2605,6 +2761,7 @@ paths:
     get:
       tags: ["admin section items"]
       summary: "Items of a section"
+      operationId: "getAdminSectionsBySectionItems"
       parameters: [{"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -2626,6 +2783,7 @@ paths:
     post:
       tags: ["admin section items"]
       summary: "Add an item"
+      operationId: "postAdminSectionsBySectionItems"
       parameters: [{"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2657,6 +2815,7 @@ paths:
     put:
       tags: ["admin section items"]
       summary: "Update an item"
+      operationId: "putAdminSectionsBySectionItemsById"
       parameters:
         - {"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
@@ -2686,6 +2845,7 @@ paths:
     delete:
       tags: ["admin section items"]
       summary: "Delete an item"
+      operationId: "deleteAdminSectionsBySectionItemsById"
       parameters:
         - {"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
@@ -2706,6 +2866,7 @@ paths:
     put:
       tags: ["admin section items"]
       summary: "Reorder items"
+      operationId: "putAdminSectionsBySectionItemsReorder"
       parameters: [{"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2727,6 +2888,7 @@ paths:
     post:
       tags: ["admin section items"]
       summary: "Upload the item image"
+      operationId: "postAdminSectionsBySectionItemsByIdMediaImage"
       parameters:
         - {"name": "section", "in": "path", "required": true, "schema": {"type": "integer"}}
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
@@ -2762,6 +2924,7 @@ paths:
     delete:
       tags: ["admin media"]
       summary: "Remove an image"
+      operationId: "deleteAdminMediaById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -2777,6 +2940,7 @@ paths:
     get:
       tags: ["admin settings"]
       summary: "Read settings"
+      operationId: "getAdminSettings"
       security: [{"bearer": []}]
       x-roles: ["admin"]
       responses:
@@ -2797,6 +2961,7 @@ paths:
     put:
       tags: ["admin settings"]
       summary: "Save settings"
+      operationId: "putAdminSettings"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/AdminSettings"}}}
@@ -2824,6 +2989,7 @@ paths:
     post:
       tags: ["admin settings"]
       summary: "Upload logo or monogram (WebP or PNG)"
+      operationId: "postAdminSettingsMediaByCollection"
       parameters:
         -
           name: "collection"
@@ -2862,6 +3028,7 @@ paths:
     get:
       tags: ["admin orders"]
       summary: "List orders"
+      operationId: "getAdminOrders"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "per_page", "in": "query", "required": false, "schema": {"type": "integer"}}
@@ -2906,6 +3073,7 @@ paths:
     get:
       tags: ["admin orders"]
       summary: "Order with its full invoice"
+      operationId: "getAdminOrdersById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin", "staff"]
@@ -2931,6 +3099,7 @@ paths:
     patch:
       tags: ["admin orders"]
       summary: "Move to the next status or cancel. Going back one step is admin only and needs a note (422 without it, 403 for staff)"
+      operationId: "patchAdminOrdersByIdStatus"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -2971,6 +3140,7 @@ paths:
     post:
       tags: ["admin orders"]
       summary: "Queue the notification again"
+      operationId: "postAdminOrdersByIdNotificationsResend"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin", "staff"]
@@ -2986,6 +3156,7 @@ paths:
     get:
       tags: ["admin messages"]
       summary: "Inbox"
+      operationId: "getAdminContactMessages"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "search", "in": "query", "required": false, "schema": {"type": "string"}}
@@ -3017,6 +3188,7 @@ paths:
     get:
       tags: ["admin messages"]
       summary: "One message"
+      operationId: "getAdminContactMessagesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin", "staff"]
@@ -3038,6 +3210,7 @@ paths:
     patch:
       tags: ["admin messages"]
       summary: "Change its status"
+      operationId: "patchAdminContactMessagesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -3070,6 +3243,7 @@ paths:
     delete:
       tags: ["admin messages"]
       summary: "Delete a message"
+      operationId: "deleteAdminContactMessagesById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -3085,6 +3259,7 @@ paths:
     get:
       tags: ["admin users"]
       summary: "Staff accounts"
+      operationId: "getAdminUsers"
       parameters: [{"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin"]
@@ -3108,6 +3283,7 @@ paths:
     post:
       tags: ["admin users"]
       summary: "Create an account"
+      operationId: "postAdminUsers"
       requestBody:
         required: true
         content: {"application/json": {"schema": {"$ref": "#/components/schemas/UserInput"}}}
@@ -3135,6 +3311,7 @@ paths:
     put:
       tags: ["admin users"]
       summary: "Update or deactivate"
+      operationId: "putAdminUsersById"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -3166,6 +3343,7 @@ paths:
     get:
       tags: ["admin audit"]
       summary: "Who changed what"
+      operationId: "getAdminAuditLogs"
       parameters:
         - {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}}
         - {"name": "subject_type", "in": "query", "required": false, "schema": {"type": "string"}}
@@ -3224,6 +3402,12 @@ components:
             type: "object"
             required: ["url", "width", "height"]
             properties: {"url": {"type": "string"}, "width": {"type": "integer"}, "height": {"type": "integer"}}
+    Health:
+      type: "object"
+      required: ["status", "database"]
+      properties:
+        status: {"type": "string", "enum": ["ok", "degraded"]}
+        database: {"type": "string", "enum": ["ok", "down"]}
     Error:
       type: "object"
       required: ["message", "code"]
