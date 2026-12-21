@@ -1,5 +1,5 @@
-# Development environment. `docker compose up` starts the frontend on http://localhost:5173.
-# The backend services (Laravel API, MySQL, Mailpit) will be added here next to `frontend`.
+# Development environment. `docker compose up` starts the frontend on http://localhost:5173 and the backend
+# (Laravel API on http://localhost:8000, MySQL, the queue worker). Mailpit joins later.
 services:
   frontend:
     build: ./docker/frontend
@@ -22,3 +22,99 @@ services:
       - sh
       - -c
       - npm run format:check && npm run lint && npm test && npm run build
+
+  # ---- Backend ----
+  # MySQL for development only. It has no password and no published port, so only the other services of this file can
+  # reach it; nothing secret is stored in Git. Open a client with: docker compose exec db mysql
+  db:
+    image: mysql:8.4.13
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+      MYSQL_DATABASE: aura
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '--silent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # PHP-FPM with the Laravel code. It installs the dependencies, creates `backend/.env` (ignored by Git) with a new
+  # key on the first start, and migrates the database.
+  api:
+    build: ./docker/backend
+    image: aura-backend-dev
+    user: '${UID:-1000}:${GID:-1000}'
+    init: true
+    volumes:
+      - ./backend:/var/www/html
+      - composer-cache:/tmp/composer-cache
+    environment:
+      APP_ENV: local
+      DB_HOST: db
+      DB_PORT: '3306'
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+      RUN_MIGRATIONS: '1'
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'test', '-f', '/tmp/aura-ready']
+      interval: 3s
+      timeout: 3s
+      retries: 100
+
+  web:
+    image: nginx:1.30.9-alpine
+    volumes:
+      - ./backend:/var/www/html:ro
+      - ./docker/backend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - '127.0.0.1:${BACKEND_PORT:-8000}:80'
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Runs the queued jobs (the order notification, later).
+  queue:
+    extends:
+      service: api
+    command: ['php', 'artisan', 'queue:work', '--tries=3', '--sleep=3', '--max-time=3600']
+    environment:
+      RUN_MIGRATIONS: ''
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  # Everything the backend CI checks, in one go: docker compose run --rm backend-checks
+  backend-checks:
+    extends:
+      service: api
+    profiles: [checks]
+    environment:
+      APP_ENV: testing
+      DB_DATABASE: aura_test
+      PREPARE_TEST_DB: '1'
+      RUN_MIGRATIONS: ''
+    healthcheck:
+      disable: true
+    command:
+      - sh
+      - -c
+      - composer validate --strict && vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/pest
+
+  # Checks the API contract: docker compose run --rm openapi-lint
+  openapi-lint:
+    image: redocly/cli:2.97.0
+    profiles: [checks]
+    volumes:
+      - ./backend/docs:/spec:ro
+    command: ['lint', '/spec/openapi.yaml', '--config', '/spec/redocly.yaml']
+
+volumes:
+  db-data:
+  composer-cache:
