@@ -99,3 +99,6 @@ keep a fixed count: admin edits content, never the count (validate it).
 
 - Phase 0 design (Issues #86 and #88): `docs/backend-design.md` and `docs/openapi.yaml`, approved by the owner on
   2026-12-21 with changes, which are applied.
+- Skeleton (Issue #72): Laravel 13 on PHP 8.4 in Docker, packages locked in `composer.lock`, health endpoint, CI.
+  The framework tables (cache, jobs) and Sanctum's tokens table exist; the skeleton's own `users` migration and model
+  were removed because the admin `users` table is created by the sign-in stage.

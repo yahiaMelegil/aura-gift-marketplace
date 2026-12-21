@@ -11,7 +11,7 @@ Work in progress. See the [milestones](../../milestones) for the roadmap.
 | Part     | Technology                                        |
 | -------- | ------------------------------------------------- |
 | Frontend | Vite, React, TypeScript, Tailwind CSS (SPA)       |
-| Backend  | Laravel REST API, MySQL, Sanctum                  |
+| Backend  | Laravel 13 REST API (PHP 8.4), MySQL, Sanctum      |
 | Tooling  | Docker Compose, GitHub Actions, Pest, Vitest      |
 
 ## Repository layout (planned)
@@ -56,6 +56,37 @@ Run everything CI checks (format, lint, tests, build):
 ```bash
 docker compose run --rm checks
 ```
+
+### Backend
+
+`docker compose up` also starts the Laravel API on http://localhost:8000 (PHP 8.4, MySQL 8.4, nginx and a queue worker).
+On the first start it installs the dependencies, creates `backend/.env` (ignored by Git) with a new key, and migrates
+the database. Check it with http://localhost:8000/api/v1/health. To start only the backend:
+
+```bash
+docker compose up web queue
+```
+
+Run everything the backend CI checks (Composer, Pint, Larastan, Pest on MySQL):
+
+```bash
+docker compose run --rm backend-checks
+```
+
+Check the API contract (`backend/docs/openapi.yaml`):
+
+```bash
+docker compose run --rm openapi-lint
+```
+
+Format the PHP code, or run one command in the backend container:
+
+```bash
+docker compose run --rm backend-checks vendor/bin/pint
+```
+
+MySQL has no password and no published port, so nothing secret is in the repository; open a client with
+`docker compose exec db mysql`. If port 8000 is taken, use `BACKEND_PORT=8001 docker compose up`.
 
 If port 5173 is taken, use another one with `FRONTEND_PORT=5174 docker compose up`. The container runs as user
 1000; if your user id is different, start it with `UID=$(id -u) GID=$(id -g)` set in the environment.

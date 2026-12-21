@@ -49,6 +49,16 @@ Node runs only inside Docker through the `dnode` script (node:24-alpine, run fro
   checks. It uses the same image and `frontend/node_modules` as `dnode`, so both ways work. Do not run it on port 5173
   while a `dnode` dev server is up (`FRONTEND_PORT=5174`). See README.
 
+## Running the backend (no local PHP)
+PHP and Composer run only in Docker (image `docker/backend`, PHP 8.4 pinned). From the repo root:
+- `docker compose run --rm backend-checks` (Composer validate, Pint, Larastan, Pest on MySQL) and
+  `docker compose run --rm openapi-lint` must pass before every backend PR. Format with
+  `docker compose run --rm backend-checks vendor/bin/pint`.
+- `docker compose up web queue` starts the API on http://localhost:8000 (do not start the whole file while a `dnode`
+  dev server holds port 5173).
+- MySQL in Compose has no password and no published port. `backend/.env` and `APP_KEY` are created on the first start
+  and never committed.
+
 ## Brand (keep identical to the original AURA prototype)
 - burgundy #710625, champagne #D2AC86, cream (page background) #FBEBE4, ink #351E28, card surface #FCF3EC,
   border #DCC5B8 (Tailwind theme tokens in `frontend/src/index.css`; the page colors are in `frontend/src/styles/theme.css`).
@@ -298,6 +308,10 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   pieces added last (the draft keeps their order). An older part-filled draft opens at the contents.
 
 - Backend design, phase 0 (Issues #86 and #88): `docs/backend-design.md`, `backend/docs/openapi.yaml`,
-  `backend/CLAUDE.md`. Approved by the owner on 2026-12-21 with changes, which are applied. Issue #72 is next.
+  `backend/CLAUDE.md`. Approved by the owner on 2026-12-21 with changes, which are applied.
+
+- Backend skeleton (Issue #72): Laravel 13 on PHP 8.4 in Docker (pinned images, gd with WebP, MySQL, nginx, queue
+  worker), Sanctum, medialibrary, translatable, Pest, Pint, Larastan, `GET /api/v1/health`, CORS and addresses from the
+  environment, `backend-ci.yml` with an OpenAPI lint. No tables or endpoints from the design yet.
 
 Phase 1 pages are complete.
