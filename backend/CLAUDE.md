@@ -74,11 +74,18 @@ keep a fixed count: admin edits content, never the count (validate it).
 - Seeders reproduce the current frontend content exactly (from `_reference/content-inventory.md`, local only),
   so the site looks identical after switching from mock data to the API.
 - Migrations are forward-only in shared branches; never edit a merged migration, add a new one.
+- Every address (API, media, frontend, CORS origins and origin patterns) comes from the environment, never from code.
+  Media are stored as relative paths and turned into full URLs when the response is built.
+- Customer text is plain text everywhere (admin panel, WhatsApp message); never HTML.
+- Order numbers (`AURA-YYYY-NNNNNN`) come from `order_sequences` under a row lock and are covered by a test for
+  concurrent orders and the change of year.
+- Contact messages are deleted after 12 months by a scheduled command; orders are kept.
 
 ## Testing and CI
 - Pest feature tests for every endpoint (success, validation, authorization), and unit tests for pricing and
   capacity rules. A bug fix starts with a failing test.
-- CI (`backend-ci.yml`, path filter `backend/**`): Pint check, static analysis (Larastan), Pest, on every PR.
+- CI (`backend-ci.yml`, path filter `backend/**`): Pint check, static analysis (Larastan), Pest, and an OpenAPI lint
+  (Redocly or Spectral, run in Docker) on `backend/docs/openapi.yaml`, on every PR.
 - Deploy to Oracle via GitHub Actions over SSH only when `backend/**` changed. Daily DB backups, tested restore.
 
 ## Working agreements
@@ -90,4 +97,5 @@ keep a fixed count: admin edits content, never the count (validate it).
 ## Done so far
 (Update this section when tasks merge.)
 
-- Phase 0 design (Issue #86): `docs/backend-design.md` and `docs/openapi.yaml`, waiting for the owner's approval.
+- Phase 0 design (Issues #86 and #88): `docs/backend-design.md` and `docs/openapi.yaml`, approved by the owner on
+  2026-12-21 with changes, which are applied.

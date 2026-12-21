@@ -256,6 +256,34 @@ paths:
         "403":
           description: "Role not allowed"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/auth/password":
+    put:
+      tags: ["admin auth"]
+      summary: "Change your own password; revokes your other tokens"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              required: ["current_password", "password"]
+              properties: {"current_password": {"type": "string"}, "password": {"type": "string", "minLength": 12}}
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "204": {"description": "Changed"}
+        "429":
+          description: "Too many requests"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/admin/auth/me":
     get:
       tags: ["admin auth"]
@@ -2902,7 +2930,7 @@ paths:
   "/admin/orders/{id}/status":
     patch:
       tags: ["admin orders"]
-      summary: "Move to the next status or cancel"
+      summary: "Move to the next status or cancel. Going back one step is admin only and needs a note (422 without it, 403 for staff)"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
         required: true
@@ -3184,7 +3212,9 @@ components:
       required: ["id", "url", "width", "height", "alt", "variants"]
       properties:
         id: {"type": "integer"}
-        url: {"type": "string"}
+        url:
+          type: "string"
+          description: "Absolute URL built from MEDIA_BASE_URL; the database keeps a relative path"
         width: {"type": "integer"}
         height: {"type": "integer"}
         alt: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
@@ -3511,7 +3541,16 @@ components:
         total_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
     OrderRequest:
       type: "object"
-      required: ["lines", "area_id", "customer_name", "phone", "address", "lang", "expected_total_agorot"]
+      required:
+        - "lines"
+        - "area_id"
+        - "customer_name"
+        - "phone"
+        - "recipient_name"
+        - "recipient_phone"
+        - "address"
+        - "lang"
+        - "expected_total_agorot"
       properties:
         lines:
           type: "array"
@@ -3521,6 +3560,9 @@ components:
         area_id: {"type": "integer"}
         customer_name: {"type": "string", "maxLength": 120}
         phone: {"type": "string", "maxLength": 30}
+        recipient_name: {"type": "string", "maxLength": 120}
+        recipient_phone: {"type": "string", "maxLength": 30}
+        preferred_delivery_date: {"type": "string", "format": "date", "description": "A wish, not guaranteed"}
         address: {"type": "string", "maxLength": 500}
         notes: {"type": "string", "maxLength": 500}
         lang: {"type": "string", "enum": ["ar", "en"]}
@@ -3908,6 +3950,7 @@ components:
         - "whatsapp"
         - "free_delivery_threshold_agorot"
         - "default_delivery_fee_agorot"
+        - "order_notification_phone"
       properties:
         platform_name: {"$ref": "#/components/schemas/Bi"}
         footer_lead: {"$ref": "#/components/schemas/Bi"}
@@ -3917,6 +3960,7 @@ components:
         whatsapp: {"type": "string"}
         free_delivery_threshold_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
         default_delivery_fee_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        order_notification_phone: {"type": "string"}
     Notification:
       type: "object"
       required: ["status", "attempts", "error", "sent_at"]
@@ -3955,6 +3999,9 @@ components:
         -
           type: "object"
           required:
+            - "recipient_name"
+            - "recipient_phone"
+            - "preferred_delivery_date"
             - "address"
             - "notes"
             - "lang"
@@ -3965,6 +4012,9 @@ components:
             - "history"
             - "notifications"
           properties:
+            recipient_name: {"type": "string"}
+            recipient_phone: {"type": "string"}
+            preferred_delivery_date: {"type": ["string", "null"], "format": "date"}
             address: {"type": "string"}
             notes: {"type": ["string", "null"]}
             lang: {"type": "string", "enum": ["ar", "en"]}

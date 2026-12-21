@@ -109,6 +109,8 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
 - Stop and tell the owner if: CI fails twice on the same problem, a design or structure decision is unclear,
   something irreversible would be deleted, or a request conflicts with this file.
 - Never say something passed without running it and reading the result. Say what could not be verified.
+- Visible changes (anything the owner sees on the site): no commit, no push and no PR before the owner writes
+  "اعتمدت" after the preview. Invisible changes (docs, CI, backend) follow the normal cycle.
 - Order: layout (theme, shell, motion), home, catalog, box builder, cart, about, contact.
 
 ## Performance
@@ -160,6 +162,18 @@ stay in the dictionaries.
 11. Orders are placed as a guest, without an account.
 12. Every home section can be reordered and hidden. Layouts with a fixed count (3 hero scenes, 3 featured boxes...)
     keep their count; only their content changes.
+
+### Backend decisions (approved 2026-12-21, details in `docs/backend-design.md`)
+- Initial occasions: birthdays, new baby, graduation, Ramadan and Eid, thank you, rest and relaxation, corporate.
+- The builder counts in slots; removing the last added pieces removes whole pieces.
+- Every order has the orderer's and the recipient's name and phone (both required, the server always asks for both),
+  an optional preferred delivery date that is not guaranteed, and no email. Order numbers are `AURA-YYYY-NNNNNN`.
+- No domain for now: every address (API, media, frontend, CORS list and preview patterns) is an environment setting,
+  and pictures are stored as relative paths turned into full URLs when the response is built.
+- The admin is Arabic only, its strings live in `admin/i18n`. Admin tokens last 8 hours with a 1 hour idle limit; users
+  change their own password (this revokes their other tokens); there is no "forgot password"; TOTP comes before launch.
+- Customer text is always shown as plain text (admin panel and WhatsApp message), never as HTML.
+- Orders are kept for accounting; contact messages are deleted after 12 months. WhatsApp notifies the owner only.
 
 ### Dialogs
 Never `window.confirm`, `window.alert` or `prompt`. Every confirmation or notice uses the one shared dialog component:
@@ -283,7 +297,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   pieces are left. A smaller packaging asks first in the shared dialog (`components/ui/Dialog.tsx`) and removes the
   pieces added last (the draft keeps their order). An older part-filled draft opens at the contents.
 
-- Backend design, phase 0 (Issue #86): `docs/backend-design.md`, `backend/docs/openapi.yaml`, `backend/CLAUDE.md`.
-  Waiting for the owner's approval; Issue #72 does not start before it.
+- Backend design, phase 0 (Issues #86 and #88): `docs/backend-design.md`, `backend/docs/openapi.yaml`,
+  `backend/CLAUDE.md`. Approved by the owner on 2026-12-21 with changes, which are applied. Issue #72 is next.
 
 Phase 1 pages are complete.
