@@ -1,0 +1,29 @@
+<?php
+
+/*
+ * Cross-origin access for the API. The lists come from the environment (comma separated), never from code,
+ * so a new frontend address is a settings change. An empty list allows nobody.
+ */
+$list = fn (string $name): array => array_values(array_filter(array_map('trim', explode(',', (string) env($name, '')))));
+
+return [
+
+    'paths' => ['api/*'],
+
+    'allowed_methods' => ['*'],
+
+    'allowed_origins' => $list('CORS_ALLOWED_ORIGINS'),
+
+    // Regular expressions, for preview addresses that change (for example ^https://aura-[a-z0-9-]+\.example\.app$).
+    'allowed_origins_patterns' => $list('CORS_ALLOWED_ORIGIN_PATTERNS'),
+
+    'allowed_headers' => ['Authorization', 'Content-Type', 'Accept', 'Accept-Language', 'Idempotency-Key', 'X-Requested-With'],
+
+    'exposed_headers' => ['ETag'],
+
+    'max_age' => 600,
+
+    // Bearer tokens only: no cookies cross the origin.
+    'supports_credentials' => false,
+
+];

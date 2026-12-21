@@ -3,10 +3,11 @@
 # It never writes a secret to Git: `.env` and the key it gets are ignored files.
 set -e
 cd /var/www/html
+mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 
 [ -f .env ] || cp .env.example .env
 if [ ! -f vendor/autoload.php ] || [ composer.lock -nt vendor/autoload.php ]; then
-  composer install --no-progress --prefer-dist
+  composer install --no-progress --no-ansi --prefer-dist --quiet
 fi
 grep -q '^APP_KEY=.\+' .env || php artisan key:generate --force --no-interaction
 
