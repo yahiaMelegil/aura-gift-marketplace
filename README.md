@@ -57,6 +57,13 @@ Run everything CI checks (format, lint, tests, build):
 docker compose run --rm checks
 ```
 
+### Admin panel
+
+Open http://localhost:5173/admin (Arabic only, not linked from the site). It needs the backend running
+(`docker compose up -d web queue`) and an admin account (see "Create the first admin" below). The API address is
+`VITE_API_URL` (copy `frontend/.env.example` to `frontend/.env.local` to change it); by default it is
+`http://localhost:8000/api/v1`. The panel's code is in `frontend/src/admin` and is never part of the public pages.
+
 ### Backend
 
 `docker compose up` also starts the Laravel API on http://localhost:8000 (PHP 8.4, MySQL 8.4, nginx and a queue worker).
