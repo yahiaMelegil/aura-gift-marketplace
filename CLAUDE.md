@@ -314,4 +314,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   worker), Sanctum, medialibrary, translatable, Pest, Pint, Larastan, `GET /api/v1/health`, CORS and addresses from the
   environment, `backend-ci.yml` with an OpenAPI lint. No tables or endpoints from the design yet.
 
+- nginx config mount (Issue #94): the web service mounts the folder `docker/nginx`, not a single file (a file mount
+  broke on Docker Desktop with WSL when Git replaced the file). No other single-file mount exists.
+
 Phase 1 pages are complete.
