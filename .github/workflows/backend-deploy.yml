@@ -1,0 +1,54 @@
+name: Backend deploy
+
+# Sends the committed backend to the server over SSH (see docs/deploy.md). It runs on a release (main) when backend
+# files changed, or by hand. Without the secrets it does nothing.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'docker/prod/**'
+      - 'deploy/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time, and never cancel one halfway.
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy over SSH
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+    steps:
+      - name: Are the secrets set?
+        id: secrets
+        run: |
+          if [ -n "$DEPLOY_HOST" ] && [ -n "$DEPLOY_USER" ] && [ -n "$DEPLOY_SSH_KEY" ] && [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Deployment skipped: the DEPLOY_* secrets are not set (docs/deploy.md)."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+
+      - name: Set up SSH
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Release
+        if: steps.secrets.outputs.ready == 'true'
+        run: deploy/push.sh "$DEPLOY_USER@$DEPLOY_HOST"

@@ -7,6 +7,8 @@ on:
     paths:
       - 'backend/**'
       - 'docker/backend/**'
+      - 'docker/prod/**'
+      - 'deploy/**'
       - 'docker-compose.yml'
       - '.github/workflows/backend-ci.yml'
   push:
@@ -14,6 +16,8 @@ on:
     paths:
       - 'backend/**'
       - 'docker/backend/**'
+      - 'docker/prod/**'
+      - 'deploy/**'
       - 'docker-compose.yml'
       - '.github/workflows/backend-ci.yml'
 
@@ -59,3 +63,15 @@ jobs:
       - name: Stop the containers
         if: always()
         run: docker compose down --volumes
+
+  production:
+    name: Production images, rehearsal with restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Builds the production images, starts them without a certificate, checks them, then backs up, destroys the
+      # data and restores it.
+      - name: Rehearse a deployment
+        run: deploy/rehearse.sh
