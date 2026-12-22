@@ -348,4 +348,8 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Password reset command (Issue #100): `php artisan admin:reset-password` asks for the email and a hidden new password,
   ends all of that account's sessions and writes `user.password_reset` to `audit_logs`.
 
+- Vercel setup, stage 3a (Issue #109): `vercel.json` has the SPA fallback and an Ignored Build Step
+  (`frontend/scripts/vercel-ignore.sh`); `docs/deploy.md` covers the dashboard settings, `VITE_API_URL`, the CORS lists
+  (one project's preview addresses only) and the rebuild policy (batched for 2 minutes, 20 a day; built later, #107).
+
 Phase 1 pages are complete.
