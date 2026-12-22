@@ -14,7 +14,8 @@ return [
 
     'allowed_origins' => $list('CORS_ALLOWED_ORIGINS'),
 
-    // Regular expressions, for preview addresses that change (for example ^https://aura-[a-z0-9-]+\.example\.app$).
+    // Regular expressions with delimiters, for preview addresses that change (for example
+    // #^https://aura-[a-z0-9]{9}-my-team\.vercel\.app$#). The list is split on commas, so a pattern cannot contain one.
     'allowed_origins_patterns' => $list('CORS_ALLOWED_ORIGIN_PATTERNS'),
 
     'allowed_headers' => ['Authorization', 'Content-Type', 'Accept', 'Accept-Language', 'Idempotency-Key', 'X-Requested-With'],
