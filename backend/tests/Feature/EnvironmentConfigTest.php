@@ -19,6 +19,22 @@ it('allows only the origins named in the environment', function () {
         ->and($other->headers->get('Access-Control-Allow-Origin'))->toBeNull();
 });
 
+it('accepts the preview addresses of one Vercel project and scope only', function () {
+    // The shape written in .env.example and docs/deploy.md, with PROJECT and SCOPE filled in.
+    config(['cors.allowed_origins' => [], 'cors.allowed_origins_patterns' => ['#^https://aura-gifts-(git-[a-z0-9-]+|[a-z0-9]{9})-my-team\.vercel\.app$#']]);
+
+    $allowed = fn (string $origin) => $this->withHeaders(['Origin' => $origin, 'Access-Control-Request-Method' => 'GET'])
+        ->options('/api/v1/health')->headers->get('Access-Control-Allow-Origin') === $origin;
+
+    expect($allowed('https://aura-gifts-a1b2c3d4e-my-team.vercel.app'))->toBeTrue()
+        ->and($allowed('https://aura-gifts-git-feat-cart-my-team.vercel.app'))->toBeTrue()
+        ->and($allowed('https://aura-gifts-a1b2c3d4e-other-team.vercel.app'))->toBeFalse()
+        ->and($allowed('https://aura-gifts-evil-my-team.vercel.app'))->toBeFalse()
+        ->and($allowed('https://someone-else.vercel.app'))->toBeFalse()
+        ->and($allowed('https://aura-gifts-a1b2c3d4e-my-team.vercel.app.evil.test'))->toBeFalse()
+        ->and($allowed('http://aura-gifts-a1b2c3d4e-my-team.vercel.app'))->toBeFalse();
+});
+
 it('allows nobody when the lists are empty', function () {
     config(['cors.allowed_origins' => [], 'cors.allowed_origins_patterns' => []]);
 
