@@ -86,6 +86,9 @@ Check the API contract (`backend/docs/openapi.yaml`):
 docker compose run --rm openapi-lint
 ```
 
+Deployment (Vercel and an Oracle server) is described in [docs/deploy.md](docs/deploy.md); `deploy/rehearse.sh`
+runs the production stack locally, including a backup and restore.
+
 Format the PHP code, or run one command in the backend container:
 
 ```bash
