@@ -152,6 +152,17 @@ Contact details are never hardcoded: do not use `+966`, `hello@aura.sa` or `@aur
     a later move to cookies stays possible.
   - HTTPS is mandatory for the backend.
 
+### Hosting (decided 2026-12-22, Issue #89)
+The project is a personal, non-commercial portfolio piece, not a real shop. That is why the frontend stays on Vercel
+Hobby, whose terms allow only personal or non-commercial use. If the store ever sells for real, this decision must be
+revisited first (Vercel's paid plan or another host).
+
+- Frontend: Vercel Hobby (Root Directory `frontend`).
+- Backend: Oracle Always Free VM with Docker Compose, a DuckDNS name and a Let's Encrypt certificate (DNS-01).
+  A paid domain is optional for now.
+- Oracle may reclaim an idle VM, so the server must be rebuildable from scratch (`docs/deploy.md`).
+- Demo scope: no real WhatsApp provider (#90), no TOTP (#91) and no formal legal texts for now.
+
 ### Content management (decided with the owner after the content inventory)
 All content and data are managed from the admin panel without code changes: texts, pictures, prices, sections, their
 order and visibility. Design, motion and layout stay in the code. Interface strings (buttons, errors, field labels)
