@@ -20,7 +20,8 @@ return [
 
     'allowed_headers' => ['Authorization', 'Content-Type', 'Accept', 'Accept-Language', 'Idempotency-Key', 'X-Requested-With'],
 
-    'exposed_headers' => ['ETag'],
+    // Retry-After: the sign-in screen says how long to wait after a 429.
+    'exposed_headers' => ['ETag', 'Retry-After'],
 
     'max_age' => 600,
 

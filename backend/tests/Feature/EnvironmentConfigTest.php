@@ -48,6 +48,15 @@ it('only allows the headers the frontend sends', function () {
         ->and(config('cors.supports_credentials'))->toBeFalse();
 });
 
+it('lets the frontend read how long to wait and which version it has', function () {
+    config(['cors.allowed_origins' => ['https://front.example.test']]);
+
+    $exposed = $this->withHeaders(['Origin' => 'https://front.example.test'])
+        ->get('/api/v1/health')->headers->get('Access-Control-Expose-Headers');
+
+    expect($exposed)->toContain('Retry-After', 'ETag');
+});
+
 it('builds picture addresses from MEDIA_BASE_URL, keeping only relative paths', function () {
     config(['filesystems.disks.media.url' => 'https://cdn.example.test/media']);
 

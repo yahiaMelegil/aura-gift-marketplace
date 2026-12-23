@@ -379,4 +379,6 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   `/admin/settings` (admin only). `vercel.json` became `vercel.mjs` so the report-only CSP names the origin of
   `VITE_API_URL`. Zod runs without `eval` in the panel.
 
+- Retry-After (Issue #122): the API exposes it through CORS, so the sign-in screen can say how many seconds to wait.
+
 Phase 1 pages are complete.
