@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database. The content seeders arrive with their stages (docs/backend-design.md, section 8).
+     * The content seeders arrive with their stages (docs/backend-design.md, section 8). Safe to run again.
      */
     public function run(): void
     {
-        //
+        $this->call(ContentSeeder::class);
     }
 }
