@@ -15,8 +15,10 @@ final class SiteSettings
         'free_delivery_threshold_agorot', 'default_delivery_fee_agorot', 'order_notification_phone',
     ];
 
-    /** What anyone may read at /settings. */
-    public const CONTACT = ['phone', 'email', 'instagram', 'whatsapp', 'free_delivery_threshold_agorot'];
+    /** What anyone may read at /settings. The delivery fee is the default one until delivery areas exist (stage 8). */
+    public const CONTACT = [
+        'phone', 'email', 'instagram', 'whatsapp', 'free_delivery_threshold_agorot', 'default_delivery_fee_agorot',
+    ];
 
     /**
      * @param  list<string>  $keys

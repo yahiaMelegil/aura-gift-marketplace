@@ -65,7 +65,7 @@ class ContentSeeder extends Seeder
             'instagram' => ['', true],
             'whatsapp' => ['', true],
             'free_delivery_threshold_agorot' => [50000, true],
-            'default_delivery_fee_agorot' => [2500, false],
+            'default_delivery_fee_agorot' => [2500, true],
             'order_notification_phone' => ['', false],
             'brand' => [null, false],
             'content_version' => [1, true],

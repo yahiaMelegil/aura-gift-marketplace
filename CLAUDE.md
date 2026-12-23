@@ -369,4 +369,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   migration that runs `ContentSeeder`, matching today's site. Contract change: `logo`, `mark_light` and `mark_dark` are
   `null` until uploaded, and admin settings return them too.
 
+- Public delivery fee (Issue #117, owner's decision): `/settings` and `/site` also return `default_delivery_fee_agorot`,
+  so the footer and cart can follow the admin panel; delivery areas replace it in stage 8.
+
 Phase 1 pages are complete.
