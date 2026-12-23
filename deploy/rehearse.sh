@@ -33,7 +33,12 @@ check() { # description, command...
 app() { "$here/compose.sh" exec -T app "$@"; }
 sql() { "$here/compose.sh" exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 -N "$MYSQL_DATABASE" -e "$0"' "$1"; }
 url=http://localhost:8088
-allowed() { curl -s -D - -o /dev/null -H "Origin: $1" "$url/api/v1/health" | tr -d '\r' | grep -qix "access-control-allow-origin: $1"; }
+# The headers are read whole first: `grep -q` on a pipe can end it early, which pipefail reports as a failure.
+allowed() {
+  local headers
+  headers=$(curl -s -D - -o /dev/null -H "Origin: $1" "$url/api/v1/health" | tr -d '\r')
+  grep -qixF "access-control-allow-origin: $1" <<<"$headers"
+}
 
 "$here/release.sh" rehearsal
 
