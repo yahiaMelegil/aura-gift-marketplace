@@ -29,6 +29,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # ARM minutes are spent only when the Docker or production files change (or when it cannot tell).
+  scope:
+    name: Which runners
+    runs-on: ubuntu-latest
+    outputs:
+      runners: ${{ steps.pick.outputs.runners }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: pick
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          runners='["ubuntu-latest","ubuntu-24.04-arm"]'
+          if git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$BASE" HEAD -- docker/prod deploy .github/workflows/backend-ci.yml)
+            [ -n "$changed" ] || runners='["ubuntu-latest"]'
+          fi
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
+
   check:
     name: Pint, Larastan, Pest, OpenAPI
     runs-on: ubuntu-latest
@@ -66,11 +88,13 @@ jobs:
 
   production:
     name: Production images, rehearsal with restore (${{ matrix.runner }})
-    # The server is ARM (Oracle Ampere), so the images are also built and rehearsed on a real ARM runner.
+    # The server is ARM (Oracle Ampere), so the images are also built and rehearsed on a real ARM runner when the
+    # Docker or production files change.
+    needs: scope
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-latest, ubuntu-24.04-arm]
+        runner: ${{ fromJSON(needs.scope.outputs.runners) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
