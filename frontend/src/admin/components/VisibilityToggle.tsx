@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { cn } from '../../lib/cn'
+import { ApiError } from '../api/client'
+import { t } from '../i18n'
+import { useToast } from './toastContext'
+
+/** Shown or hidden, saved at once. It flips right away and flips back if the server refuses. */
+export function VisibilityToggle({
+  visible,
+  label,
+  onChange,
+}: {
+  visible: boolean
+  /** What is being shown or hidden, for screen readers. */
+  label: string
+  onChange: (visible: boolean) => Promise<unknown>
+}) {
+  const toast = useToast()
+  const [pending, setPending] = useState<boolean | null>(null)
+  const shown = pending ?? visible
+
+  const flip = async () => {
+    setPending(!shown)
+    try {
+      await onChange(!shown)
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : t.errors.server)
+    } finally {
+      setPending(null)
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={shown}
+      aria-label={t.common.visibilityOf(label)}
+      disabled={pending !== null}
+      onClick={() => void flip()}
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm disabled:opacity-60"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex h-6 w-11 items-center rounded-full border p-0.5',
+          shown ? 'justify-end border-primary bg-primary' : 'justify-start border-border bg-accent',
+        )}
+      >
+        <span className="size-4.5 rounded-full bg-card shadow-sm" />
+      </span>
+      <span>{shown ? t.common.visible : t.common.hidden}</span>
+    </button>
+  )
+}

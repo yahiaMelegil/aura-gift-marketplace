@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { login, logout, me } from '../api/auth'
 import { ApiError, onUnauthorized } from '../api/client'
@@ -18,6 +19,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [attempt, setAttempt] = useState(0)
   // The sign-in page must not flash the "expired" notice for a visitor who was never signed in.
   const wasSignedIn = useRef(false)
+  // Nothing one account loaded is left for the next one in the same tab.
+  const queries = useQueryClient()
 
   useEffect(() => {
     if (!readToken()) return
@@ -40,11 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(
     () =>
       onUnauthorized(() => {
+        queries.clear()
         setUser(null)
         setStatus('anonymous')
         setNotice('expired')
       }),
-    [],
+    [queries],
   )
 
   const signIn = useCallback(async (email: string, password: string) => {
@@ -56,19 +60,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('authenticated')
   }, [])
 
-  const signOut = useCallback<AuthState['signOut']>(async (reason = 'signedOut') => {
-    try {
-      // The server deletes the token. If it cannot be reached the tab still forgets it.
-      await logout()
-    } catch {
-      /* Nothing more to do. */
-    }
-    clearSession()
-    wasSignedIn.current = false
-    setUser(null)
-    setNotice(reason)
-    setStatus('anonymous')
-  }, [])
+  const signOut = useCallback<AuthState['signOut']>(
+    async (reason = 'signedOut') => {
+      try {
+        // The server deletes the token. If it cannot be reached the tab still forgets it.
+        await logout()
+      } catch {
+        /* Nothing more to do. */
+      }
+      clearSession()
+      queries.clear()
+      wasSignedIn.current = false
+      setUser(null)
+      setNotice(reason)
+      setStatus('anonymous')
+    },
+    [queries],
+  )
 
   const retry = useCallback(() => {
     setStatus('loading')

@@ -1,13 +1,19 @@
-import { useEffect } from 'react'
+// First: it must run before any admin schema is built.
+import './zodConfig'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { Route, Routes } from 'react-router'
 import './admin.css'
 import { AuthProvider } from './auth/AuthProvider'
-import { RequireAuth } from './auth/guards'
+import { RequireAuth, RequireRole } from './auth/guards'
+import { ToastProvider } from './components/Toast'
 import { AdminLayout } from './layout/AdminLayout'
 import { ADMIN_MARKER } from './marker'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { SettingsPage } from './pages/SettingsPage'
+import { settingsRoles } from './resources/settings'
 
 /**
  * Settings of the whole page while the panel is open, put back when it closes: Arabic, right to left, no
@@ -36,24 +42,40 @@ function usePanelPage() {
 /** The one entry the public app loads, lazily, from app/lazyPages.ts. Mounted at /admin/*. */
 export default function AdminApp() {
   usePanelPage()
+  // The panel's own cache: it dies with the panel and shares nothing with the public site.
+  const [queries] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } }),
+  )
 
   return (
     <div data-admin-marker={ADMIN_MARKER}>
-      <AuthProvider>
-        <Routes>
-          <Route path="login" element={<LoginPage />} />
-          <Route
-            element={
-              <RequireAuth>
-                <AdminLayout />
-              </RequireAuth>
-            }
-          >
-            <Route index element={<DashboardPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </AuthProvider>
+      <QueryClientProvider client={queries}>
+        <ToastProvider>
+          <AuthProvider>
+            <Routes>
+              <Route path="login" element={<LoginPage />} />
+              <Route
+                element={
+                  <RequireAuth>
+                    <AdminLayout />
+                  </RequireAuth>
+                }
+              >
+                <Route index element={<DashboardPage />} />
+                <Route
+                  path="settings"
+                  element={
+                    <RequireRole role={settingsRoles}>
+                      <SettingsPage />
+                    </RequireRole>
+                  }
+                />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </AuthProvider>
+        </ToastProvider>
+      </QueryClientProvider>
     </div>
   )
 }

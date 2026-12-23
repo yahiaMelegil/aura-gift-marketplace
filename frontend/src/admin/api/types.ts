@@ -13,3 +13,32 @@ export interface Session {
   expires_at: string
   user: AdminUser
 }
+
+export interface Bilingual {
+  ar: string
+  en: string
+}
+
+export interface MediaImage {
+  id: number
+  url: string
+  width: number
+  height: number
+}
+
+export type BrandCollection = 'logo' | 'mark_light' | 'mark_dark'
+
+/** What the settings form edits (docs/openapi.yaml, AdminSettings). Money is integer agorot. */
+export interface SettingsValues {
+  platform_name: Bilingual
+  footer_lead: Bilingual
+  phone: string
+  email: string
+  instagram: string
+  whatsapp: string
+  free_delivery_threshold_agorot: number
+  default_delivery_fee_agorot: number
+  order_notification_phone: string
+}
+
+export type AdminSettings = SettingsValues & Record<BrandCollection, MediaImage | null>

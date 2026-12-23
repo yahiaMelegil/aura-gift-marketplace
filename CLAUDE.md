@@ -372,4 +372,11 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Public delivery fee (Issue #117, owner's decision): `/settings` and `/site` also return `default_delivery_fee_agorot`,
   so the footer and cart can follow the admin panel; delivery areas replace it in stage 8.
 
+- Admin settings screen, stage 4b (Issue #119, part of #17): shared parts in `src/admin/components` (DataTable with the
+  page and search in the address, ResourceForm with 422 field errors and a warning before leaving, BilingualField,
+  MoneyField that turns shekels into agorot, ImageUpload with progress, SortableList with keyboard buttons,
+  VisibilityToggle, StatusBadge, Toast, ConfirmDialog), a description per record in `src/admin/resources`, and
+  `/admin/settings` (admin only). `vercel.json` became `vercel.mjs` so the report-only CSP names the origin of
+  `VITE_API_URL`. Zod runs without `eval` in the panel.
+
 Phase 1 pages are complete.
