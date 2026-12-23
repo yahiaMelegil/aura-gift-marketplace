@@ -1,4 +1,4 @@
-import { LayoutDashboard, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, Settings, type LucideIcon } from 'lucide-react'
 import type { Role } from '../api/types'
 import { t } from '../i18n'
 
@@ -20,4 +20,5 @@ export const NAV: NavItem[] = [
     roles: ['admin', 'staff'],
     end: true,
   },
+  { to: '/admin/settings', label: t.nav.settings, icon: Settings, roles: ['admin'] },
 ]
