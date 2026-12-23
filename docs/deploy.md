@@ -247,7 +247,7 @@ On the server, `/opt/aura/current/deploy/compose.sh ps` and `... logs --tail 100
    with the first release.
 5. Add the environment variable below, then **Deploy**.
 
-Everything else is in `frontend/vercel.json`: the fallback to `index.html` for deep links, the headers of `/admin`
+Everything else is in `frontend/vercel.mjs` (built by `scripts/vercel-config.mjs`): the fallback to `index.html` for deep links, the headers of `/admin`
 and the Ignored Build Step.
 
 ### Environment variables
@@ -283,9 +283,10 @@ FRONTEND_URL=https://<project>.vercel.app
 
 ### Content-Security-Policy
 
-The policy on `/admin` only **reports** for now and names no API address. Before enforcing it, follow the three steps
-in Issue #89 (add the API origin to `connect-src` in `vercel.json` and `scripts/admin-headers.mjs`, look at the
-reports, then rename the header).
+The policy on `/admin` only **reports** for now. Its `connect-src` and `img-src` name the origin of `VITE_API_URL`,
+read when Vercel builds, so set that variable before the first deployment. The uploaded pictures must be served from
+the same origin (`MEDIA_BASE_URL` on the server). Before enforcing it (Issue #89), look at the reports, then rename the
+header in `scripts/admin-headers.mjs`.
 
 ### Rebuild policy when content changes
 
