@@ -1,5 +1,5 @@
 #!/bin/sh
-# Vercel "Ignored Build Step" (vercel.json: ignoreCommand). It runs in the project's Root Directory (frontend).
+# Vercel "Ignored Build Step" (vercel.mjs: ignoreCommand). It runs in the project's Root Directory (frontend).
 # Exit 0 skips the build, exit 1 builds. When in doubt it builds.
 previous=${VERCEL_GIT_PREVIOUS_SHA:-}
 current=${VERCEL_GIT_COMMIT_SHA:-}

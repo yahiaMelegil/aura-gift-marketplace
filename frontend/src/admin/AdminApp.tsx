@@ -1,3 +1,5 @@
+// First: it must run before any admin schema is built.
+import './zodConfig'
 import { useEffect } from 'react'
 import { Route, Routes } from 'react-router'
 import './admin.css'
