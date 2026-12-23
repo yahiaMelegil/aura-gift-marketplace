@@ -355,6 +355,6 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Production and deploy, stage 3b (Issue #111): `docker/prod` (separate PHP image without dev tools, opcache; Caddy with
   the DuckDNS DNS-01 module), `deploy/` (compose, server setup, release, push, backup, restore, `rehearse.sh`),
   `backend-deploy.yml` over SSH (manual, or on `main`; skips without its secrets), a production rehearsal job in
-  `backend-ci.yml`, and the owner's guide in `docs/deploy.md`. Not deployed yet; phase 4 waits for the owner's trial.
+  `backend-ci.yml` (amd64 and ARM runners), and the owner's guide in `docs/deploy.md`. Not deployed yet; phase 4 waits for the owner's trial.
 
 Phase 1 pages are complete.
