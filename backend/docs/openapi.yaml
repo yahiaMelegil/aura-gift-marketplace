@@ -2930,6 +2930,9 @@ paths:
       x-roles: ["admin"]
       responses:
         "204": {"description": "Removed"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2951,7 +2954,7 @@ paths:
               schema:
                 type: "object"
                 required: ["data"]
-                properties: {"data": {"$ref": "#/components/schemas/AdminSettings"}}
+                properties: {"data": {"$ref": "#/components/schemas/AdminSettingsView"}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2975,7 +2978,7 @@ paths:
               schema:
                 type: "object"
                 required: ["data"]
-                properties: {"data": {"$ref": "#/components/schemas/AdminSettings"}}
+                properties: {"data": {"$ref": "#/components/schemas/AdminSettingsView"}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -3464,9 +3467,9 @@ components:
         platform_name: {"$ref": "#/components/schemas/Bi"}
         footer_lead: {"$ref": "#/components/schemas/Bi"}
         settings: {"$ref": "#/components/schemas/Settings"}
-        logo: {"$ref": "#/components/schemas/Image"}
-        mark_light: {"$ref": "#/components/schemas/Image"}
-        mark_dark: {"$ref": "#/components/schemas/Image"}
+        logo: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}], "description": "null until uploaded: the frontend keeps its own picture"}
+        mark_light: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}], "description": "null until uploaded: the frontend keeps its own picture"}
+        mark_dark: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}], "description": "null until uploaded: the frontend keeps its own picture"}
         menus:
           type: "object"
           required: ["header", "footer"]
@@ -4123,6 +4126,17 @@ components:
           properties:
             id: {"type": "integer"}
             image: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]}
+    AdminSettingsView:
+      description: "The settings with the identity pictures (read only here; uploaded through /admin/settings/media)"
+      allOf:
+        - {"$ref": "#/components/schemas/AdminSettings"}
+        -
+          type: "object"
+          required: ["logo", "mark_light", "mark_dark"]
+          properties:
+            logo: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]}
+            mark_light: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]}
+            mark_dark: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]}
     AdminSettings:
       type: "object"
       required:

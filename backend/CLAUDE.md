@@ -106,3 +106,4 @@ keep a fixed count: admin edits content, never the count (validate it).
   deactivation, role or password change), login limit, Policies, admin headers. First admin: `php artisan admin:create`. Lost password: `php artisan admin:reset-password`.
 - Production and deploy (Issue #111): see `docs/deploy.md`. A change to `docker/prod` or `deploy/` must keep
   `deploy/rehearse.sh` passing.
+- Settings, menu links and brand images (Issue #115). A change of public content must call `ContentVersion::bump()`.
