@@ -162,6 +162,9 @@ revisited first (Vercel's paid plan or another host).
   A paid domain is optional for now.
 - Oracle may reclaim an idle VM, so the server must be rebuildable from scratch (`docs/deploy.md`).
 - Demo scope: no real WhatsApp provider (#90), no TOTP (#91) and no formal legal texts for now.
+- **Deployment is postponed to the end of the project** (owner, 2026-12-23): no Oracle, DuckDNS or Vercel steps until
+  development is finished; `docs/deploy.md` and the scripts stay ready. The real LCP measurement waits for it too:
+  until then measure the production build locally with the local API and compare with `docs/performance.md`.
 
 ### Content management (decided with the owner after the content inventory)
 All content and data are managed from the admin panel without code changes: texts, pictures, prices, sections, their
@@ -355,6 +358,9 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Production and deploy, stage 3b (Issue #111): `docker/prod` (separate PHP image without dev tools, opcache; Caddy with
   the DuckDNS DNS-01 module), `deploy/` (compose, server setup, release, push, backup, restore, `rehearse.sh`),
   `backend-deploy.yml` over SSH (manual, or on `main`; skips without its secrets), a production rehearsal job in
-  `backend-ci.yml` (amd64 and ARM runners), and the owner's guide in `docs/deploy.md`. Not deployed yet; phase 4 waits for the owner's trial.
+  `backend-ci.yml`, and the owner's guide in `docs/deploy.md`. Not deployed yet.
+
+- Deployment postponed (Issue #113): recorded above, local LCP baseline in `docs/performance.md`, the ARM rehearsal
+  runs only when `docker/prod`, `deploy/` or the workflow change.
 
 Phase 1 pages are complete.
