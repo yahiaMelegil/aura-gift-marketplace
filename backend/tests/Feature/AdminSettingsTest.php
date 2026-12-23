@@ -45,18 +45,20 @@ it('saves changes, shows them publicly, bumps the version once and audits them',
 
     $this->putJson('/api/v1/admin/settings', settingsBody([
         'phone' => '+970 59 000 0000', 'instagram' => '@aura.example', 'free_delivery_threshold_agorot' => 60000,
+        'default_delivery_fee_agorot' => 3000,
         'order_notification_phone' => '0599111111',
     ]), signIn($admin))->assertOk()->assertJsonPath('data.instagram', '@aura.example');
 
     $public = $this->getJson('/api/v1/settings')
         ->assertJsonPath('data.phone', '+970 59 000 0000')
-        ->assertJsonPath('data.free_delivery_threshold_agorot', 60000);
+        ->assertJsonPath('data.free_delivery_threshold_agorot', 60000)
+        ->assertJsonPath('data.default_delivery_fee_agorot', 3000);
     expect($public->getContent())->not->toContain('0599111111')
         ->and(ContentVersion::current())->toBe($version + 1);
 
     $entry = AuditLog::query()->where('action', 'settings.updated')->sole();
     expect($entry->user_id)->toBe($admin->id)
-        ->and(array_keys($entry->changes))->toEqualCanonicalizing(['phone', 'instagram', 'free_delivery_threshold_agorot', 'order_notification_phone'])
+        ->and(array_keys($entry->changes))->toEqualCanonicalizing(['phone', 'instagram', 'free_delivery_threshold_agorot', 'default_delivery_fee_agorot', 'order_notification_phone'])
         ->and($entry->changes['free_delivery_threshold_agorot'])->toEqual(['from' => 50000, 'to' => 60000]);
 });
 

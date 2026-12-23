@@ -9,7 +9,7 @@ it('serves what the site shows today, both languages, with empty contact details
     $this->getJson('/api/v1/site')->assertOk()
         ->assertJsonPath('data.platform_name', ['ar' => 'أورا', 'en' => 'AURA'])
         ->assertJsonPath('data.footer_lead.en', 'Gift boxes designed with care and ready to give.')
-        ->assertJsonPath('data.settings', ['phone' => '', 'email' => '', 'instagram' => '', 'whatsapp' => '', 'free_delivery_threshold_agorot' => 50000])
+        ->assertJsonPath('data.settings', ['phone' => '', 'email' => '', 'instagram' => '', 'whatsapp' => '', 'free_delivery_threshold_agorot' => 50000, 'default_delivery_fee_agorot' => 2500])
         ->assertJsonPath('data.logo', null)
         ->assertJsonPath('data.mark_light', null)
         ->assertJsonPath('data.mark_dark', null)
@@ -24,6 +24,7 @@ it('serves what the site shows today, both languages, with empty contact details
 it('serves the contact settings without the private ones', function () {
     $this->getJson('/api/v1/settings')->assertOk()->assertExactJson(['data' => [
         'phone' => '', 'email' => '', 'instagram' => '', 'whatsapp' => '', 'free_delivery_threshold_agorot' => 50000,
+        'default_delivery_fee_agorot' => 2500,
     ]]);
 });
 
