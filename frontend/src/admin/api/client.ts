@@ -91,19 +91,60 @@ export async function request<T>(path: string, options: Options = {}): Promise<T
   const data: unknown = await response.json().catch(() => null)
   if (response.ok) return (data as { data: T }).data
 
+  throw failure(response.status, data, response.headers.get('Retry-After'), auth && !!token)
+}
+
+/** The error of a refused call; a 401 on a signed-in call also ends the session. */
+function failure(status: number, data: unknown, retryAfter: string | null, signedIn: boolean) {
   const error = (data ?? {}) as ErrorBody
-  const retry = Number(response.headers.get('Retry-After'))
-  const failure = new ApiError(
-    response.status,
+  const retry = Number(retryAfter)
+
+  if (status === 401 && signedIn) {
+    clearSession()
+    unauthorized.forEach((listener) => listener())
+  }
+
+  return new ApiError(
+    status,
     error.code ?? 'error',
     error.message ?? t.errors.server,
     error.errors,
     Number.isFinite(retry) && retry > 0 ? retry : null,
   )
+}
 
-  if (response.status === 401 && auth && token) {
-    clearSession()
-    unauthorized.forEach((listener) => listener())
-  }
-  throw failure
+/** Sends one file as `file`. XMLHttpRequest because fetch cannot report how much was sent. */
+export function upload<T>(
+  path: string,
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const token = readToken()
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${apiBase()}${path}`)
+    xhr.setRequestHeader('Accept', 'application/json')
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100))
+    }
+    xhr.onerror = () => reject(new ApiError(0, 'network', t.errors.network))
+    xhr.onload = () => {
+      let data: unknown = null
+      try {
+        data = JSON.parse(xhr.responseText)
+      } catch {
+        /* Not JSON: the status decides. */
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve((data as { data: T }).data)
+      // Asked only on 429: the browser logs a warning for a header the API does not expose.
+      const retry = xhr.status === 429 ? xhr.getResponseHeader('Retry-After') : null
+      reject(failure(xhr.status, data, retry, !!token))
+    }
+
+    const body = new FormData()
+    body.append('file', file)
+    xhr.send(body)
+  })
 }
