@@ -363,4 +363,10 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Deployment postponed (Issue #113): recorded above, local LCP baseline in `docs/performance.md`, the ARM rehearsal
   runs only when `docker/prod`, `deploy/` or the workflow change.
 
+- Settings API, stage 4a (Issue #115, part of #17): `settings`, `menu_links` and `media` tables; public `GET /site` and
+  `/settings` with an ETag from `content_version`; admin settings, brand image and menu-link endpoints with Policies and
+  audit; uploads are re-encoded (no EXIF), WebP/PNG only for the identity, SVG refused. The first content arrives with a
+  migration that runs `ContentSeeder`, matching today's site. Contract change: `logo`, `mark_light` and `mark_dark` are
+  `null` until uploaded, and admin settings return them too.
+
 Phase 1 pages are complete.
