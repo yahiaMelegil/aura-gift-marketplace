@@ -352,4 +352,9 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   (`frontend/scripts/vercel-ignore.sh`); `docs/deploy.md` covers the dashboard settings, `VITE_API_URL`, the CORS lists
   (one project's preview addresses only) and the rebuild policy (batched for 2 minutes, 20 a day; built later, #107).
 
+- Production and deploy, stage 3b (Issue #111): `docker/prod` (separate PHP image without dev tools, opcache; Caddy with
+  the DuckDNS DNS-01 module), `deploy/` (compose, server setup, release, push, backup, restore, `rehearse.sh`),
+  `backend-deploy.yml` over SSH (manual, or on `main`; skips without its secrets), a production rehearsal job in
+  `backend-ci.yml` (amd64 and ARM runners), and the owner's guide in `docs/deploy.md`. Not deployed yet; phase 4 waits for the owner's trial.
+
 Phase 1 pages are complete.

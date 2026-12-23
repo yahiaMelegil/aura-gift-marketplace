@@ -104,3 +104,5 @@ keep a fixed count: admin edits content, never the count (validate it).
   were removed because the admin `users` table is created by the sign-in stage.
 - Sign-in (Issue #96): admin/staff `users`, `audit_logs`, auth routes, token rules (8 hours, 1 hour idle, deleted on
   deactivation, role or password change), login limit, Policies, admin headers. First admin: `php artisan admin:create`. Lost password: `php artisan admin:reset-password`.
+- Production and deploy (Issue #111): see `docs/deploy.md`. A change to `docker/prod` or `deploy/` must keep
+  `deploy/rehearse.sh` passing.

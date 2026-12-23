@@ -1,0 +1,50 @@
+# HTTPS for the API. SITE_ADDRESS is the DuckDNS name; the certificate comes from Let's Encrypt with the DNS-01
+# challenge, and Caddy renews it by itself. The DuckDNS token is read from the server's environment only.
+{
+	admin off
+	email {$ACME_EMAIL}
+}
+
+(duckdns) {
+	tls {
+		dns duckdns {env.DUCKDNS_TOKEN}
+		resolvers 1.1.1.1
+	}
+}
+
+# For rehearsing on a computer without a domain (SITE_ADDRESS=http://localhost).
+(plain) {
+}
+
+(api) {
+	encode zstd gzip
+	header -Server
+	header X-Content-Type-Options nosniff
+
+	# Uploaded pictures, served from the shared volume. Their names carry a fingerprint.
+	handle_path /media/* {
+		root * /srv/media
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Everything else is Laravel's front controller.
+	handle {
+		root * /var/www/html/public
+		request_body {
+			max_size 12MB
+		}
+		php_fastcgi app:9000
+	}
+}
+
+{$SITE_ADDRESS} {
+	import {$TLS_SNIPPET:duckdns}
+	header Strict-Transport-Security "max-age=31536000"
+	import api
+}
+
+# Inside the container only (not published): the health check after a release, without TLS.
+http://:2015 {
+	import api
+}

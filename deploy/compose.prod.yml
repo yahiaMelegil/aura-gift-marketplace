@@ -1,0 +1,81 @@
+# Production: MySQL, PHP-FPM, queue worker, scheduler and Caddy. Run it through deploy/compose.sh, which passes
+# the server's .env and the fixed project name (the volumes belong to that name, so they survive new releases).
+x-app: &app
+  image: aura-backend:${AURA_RELEASE:-local}
+  build:
+    context: ..
+    dockerfile: docker/prod/Dockerfile
+    target: app
+  restart: unless-stopped
+  env_file: ${AURA_ENV_FILE:?set by deploy/compose.sh}
+  environment:
+    APP_ENV: production
+    APP_DEBUG: 'false'
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: '3306'
+    MEDIA_DISK: media
+  volumes:
+    - media:/var/www/html/storage/app/media
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?}
+      MYSQL_USER: ${DB_USERNAME:?}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  app:
+    <<: *app
+
+  queue:
+    <<: *app
+    command: ['php', 'artisan', 'queue:work', '--tries=3', '--sleep=3', '--max-time=3600']
+
+  scheduler:
+    <<: *app
+    command: ['php', 'artisan', 'schedule:work']
+
+  web:
+    image: aura-web:${AURA_RELEASE:-local}
+    build:
+      context: ..
+      dockerfile: docker/prod/Dockerfile
+      target: web
+    restart: unless-stopped
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+      - '${HTTPS_PORT:-443}:443/udp'
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+      ACME_EMAIL: ${ACME_EMAIL:?}
+      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN:-}
+      TLS_SNIPPET: ${TLS_SNIPPET:-duckdns}
+    volumes:
+      # The certificate and the ACME account live here: keep them, Let's Encrypt limits how often it issues.
+      - caddy-data:/data
+      - caddy-config:/config
+      - media:/srv/media:ro
+    depends_on:
+      - app
+
+volumes:
+  db-data:
+  media:
+  caddy-data:
+  caddy-config:
