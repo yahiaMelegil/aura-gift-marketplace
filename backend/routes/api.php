@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\MenuLinkController;
 use App\Http\Controllers\Admin\OccasionController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\BuilderController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\SiteController;
@@ -20,6 +21,7 @@ Route::middleware(['throttle:public', PublicContentCache::class])->group(functio
     Route::get('/settings', [SiteController::class, 'settings']);
     Route::get('/products', [CatalogController::class, 'products']);
     Route::get('/occasions', [CatalogController::class, 'occasions']);
+    Route::get('/builder', BuilderController::class);
 });
 
 Route::prefix('admin')->group(function () {
