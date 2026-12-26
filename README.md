@@ -64,6 +64,13 @@ Open http://localhost:5173/admin (Arabic only, not linked from the site). It nee
 `VITE_API_URL` (copy `frontend/.env.example` to `frontend/.env.local` to change it); by default it is
 `http://localhost:8000/api/v1`. The panel's code is in `frontend/src/admin` and is never part of the public pages.
 
+### Content from the API
+
+`docker compose up` starts the frontend and the API together. The header and footer links, the contact details, the
+logo and the delivery amounts come from `GET /api/v1/site` and are edited in the admin panel (Settings and Menus).
+Without an API, or while it is slow, the site shows its built-in content. A production build asks the API only when
+`VITE_API_URL` is set at build time. The frontend tests use a mocked API.
+
 ### Backend
 
 `docker compose up` also starts the Laravel API on http://localhost:8000 (PHP 8.4, MySQL 8.4, nginx and a queue worker).

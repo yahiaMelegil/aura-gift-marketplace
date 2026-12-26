@@ -381,4 +381,11 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 
 - Retry-After (Issue #122): the API exposes it through CORS, so the sign-in screen can say how many seconds to wait.
 
+- Menus screen and public content, stage 4c (Issue #124, part of #17): `/admin/menus` (header and footer links: names,
+  drag order, show and hide; no adding or deleting). The header, footer, contact details, logo, marks and delivery
+  amounts read `GET /site` through `hooks/useSiteContent.ts`: the built-in content shows first and stays if the API is
+  slow or down (the request waits 2 s after `load`: a temporary trade-off, to be replaced by a build-time snapshot
+  in stage 7, see `docs/performance.md`), and the last answer is kept in the browser (`aura.site.v1`). Delivery is charged by the same amounts
+  that are shown. Tests never call a real backend (`src/test/setup.ts`).
+
 Phase 1 pages are complete.
