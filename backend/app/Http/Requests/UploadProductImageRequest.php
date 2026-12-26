@@ -14,8 +14,6 @@ use Illuminate\Support\Facades\Gate;
  */
 class UploadProductImageRequest extends FormRequest
 {
-    private const MIN_SIDE = 720;
-
     private const MAX_SIDE = 4096;
 
     private const MAX_PIXELS = 12_000_000;
@@ -61,6 +59,12 @@ class UploadProductImageRequest extends FormRequest
         return is_string($ar) && is_string($en) ? ['ar' => $ar, 'en' => $en] : null;
     }
 
+    /** @return array{int, int} */
+    protected function minimumSize(): array
+    {
+        return [720, 720];
+    }
+
     private function dimensions(): Closure
     {
         return function (string $attribute, mixed $file, Closure $fail): void {
@@ -74,8 +78,10 @@ class UploadProductImageRequest extends FormRequest
 
             [$width, $height] = $size;
 
-            if (min($width, $height) < self::MIN_SIDE) {
-                $fail(__('admin.fields.image_too_small', ['width' => self::MIN_SIDE, 'height' => self::MIN_SIDE]));
+            [$minWidth, $minHeight] = $this->minimumSize();
+
+            if ($width < $minWidth || $height < $minHeight) {
+                $fail(__('admin.fields.image_too_small', ['width' => $minWidth, 'height' => $minHeight]));
             } elseif (max($width, $height) > self::MAX_SIDE || $width * $height > self::MAX_PIXELS) {
                 $fail(__('admin.fields.image_too_large', ['side' => self::MAX_SIDE]));
             }

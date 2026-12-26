@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BoxItemController;
+use App\Http\Controllers\Admin\CardStyleController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuLinkController;
 use App\Http\Controllers\Admin\OccasionController;
+use App\Http\Controllers\Admin\PackagingController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\BuilderController;
@@ -64,5 +67,20 @@ Route::prefix('admin')->group(function () {
         Route::patch('/products/{product}/availability', [ProductController::class, 'availability'])->whereNumber('product');
         Route::put('/products/{product}/media/reorder', [ProductController::class, 'reorderMedia'])->whereNumber('product');
         Route::post('/products/{product}/media/gallery', [ProductController::class, 'upload'])->whereNumber('product');
+
+        foreach ([
+            'packagings' => [PackagingController::class, 'image'],
+            'box-items' => [BoxItemController::class, 'image'],
+            'card-styles' => [CardStyleController::class, 'paper|preview'],
+        ] as $path => [$controller, $collections]) {
+            Route::get("/{$path}", [$controller, 'index']);
+            Route::post("/{$path}", [$controller, 'store']);
+            Route::put("/{$path}/reorder", [$controller, 'reorder']);
+            Route::get("/{$path}/{id}", [$controller, 'show'])->whereNumber('id');
+            Route::put("/{$path}/{id}", [$controller, 'update'])->whereNumber('id');
+            Route::delete("/{$path}/{id}", [$controller, 'destroy'])->whereNumber('id');
+            Route::patch("/{$path}/{id}/visibility", [$controller, 'visibility'])->whereNumber('id');
+            Route::post("/{$path}/{id}/media/{collection}", [$controller, 'upload'])->whereNumber('id')->where('collection', $collections);
+        }
     });
 });
