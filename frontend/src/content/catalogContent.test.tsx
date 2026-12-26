@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it } from 'vitest'
+import { queryClient } from '../app/queryClient'
 import { routes } from '../app/routes'
 import { occasions, products } from '../data/catalog'
 import { readOccasions, readProducts } from './catalogContent'
@@ -62,6 +63,34 @@ describe('the site with the API’s catalog', () => {
     const card = (await screen.findByRole('heading', { name: 'brand-new' })).closest('article')!
     expect(within(card).getByRole('button', { name: 'Unavailable: brand-new' })).toBeDisabled()
     expect(card.querySelector('img')).toBeNull()
+  })
+
+  it('keeps the same picture elements when the answer matches what is shown', async () => {
+    open('/en/gift-boxes')
+    const heading = await screen.findByRole('heading', { name: 'Oud Evening' })
+    const picture = heading.closest('article')!.querySelector('img')!
+    const source = picture.getAttribute('src')
+
+    act(() => {
+      queryClient.setQueryData(
+        ['products'],
+        products.map((box) => ({
+          slug: box.id,
+          name: box.name,
+          description: box.description,
+          price_agorot: box.price * 100,
+          badge: box.tag ?? null,
+          brand: box.brand,
+          is_available: true,
+          featured_position: box.featured,
+          images: [],
+          occasions: box.occasions,
+        })),
+      )
+    })
+
+    expect(heading.closest('article')!.querySelector('img')).toBe(picture)
+    expect(picture.getAttribute('src')).toBe(source)
   })
 
   it('lists the featured boxes in their places', async () => {

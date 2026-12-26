@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
+import { useAfterFirstRender } from '../../hooks/useAfterFirstRender'
 import { useProducts } from '../../hooks/useProducts'
 import { useI18n } from '../../i18n/context'
 import { SectionHeading } from '../brand/SectionHeading'
@@ -16,6 +17,8 @@ const PLACEMENT = [
 
 export function FeaturedBoxes() {
   const { lang, t } = useI18n()
+  // Below the fold: kept out of the first render, which draws the hero.
+  const ready = useAfterFirstRender()
   const featured = useProducts()
     .filter((product) => product.featured !== null)
     .sort((a, b) => a.featured! - b.featured!)
@@ -39,11 +42,19 @@ export function FeaturedBoxes() {
           />
         </Reveal>
         <div className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-y-20">
-          {featured.slice(0, PLACEMENT.length).map((product, index) => (
-            <Reveal key={product.id} delay={(index % 2) * 120} className={PLACEMENT[index]}>
-              <ProductCard product={product} />
-            </Reveal>
-          ))}
+          {ready
+            ? featured.slice(0, PLACEMENT.length).map((product, index) => (
+                <Reveal key={product.id} delay={(index % 2) * 120} className={PLACEMENT[index]}>
+                  <ProductCard product={product} />
+                </Reveal>
+              ))
+            : PLACEMENT.map((placement) => (
+                <div
+                  key={placement}
+                  className={`skeleton aspect-[4/5] rounded-[0.35rem] ${placement}`}
+                  aria-hidden="true"
+                />
+              ))}
         </div>
         <Reveal className="mt-20 md:mt-28">
           <NoteTeaser />
