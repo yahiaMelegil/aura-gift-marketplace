@@ -406,5 +406,8 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   capacity rule (backend only; `backend/CLAUDE.md`). The public site still uses `data/builder.ts`. The last visible
   packaging and card design cannot be hidden or deleted. Stage 8 orders must copy each thumbnail (a new upload
   deletes the old one).
+- Admin builder screens, stage 6b (Issue #145): `/admin/packagings`, `/admin/box-items` and `/admin/card-styles`
+  (admins only): table, order, form, picture upload (JPEG too), a colour palette, a preview of the writing area, and
+  the server's reason when the last visible packaging or card design is refused. The public site does not read them yet.
 
 Phase 1 pages are complete.
