@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { allOccasions, allProducts, reorderRecords, type Entity } from '../api/catalog'
+import { allRecords, reorderRecords, type Entity } from '../api/catalog'
 import { ApiError } from '../api/client'
 import type { Bilingual } from '../api/types'
 import { LoadError } from '../components/PageStates'
@@ -24,8 +24,7 @@ export function OrderPage({ entity }: { entity: Entity }) {
   const key = ['admin', entity, 'all']
   const { data, error, isPending, refetch } = useQuery({
     queryKey: key,
-    queryFn: ({ signal }): Promise<Row[]> =>
-      entity === 'occasions' ? allOccasions(signal) : allProducts(signal),
+    queryFn: ({ signal }) => allRecords<Row>(entity, signal),
   })
 
   // The new order shows at once and goes back if the server refuses it.

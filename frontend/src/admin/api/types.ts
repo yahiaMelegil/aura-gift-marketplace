@@ -103,3 +103,44 @@ export type ProductInput = Pick<
 export type OccasionInput = Pick<Occasion, 'slug' | 'name' | 'is_visible' | 'show_on_home'> & {
   updated_at?: string
 }
+
+interface BuilderRecord {
+  id: number
+  slug: string
+  name: Bilingual
+  /** Integer agorot. */
+  price_agorot: number
+  is_visible: boolean
+  /** One list per collection; empty while nothing is uploaded. */
+  media: Record<string, MediaImage[]>
+  created_at: string
+  updated_at: string
+}
+
+export interface Packaging extends BuilderRecord {
+  description: Bilingual
+  /** In slots. */
+  capacity: number
+}
+
+export interface BoxItem extends BuilderRecord {
+  kind: Bilingual | null
+  slots: number
+  is_available: boolean
+}
+
+export interface TextArea {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
+export interface CardStyle extends BuilderRecord {
+  bg_color: string
+  ink_color: string
+  /** The margins of the writing on the preview, in percent. */
+  text_area: TextArea
+}
+
+export type BuilderOption = Packaging | BoxItem | CardStyle

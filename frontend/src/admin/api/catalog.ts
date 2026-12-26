@@ -1,7 +1,8 @@
+import type { BuilderEntity } from './builder'
 import { request, requestPage, upload } from './client'
 import type { MediaImage, Occasion, OccasionInput, Product, ProductInput } from './types'
 
-export type Entity = 'occasions' | 'products'
+export type Entity = 'occasions' | 'products' | BuilderEntity
 
 export interface ListQuery {
   page: number
@@ -12,7 +13,7 @@ const query = ({ page, search }: ListQuery) =>
   `?${new URLSearchParams({ page: String(page), ...(search && { search }) })}`
 
 /** Every record, page after page: ordering and choosing need the whole list. */
-async function all<T>(entity: Entity, signal?: AbortSignal): Promise<T[]> {
+export async function allRecords<T>(entity: Entity, signal?: AbortSignal): Promise<T[]> {
   const rows: T[] = []
   let page = 1
   let last: number
@@ -30,7 +31,7 @@ async function all<T>(entity: Entity, signal?: AbortSignal): Promise<T[]> {
 
 export const listOccasions = (list: ListQuery, signal?: AbortSignal) =>
   requestPage<Occasion>(`/admin/occasions${query(list)}`, signal)
-export const allOccasions = (signal?: AbortSignal) => all<Occasion>('occasions', signal)
+export const allOccasions = (signal?: AbortSignal) => allRecords<Occasion>('occasions', signal)
 export const getOccasion = (id: string, signal?: AbortSignal) =>
   request<Occasion>(`/admin/occasions/${id}`, { signal })
 export const createOccasion = (body: OccasionInput) =>
@@ -40,7 +41,7 @@ export const saveOccasion = (id: number, body: OccasionInput) =>
 
 export const listProducts = (list: ListQuery, signal?: AbortSignal) =>
   requestPage<Product>(`/admin/products${query(list)}`, signal)
-export const allProducts = (signal?: AbortSignal) => all<Product>('products', signal)
+export const allProducts = (signal?: AbortSignal) => allRecords<Product>('products', signal)
 export const getProduct = (id: string, signal?: AbortSignal) =>
   request<Product>(`/admin/products/${id}`, { signal })
 export const createProduct = (body: ProductInput) =>

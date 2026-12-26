@@ -79,6 +79,26 @@ function FieldControl({ field }: { field: FieldSpec }) {
   }
   const error = (get(errors, field.name) as { message?: string } | undefined)?.message
 
+  if (field.type === 'number') {
+    return (
+      <Field reserve id={id} label={field.label} error={error}>
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          dir="ltr"
+          min={field.min}
+          max={field.max}
+          className="field text-right"
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          {...register(field.name, { valueAsNumber: true })}
+        />
+        {field.hint && <p className="mt-1 text-xs text-muted-foreground">{field.hint}</p>}
+      </Field>
+    )
+  }
+
   return (
     <Field reserve id={id} label={field.label} error={error}>
       <input
