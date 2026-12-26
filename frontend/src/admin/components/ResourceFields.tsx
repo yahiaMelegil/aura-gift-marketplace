@@ -2,6 +2,7 @@ import { get, useFormContext } from 'react-hook-form'
 import { Field } from '../../components/form/Field'
 import type { FieldSpec, SectionSpec } from '../resources/types'
 import { BilingualField } from './BilingualField'
+import { ColorField } from './ColorField'
 import { MoneyField } from './MoneyField'
 
 /** Draws the sections of a resource description inside a ResourceForm. */
@@ -49,6 +50,7 @@ function FieldControl({ field }: { field: FieldSpec }) {
     )
   }
   if (field.type === 'money') return <MoneyField name={field.name} label={field.label} />
+  if (field.type === 'color') return <ColorField name={field.name} label={field.label} />
 
   const id = `field-${field.name}`
   if (field.type === 'checkbox') {

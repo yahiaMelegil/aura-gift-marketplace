@@ -1,7 +1,9 @@
 import {
+  Candy,
   Gift,
   LayoutDashboard,
   ListOrdered,
+  Mail,
   Package,
   PartyPopper,
   Settings,
@@ -31,6 +33,8 @@ export const NAV: NavItem[] = [
   { to: '/admin/products', label: t.nav.products, icon: Gift, roles: ['admin', 'staff'] },
   { to: '/admin/occasions', label: t.nav.occasions, icon: PartyPopper, roles: ['admin'] },
   { to: '/admin/packagings', label: t.nav.packagings, icon: Package, roles: ['admin'] },
+  { to: '/admin/box-items', label: t.nav.boxItems, icon: Candy, roles: ['admin'] },
+  { to: '/admin/card-styles', label: t.nav.cardStyles, icon: Mail, roles: ['admin'] },
   { to: '/admin/menus', label: t.nav.menus, icon: ListOrdered, roles: ['admin'] },
   { to: '/admin/settings', label: t.nav.settings, icon: Settings, roles: ['admin'] },
 ]

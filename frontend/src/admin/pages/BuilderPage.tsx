@@ -12,6 +12,7 @@ import {
 import { ApiError } from '../api/client'
 import { deleteMedia } from '../api/settings'
 import type { BuilderOption, MediaImage } from '../api/types'
+import { CardWritingPreview } from '../components/CardWritingPreview'
 import { ImageUpload } from '../components/ImageUpload'
 import { LoadError } from '../components/PageStates'
 import { ResourceFields } from '../components/ResourceFields'
@@ -62,6 +63,8 @@ function BuilderForm({ kind, stored }: { kind: BuilderEntity; stored?: BuilderOp
     )
     void client.invalidateQueries({ queryKey: builderKey(kind), refetchType: 'none' })
   }
+
+  const preview = stored?.media.preview?.[0]?.url
 
   return (
     <>
@@ -122,7 +125,14 @@ function BuilderForm({ kind, stored }: { kind: BuilderEntity; stored?: BuilderOp
           return resource.values(saved)
         }}
       >
-        <ResourceFields sections={resource.sections} />
+        <div className="space-y-6">
+          <ResourceFields sections={resource.sections} />
+          {kind === 'card-styles' && (
+            <CardWritingPreview
+              picture={preview ?? (stored && resource.collections[0].builtIn(stored.slug))}
+            />
+          )}
+        </div>
       </ResourceForm>
     </>
   )

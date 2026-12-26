@@ -2,7 +2,7 @@ import type { ListQuery } from './catalog'
 import { request, requestPage, upload } from './client'
 import type { BuilderOption, MediaImage } from './types'
 
-export type BuilderEntity = 'packagings'
+export type BuilderEntity = 'packagings' | 'box-items' | 'card-styles'
 
 export const listOptions = (kind: BuilderEntity, list: ListQuery, signal?: AbortSignal) =>
   requestPage<BuilderOption>(

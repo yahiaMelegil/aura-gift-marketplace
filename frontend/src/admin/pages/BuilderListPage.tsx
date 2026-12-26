@@ -2,10 +2,10 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { ArrowUpDown, Pencil, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatMoney } from '../../lib/format'
-import { listOptions, type BuilderEntity } from '../api/builder'
+import { listOptions, saveOption, type BuilderEntity } from '../api/builder'
 import { removeRecord, setVisibility } from '../api/catalog'
 import { ApiError } from '../api/client'
-import type { BuilderOption, Packaging } from '../api/types'
+import type { BoxItem, BuilderOption, CardStyle, Packaging } from '../api/types'
 import { DataTable, type Column } from '../components/DataTable'
 import { DeleteButton } from '../components/DeleteButton'
 import { OptionThumb } from '../components/OptionThumb'
@@ -35,6 +35,50 @@ export function BuilderListPage({ kind }: { kind: BuilderEntity }) {
         key: 'capacity',
         header: t.builder.capacity,
         cell: (row) => <span>{(row as Packaging).capacity}</span>,
+      },
+    ],
+    'box-items': [
+      {
+        key: 'slots',
+        header: t.builder.slots,
+        cell: (row) => <span>{(row as BoxItem).slots}</span>,
+      },
+      {
+        key: 'available',
+        header: t.products.availability,
+        cell: (row) => (
+          <VisibilityToggle
+            visible={(row as BoxItem).is_available}
+            label={row.name.ar}
+            name={t.products.availabilityOf(row.name.ar)}
+            words={{ on: t.products.available, off: t.products.unavailable }}
+            onChange={async (is_available) => {
+              await saveOption(kind, row.id, {
+                ...resource.input({ ...resource.values(row), is_available }),
+                updated_at: row.updated_at,
+              })
+              await reload()
+            }}
+          />
+        ),
+      },
+    ],
+    'card-styles': [
+      {
+        key: 'colors',
+        header: t.builder.colorsColumn,
+        cell: (row) => {
+          const { bg_color, ink_color } = row as CardStyle
+          return (
+            <span
+              className="inline-block rounded-md border border-border px-3 py-1 text-xs font-bold"
+              style={{ backgroundColor: bg_color, color: ink_color }}
+              dir="ltr"
+            >
+              {bg_color} / {ink_color}
+            </span>
+          )
+        },
       },
     ],
   }

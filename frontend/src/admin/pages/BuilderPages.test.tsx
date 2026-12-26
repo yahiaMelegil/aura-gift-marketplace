@@ -4,7 +4,7 @@ import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminApp from '../AdminApp'
-import type { Packaging } from '../api/types'
+import type { BoxItem, CardStyle, Packaging } from '../api/types'
 import { saveSession } from '../auth/session'
 
 const stamp = '2026-12-27T10:00:00+00:00'
@@ -17,6 +17,26 @@ const packaging: Packaging = {
   description: { ar: 'وصف', en: 'Text' },
   capacity: 8,
   media: { image: [] },
+}
+const item: BoxItem = {
+  ...base,
+  id: 2,
+  slug: 'brand-new',
+  name: { ar: 'قطعة', en: 'Piece' },
+  kind: null,
+  slots: 2,
+  is_available: true,
+  media: { image: [] },
+}
+const style: CardStyle = {
+  ...base,
+  id: 3,
+  slug: 'cream',
+  name: { ar: 'كريمي', en: 'Cream' },
+  bg_color: '#F6E9D8',
+  ink_color: '#710D2B',
+  text_area: { top: 20, right: 25, bottom: 23, left: 25 },
+  media: { paper: [], preview: [] },
 }
 const refusal = 'هذا آخر تغليف ظاهر، والباني لا يعمل بدونه.'
 
@@ -36,6 +56,9 @@ beforeEach(() => {
     'GET /admin/auth/me': () => json(200, { data: { id: 1, name: 'ريم', role } }),
     'GET /admin/packagings': () => list([packaging]),
     'GET /admin/packagings/1': () => json(200, { data: packaging }),
+    'GET /admin/box-items': () => list([item]),
+    'GET /admin/box-items/2': () => json(200, { data: item }),
+    'GET /admin/card-styles/3': () => json(200, { data: style }),
   }
   vi.stubGlobal(
     'fetch',
@@ -66,7 +89,7 @@ function open(path: string) {
 const lastVisible = () => json(409, { message: refusal, code: 'last_visible' })
 
 describe('the builder screens', () => {
-  it.each(['/admin/packagings', '/admin/packagings/new', '/admin/packagings/order'])(
+  it.each(['/admin/packagings', '/admin/box-items/new', '/admin/card-styles/order'])(
     'are not for staff: %s',
     async (path) => {
       role = 'staff'
@@ -115,5 +138,74 @@ describe('the builder screens', () => {
       expect(await screen.findByText('رقم صحيح من 1 إلى 30.')).toBeInTheDocument()
     }
     expect(sent).toEqual([])
+  })
+
+  it('switches availability by saving the whole piece, with no kind sent as null', async () => {
+    handlers['PUT /admin/box-items/2'] = () => json(200, { data: item })
+    const user = userEvent.setup()
+    open('/admin/box-items')
+
+    await user.click(await screen.findByRole('switch', { name: 'توفر قطعة' }))
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0][1]).toMatchObject({
+      slug: 'brand-new',
+      slots: 2,
+      kind: null,
+      is_available: false,
+      updated_at: stamp,
+    })
+    // A piece the site has no picture of shows none, never a broken one.
+    expect(screen.getByText('بدون صورة بعد')).toBeInTheDocument()
+  })
+
+  it('picks a colour from the palette and moves the writing area with the margins', async () => {
+    handlers['PUT /admin/card-styles/3'] = () => json(200, { data: style })
+    const user = userEvent.setup()
+    open('/admin/card-styles/3')
+
+    await user.click(await screen.findByRole('button', { name: 'لون الحبر: #710625' }))
+    const top = screen.getByLabelText('من الأعلى ٪')
+    await user.clear(top)
+    await user.type(top, '30')
+    expect(screen.getByTestId('writing-area')).toHaveStyle({ top: '30%', color: '#710625' })
+
+    await user.click(screen.getByRole('button', { name: 'حفظ' }))
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0][1]).toMatchObject({
+      ink_color: '#710625',
+      text_area: { top: 30, right: 25, bottom: 23, left: 25 },
+    })
+  })
+
+  it('refuses a colour that is not one, and margins that leave no room', async () => {
+    const user = userEvent.setup()
+    open('/admin/card-styles/3')
+
+    const paper = await screen.findByRole('textbox', { name: 'لون الورق' })
+    await user.clear(paper)
+    await user.type(paper, 'red')
+    const bottom = screen.getByLabelText('من الأسفل ٪')
+    await user.clear(bottom)
+    await user.type(bottom, '80')
+    await user.click(screen.getByRole('button', { name: 'حفظ' }))
+
+    expect(await screen.findByText(/لون بصيغة/)).toBeInTheDocument()
+    expect(screen.getByText('هوامش الكتابة لا تترك مكاناً على البطاقة.')).toBeInTheDocument()
+    expect(sent).toEqual([])
+  })
+
+  it("offers the site's own pictures until one is uploaded, and takes JPEG too", async () => {
+    open('/admin/card-styles/3')
+    const preview = await screen.findByRole('group', { name: 'صورة المعاينة' })
+
+    expect(within(preview).getByRole('img')).toHaveAttribute(
+      'src',
+      '/images/builder/cards/classic-cream-preview.webp',
+    )
+    expect(within(preview).getByText(/الحد الأدنى 640×640 بكسل/)).toBeInTheDocument()
+    expect(within(preview).getByLabelText('ملف صورة المعاينة')).toHaveAttribute(
+      'accept',
+      'image/png,image/webp,image/jpeg',
+    )
   })
 })
