@@ -15,13 +15,6 @@ const LEAVE_MS = 1000
 
 type Note = { to: string; text: string; from: string }
 
-/** The key of an occasion's notes in the dictionary, from its English name in the data. */
-const slug = (name: string) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-
 /**
  * "A note that sounds like them": a stack of gift cards with a handwritten note. Every 3 seconds the
  * next note comes in (the old one lifts and fades), through every note of every occasion, round and
@@ -33,12 +26,18 @@ export function NoteTeaser() {
   const mark = useSiteContent().markDark?.url ?? '/brand/aura-mark.svg'
   const { lang, t } = useI18n()
   const reduced = useMediaQuery(REDUCED_MOTION)
-  const { data: occasions } = useOccasions()
+  const occasions = useOccasions()
   const [pos, setPos] = useState(0)
   const [hidden, setHidden] = useState(() => document.hidden)
 
-  const sequence = Object.entries(t.home.note.sets).flatMap(([key, notes]) =>
-    notes.map((note) => ({ key, note })),
+  // Notes are written for some occasions (by slug); the chips are those of them the home page lists.
+  const sets = t.home.note.sets
+  const chips = occasions
+    .filter((occasion) => occasion.showOnHome && Object.hasOwn(sets, occasion.slug))
+    .map((occasion) => ({ key: occasion.slug, label: occasion.name[lang] }))
+  const keys = chips.length ? chips.map((chip) => chip.key) : Object.keys(sets)
+  const sequence = keys.flatMap((key) =>
+    sets[key as keyof typeof sets].map((note) => ({ key, note })),
   )
   const current = sequence[pos % sequence.length]
 
@@ -75,10 +74,6 @@ export function NoteTeaser() {
     if (key === current.key) return
     setPos(sequence.findIndex((item) => item.key === key))
   }
-
-  const chips = (occasions ?? [])
-    .map((occasion) => ({ key: slug(occasion.name.en), label: occasion.name[lang] }))
-    .filter((chip) => t.home.note.sets[chip.key as keyof typeof t.home.note.sets])
 
   return (
     <section ref={root} className="note-teaser" aria-labelledby="note-title">

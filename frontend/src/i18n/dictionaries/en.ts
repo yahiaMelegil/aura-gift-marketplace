@@ -178,7 +178,7 @@ export const en: Dictionary = {
     add: 'Add to cart',
     added: 'Added to cart',
     saveFailed: 'Could not save, retry',
-    loadFailed: 'The boxes could not be loaded.',
+    unavailable: 'Unavailable',
   },
   footer: {
     nav: 'Site links',

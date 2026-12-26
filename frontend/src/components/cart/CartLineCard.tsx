@@ -17,7 +17,9 @@ function LinePicture({ line, box }: { line: CartLine; box?: CustomBox }) {
   const [broken, setBroken] = useState(false)
   const packagingId = box?.packaging.id
   const known = !!packagingId && assetIds.packaging.includes(packagingId)
-  const compact = catalogPictures(line.id)?.compact ?? line.image
+  // An uploaded picture is a full address; the site's own are found by the box's slug.
+  const uploaded = line.image && /^https?:/.test(line.image) ? line.image : undefined
+  const compact = uploaded ?? catalogPictures(line.id)?.compact ?? line.image
 
   return (
     <div className="relative aspect-[3/2] w-full overflow-hidden rounded-sm bg-muted">

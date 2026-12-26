@@ -165,7 +165,7 @@ export const ar = {
     add: 'أضف إلى السلة',
     added: 'أضيف إلى السلة',
     saveFailed: 'تعذّر الحفظ، حاول مجددًا',
-    loadFailed: 'تعذّر تحميل الصناديق.',
+    unavailable: 'غير متوفر',
   },
   footer: {
     nav: 'روابط الموقع',

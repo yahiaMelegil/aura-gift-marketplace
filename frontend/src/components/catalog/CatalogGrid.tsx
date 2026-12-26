@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { categories, type Category, type Product } from '../../data/catalog'
+import type { Occasion, Product } from '../../data/catalog'
 import { useI18n } from '../../i18n/context'
 import { formatNumber } from '../../lib/format'
 import { OccasionChip } from './OccasionChip'
@@ -7,20 +7,26 @@ import { GiftBoxCard } from './GiftBoxCard'
 
 /**
  * Occasion filter and grid. One choice at a time, so the filters are toggle buttons (aria-pressed),
- * not tabs. The counts come from the data. The order of the boxes stays the store's order.
+ * not tabs. The filters are the occasions with at least one box, and the counts come from the data. The order
+ * of the boxes stays the store's order.
  */
-export function CatalogGrid({ products }: { products: Product[] }) {
+export function CatalogGrid({
+  products,
+  occasions,
+}: {
+  products: Product[]
+  occasions: Occasion[]
+}) {
   const { lang, t } = useI18n()
-  const [selected, setSelected] = useState<Category | 'all'>('all')
-  const visible = products.filter((product) => selected === 'all' || product.category === selected)
+  const [selected, setSelected] = useState('all')
+  const boxesOf = (slug: string) => products.filter((product) => product.occasions.includes(slug))
+  const visible = selected === 'all' ? products : boxesOf(selected)
 
   const filters = [
-    { id: 'all' as const, label: t.catalog.all, count: products.length },
-    ...categories.map(({ id, label }) => ({
-      id,
-      label: label[lang],
-      count: products.filter((product) => product.category === id).length,
-    })),
+    { id: 'all', label: t.catalog.all, count: products.length },
+    ...occasions
+      .map(({ slug, name }) => ({ id: slug, label: name[lang], count: boxesOf(slug).length }))
+      .filter((filter) => filter.count > 0),
   ]
 
   return (

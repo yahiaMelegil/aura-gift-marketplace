@@ -1,37 +1,42 @@
-/** Mock catalog from the design reference, until the backend serves it. Amounts are ILS. */
+/** The catalog the site is built with: shown until the API answers, and whenever it cannot. */
 export type Bi = { ar: string; en: string }
 
-export type Category = 'celebration' | 'thanks' | 'wellness' | 'corporate'
-
-export const categories: { id: Category; label: Bi }[] = [
-  { id: 'celebration', label: { ar: 'احتفال', en: 'Celebration' } },
-  { id: 'thanks', label: { ar: 'شكر وامتنان', en: 'Thanks & appreciation' } },
-  { id: 'wellness', label: { ar: 'راحة واسترخاء', en: 'Rest & relaxation' } },
-  { id: 'corporate', label: { ar: 'الشركات', en: 'Corporate' } },
-]
-
 export type Product = {
+  /** The box's slug: the same in the API, the cart and the picture files. */
   id: string
   name: Bi
   description: Bi
+  /** Shekels. */
   price: number
+  /** The site's own picture, or '' for a box it has none for. */
   image: string
-  category: Category
+  /** Uploaded pictures (the first one); they win over the built-in ones. */
+  photos?: { photo: string; compact: string; thumb: string }
+  /** Occasion slugs. */
+  occasions: string[]
+  /** 1 to 3 on the home page. */
+  featured: number | null
+  available: boolean
   tag?: Bi
-  brand: Bi
+  brand?: Bi
 }
 
 const brand: Bi = { ar: 'أورا للهدايا', en: 'AURA Gifts' }
 
-/** `count` is only set once it comes from real data; the UI hides it otherwise. */
-export type Occasion = { name: Bi; count?: number }
+export type Occasion = { slug: string; name: Bi; showOnHome: boolean }
 
 export const occasions: Occasion[] = [
-  { name: { ar: 'عيد ميلاد', en: 'Birthdays' } },
-  { name: { ar: 'مولود جديد', en: 'New baby' } },
-  { name: { ar: 'تخرج', en: 'Graduation' } },
-  { name: { ar: 'رمضان والعيد', en: 'Ramadan & Eid' } },
-  { name: { ar: 'شكر', en: 'Thank you' } },
+  { slug: 'birthdays', name: { ar: 'عيد ميلاد', en: 'Birthdays' }, showOnHome: true },
+  { slug: 'new-baby', name: { ar: 'مولود جديد', en: 'New baby' }, showOnHome: true },
+  { slug: 'graduation', name: { ar: 'تخرج', en: 'Graduation' }, showOnHome: true },
+  { slug: 'ramadan-eid', name: { ar: 'رمضان والعيد', en: 'Ramadan & Eid' }, showOnHome: true },
+  { slug: 'thank-you', name: { ar: 'شكر', en: 'Thank you' }, showOnHome: true },
+  {
+    slug: 'rest-relaxation',
+    name: { ar: 'راحة واسترخاء', en: 'Rest & relaxation' },
+    showOnHome: false,
+  },
+  { slug: 'corporate', name: { ar: 'الشركات', en: 'Corporate' }, showOnHome: false },
 ]
 
 export const products: Product[] = [
@@ -44,7 +49,9 @@ export const products: Product[] = [
     },
     price: 485,
     image: '/images/box-oud.jpg',
-    category: 'celebration',
+    occasions: ['birthdays', 'graduation'],
+    featured: 1,
+    available: true,
     tag: { ar: 'الأكثر طلبًا', en: 'Bestseller' },
     brand,
   },
@@ -57,7 +64,9 @@ export const products: Product[] = [
     },
     price: 620,
     image: '/images/box-silk.jpg',
-    category: 'thanks',
+    occasions: ['thank-you'],
+    featured: 2,
+    available: true,
     brand,
   },
   {
@@ -69,7 +78,9 @@ export const products: Product[] = [
     },
     price: 265,
     image: '/images/box-coffee.jpg',
-    category: 'thanks',
+    occasions: ['thank-you'],
+    featured: 3,
+    available: true,
     tag: { ar: 'جديد', en: 'New' },
     brand,
   },
@@ -82,7 +93,9 @@ export const products: Product[] = [
     },
     price: 890,
     image: '/images/box-pearl.jpg',
-    category: 'celebration',
+    occasions: ['birthdays', 'graduation'],
+    featured: null,
+    available: true,
     brand,
   },
   {
@@ -94,7 +107,9 @@ export const products: Product[] = [
     },
     price: 340,
     image: '/images/hero.jpg',
-    category: 'wellness',
+    occasions: ['rest-relaxation'],
+    featured: null,
+    available: true,
     brand,
   },
   {
@@ -106,7 +121,9 @@ export const products: Product[] = [
     },
     price: 545,
     image: '/images/atelier.jpg',
-    category: 'corporate',
+    occasions: ['corporate'],
+    featured: null,
+    available: true,
     tag: { ar: 'إصدار محدود', en: 'Limited edition' },
     brand,
   },

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import type { Product } from '../../data/catalog'
 import { useI18n } from '../../i18n/context'
-import { CATALOG_IMAGE, PRICE_TAG, catalogPictures } from '../../lib/catalogAssets'
+import { CATALOG_IMAGE, PRICE_TAG, boxPictures } from '../../lib/catalogAssets'
 import { formatMoney } from '../../lib/format'
 import { AddToCartButton } from '../cart/AddToCartButton'
 import { ViewBoxLink } from './ViewBoxLink'
@@ -10,13 +10,13 @@ import { ViewBoxLink } from './ViewBoxLink'
 export function GiftBoxCard({ product, priority }: { product: Product; priority?: boolean }) {
   const { lang } = useI18n()
   const [broken, setBroken] = useState(false)
-  const pictures = catalogPictures(product.id)
+  const pictures = boxPictures(product)
   const tag = { '--tag': `url(${PRICE_TAG})` } as CSSProperties
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[0.35rem] border border-border/80 bg-card">
       <div className="relative aspect-[4/3] bg-muted lg:aspect-[3/2]">
-        {!broken && (
+        {!broken && (pictures || product.image) && (
           <picture>
             {pictures && (
               <source

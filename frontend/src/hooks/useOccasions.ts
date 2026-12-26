@@ -1,4 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
-import { fetchOccasions } from '../api/catalog'
+import { useMemo } from 'react'
+import { readOccasions } from '../content/catalogContent'
+import { useApiContent } from './useApiContent'
 
-export const useOccasions = () => useQuery({ queryKey: ['occasions'], queryFn: fetchOccasions })
+export function useOccasions() {
+  const data = useApiContent('occasions')
+  return useMemo(() => readOccasions(data), [data])
+}

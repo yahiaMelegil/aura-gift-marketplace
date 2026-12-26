@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { products } from '../../../data/catalog'
+import { useProducts } from '../../../hooks/useProducts'
 import { useI18n } from '../../../i18n/context'
 import { delay } from '../../../lib/delay'
 
@@ -19,7 +19,7 @@ const thumb = (image: string) =>
  */
 export function BrowseLink({ delayMs }: { delayMs: number }) {
   const { lang, t } = useI18n()
-  const boxes = products.slice(0, 3)
+  const boxes = useProducts().slice(0, 3)
   // The link's own --d is the entrance delay; the fan has its own copy on the parts that move.
   const turn = { '--d': lang === 'ar' ? -1 : 1 } as CSSProperties
 
@@ -31,7 +31,7 @@ export function BrowseLink({ delayMs }: { delayMs: number }) {
             key={box.id}
             className="hero-pile-box"
             data-index={index}
-            src={thumb(box.image)}
+            src={box.photos?.thumb ?? (box.image ? thumb(box.image) : undefined)}
             alt=""
             aria-hidden="true"
             width={116}

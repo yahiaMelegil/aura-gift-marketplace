@@ -6,6 +6,7 @@
 import { siteSettings, type SiteSettings } from '../config/site'
 import type { Bi } from '../data/catalog'
 import { DEFAULT_RATES, type Rates } from '../lib/cart'
+import { both, object, text } from './read'
 
 export interface ContentLink {
   path: string
@@ -57,15 +58,6 @@ export function builtInContent(): SiteContent {
     markLight: null,
     markDark: null,
   }
-}
-
-type Json = Record<string, unknown>
-const object = (value: unknown): Json => (value && typeof value === 'object' ? (value as Json) : {})
-const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
-
-function both(value: unknown): Bi | null {
-  const { ar, en } = object(value)
-  return text(ar) && text(en) ? { ar: text(ar), en: text(en) } : null
 }
 
 function money(value: unknown, fallback: number): number {
