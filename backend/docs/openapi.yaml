@@ -3481,11 +3481,12 @@ components:
         content_version: {"type": "integer"}
     Occasion:
       type: "object"
-      required: ["slug", "name", "products_count"]
+      required: ["slug", "name", "products_count", "show_on_home"]
       properties:
         slug: {"type": "string"}
         name: {"$ref": "#/components/schemas/Bi"}
         products_count: {"type": "integer"}
+        show_on_home: {"type": "boolean", "description": "Listed on the home page"}
     Product:
       type: "object"
       required:
@@ -3818,13 +3819,14 @@ components:
         slug: {"type": "string", "maxLength": 60}
         name: {"$ref": "#/components/schemas/Bi"}
         is_visible: {"type": "boolean"}
+        show_on_home: {"type": "boolean", "description": "Kept when not sent; true for a new occasion"}
         updated_at: {"type": "string", "format": "date-time"}
     AdminOccasions:
       allOf:
         - {"$ref": "#/components/schemas/OccasionsInput"}
         -
           type: "object"
-          required: ["id", "created_at", "updated_at"]
+          required: ["id", "show_on_home", "created_at", "updated_at"]
           properties:
             id: {"type": "integer"}
             created_at: {"type": "string", "format": "date-time"}

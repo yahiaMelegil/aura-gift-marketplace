@@ -33,6 +33,8 @@ class SaveOccasionRequest extends FormRequest
             'name.ar' => ['required', 'string', 'max:40'],
             'name.en' => ['required', 'string', 'max:40'],
             'is_visible' => ['required', 'boolean'],
+            // Kept as it is when not sent; a new occasion is on the home page.
+            'show_on_home' => ['sometimes', 'boolean'],
             'updated_at' => ['sometimes', 'date'],
         ];
     }
@@ -46,6 +48,6 @@ class SaveOccasionRequest extends FormRequest
     /** @return array<string, mixed> */
     public function attributesToSave(): array
     {
-        return $this->safe()->only(['slug', 'name', 'is_visible']);
+        return $this->safe()->only(['slug', 'name', 'is_visible', 'show_on_home']);
     }
 }

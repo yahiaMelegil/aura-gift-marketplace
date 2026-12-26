@@ -111,3 +111,5 @@ keep a fixed count: admin edits content, never the count (validate it).
   480x360, 116x80); public `GET /products?occasion=` and `GET /occasions`; admin endpoints (staff read boxes and set
   availability only). A featured box cannot be hidden or deleted; an occasion with boxes cannot be deleted. The seeded
   boxes have no pictures: the site uses its own until one is uploaded.
+- Occasions on the home page (show_on_home): only those with it are listed there; new ones have it. The catalog filter
+  (stage 5c) lists the occasions with at least one visible box.
