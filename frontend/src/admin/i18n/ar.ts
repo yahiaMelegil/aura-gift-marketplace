@@ -2,6 +2,14 @@
  * Every word of the admin panel. The panel is Arabic only (owner's decision), so there is one dictionary and no
  * language switch. It is kept out of src/i18n so none of it reaches the public bundle.
  */
+/** Arabic counts: one, two, three to ten, then eleven and up. */
+function secondsText(count: number) {
+  if (count === 1) return 'ثانية واحدة'
+  if (count === 2) return 'ثانيتين'
+  const rest = count % 100
+  return rest >= 3 && rest <= 10 ? `${count} ثوانٍ` : `${count} ثانية`
+}
+
 export const ar = {
   brand: 'أورا',
   panel: 'لوحة الإدارة',
@@ -24,7 +32,7 @@ export const ar = {
     wrong: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
     tooMany: (seconds: number | null) =>
       seconds
-        ? `محاولات كثيرة. حاول مرة أخرى بعد ${seconds} ثانية.`
+        ? `محاولات كثيرة. حاول مرة أخرى بعد ${secondsText(seconds)}.`
         : 'محاولات كثيرة. حاول مرة أخرى بعد قليل.',
     notices: {
       expired: 'انتهت جلستك. سجّل الدخول من جديد.',
