@@ -1,7 +1,7 @@
 import { ArrowRight, ShoppingBag } from 'lucide-react'
 import { Link } from 'react-router'
 import { useI18n } from '../../i18n/context'
-import { FREE_SHIPPING_FROM } from '../../lib/cart'
+import { useSiteContent } from '../../hooks/useSiteContent'
 import { formatMoney } from '../../lib/format'
 
 export function CartSummary({
@@ -14,6 +14,7 @@ export function CartSummary({
   total: number
 }) {
   const { lang, t } = useI18n()
+  const { rates } = useSiteContent()
 
   return (
     <aside aria-labelledby="cart-summary-title" className="lg:self-start">
@@ -37,7 +38,7 @@ export function CartSummary({
         </dl>
         {shipping > 0 && (
           <p className="mt-3 text-sm text-sidebar-foreground/80">
-            {t.cart.freeFrom.replace('%s', formatMoney(FREE_SHIPPING_FROM, lang))}
+            {t.cart.freeFrom.replace('%s', formatMoney(rates.freeFrom, lang))}
           </p>
         )}
         <div className="my-5 h-px bg-summary-highlight/70" />

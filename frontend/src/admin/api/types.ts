@@ -42,3 +42,15 @@ export interface SettingsValues {
 }
 
 export type AdminSettings = SettingsValues & Record<BrandCollection, MediaImage | null>
+
+export type MenuLocation = 'header' | 'footer'
+
+export interface MenuLink {
+  id: number
+  location: MenuLocation
+  route_key: string
+  label: Bilingual
+  is_visible: boolean
+  created_at: string
+  updated_at: string
+}

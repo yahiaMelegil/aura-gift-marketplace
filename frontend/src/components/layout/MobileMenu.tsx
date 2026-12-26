@@ -1,11 +1,11 @@
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { NavLink } from 'react-router'
+import { useSiteContent } from '../../hooks/useSiteContent'
 import { useI18n } from '../../i18n/context'
 import { cn } from '../../lib/cn'
 import { Ribbon } from '../brand/Ribbon'
 import { LanguageSwitcher } from './LanguageSwitcher'
-import { NAV_LINKS } from './navigation'
 
 const DESKTOP_QUERY = '(min-width: 1024px)'
 
@@ -22,6 +22,7 @@ export function MobileMenu({
   toggle: RefObject<HTMLButtonElement | null>
 }) {
   const { lang, t } = useI18n()
+  const { header } = useSiteContent()
   const dialog = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
 
@@ -66,7 +67,8 @@ export function MobileMenu({
     }
   }, [toggle])
 
-  const links = [...NAV_LINKS, { path: 'cart', label: 'cart' } as const]
+  // The cart is not one of the managed links: it is always there.
+  const links = [...header, { path: 'cart', key: 'cart', label: null } as const]
 
   return (
     <div className="lg:hidden">
@@ -88,7 +90,7 @@ export function MobileMenu({
         >
           {links.map((link, index) => (
             <div
-              key={link.label}
+              key={link.key}
               className="animate-in duration-700 fill-mode-both fade-in slide-in-from-bottom-4"
               style={{ animationDelay: `${60 * index + 120}ms` }}
             >
@@ -103,7 +105,7 @@ export function MobileMenu({
                   )
                 }
               >
-                {t.nav[link.label]}
+                {link.label?.[lang] ?? t.nav[link.key]}
                 <ArrowRight
                   className="h-5 w-5 shrink-0 text-secondary rtl:rotate-180"
                   aria-hidden="true"

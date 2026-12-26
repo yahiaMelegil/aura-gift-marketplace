@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { REDUCED_MOTION } from '../../hooks/useMediaQuery'
 import { useI18n } from '../../i18n/context'
-import { FREE_SHIPPING_FROM, SHIPPING_FEE } from '../../lib/cart'
+import { useSiteContent } from '../../hooks/useSiteContent'
 import { formatMoney, formatYear } from '../../lib/format'
 import { BackToTop } from './BackToTop'
 import { ContactList } from './ContactList'
@@ -17,9 +17,10 @@ import { FooterName } from './FooterName'
 export function SiteFooter() {
   const { lang, t } = useI18n()
   const footer = useRef<HTMLElement>(null)
+  const { rates, platformName, markDark } = useSiteContent()
   const chips = [
-    `${t.cart.delivery}: ${formatMoney(SHIPPING_FEE, lang)}`,
-    t.cart.freeFrom.replace('%s', formatMoney(FREE_SHIPPING_FROM, lang)),
+    `${t.cart.delivery}: ${formatMoney(rates.fee, lang)}`,
+    t.cart.freeFrom.replace('%s', formatMoney(rates.freeFrom, lang)),
     t.cart.note,
   ]
 
@@ -50,7 +51,7 @@ export function SiteFooter() {
         <div className="footer-flap" />
         <span className="footer-seal">
           <span className="footer-seal-face">
-            <img src="/brand/aura-mark.svg" alt="" width={479} height={542} />
+            <img src={markDark?.url ?? '/brand/aura-mark.svg'} alt="" width={479} height={542} />
           </span>
         </span>
       </div>
@@ -74,7 +75,7 @@ export function SiteFooter() {
       <div className="footer-bar relative">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 text-sm md:px-10">
           <span dir="ltr" lang="en">
-            &copy; {formatYear(new Date().getFullYear(), lang)} AURA
+            &copy; {formatYear(new Date().getFullYear(), lang)} {platformName.en}
           </span>
           <BackToTop label={t.footer.top} />
         </div>

@@ -39,6 +39,7 @@ export const ar = {
     main: 'التنقل الرئيسي',
     dashboard: 'الرئيسية',
     settings: 'الإعدادات',
+    menus: 'القوائم',
   },
   top: { signedInAs: 'مسجّل بالدخول باسم', logout: 'تسجيل الخروج' },
   dashboard: {
@@ -118,6 +119,18 @@ export const ar = {
     heavy: 'حجم الصورة أكبر من 8 ميغابايت.',
     removeTitle: (name: string) => `حذف ${name}؟`,
     removeText: 'سيعود الموقع لاستعمال صورته الأصلية. لا يمكن استرجاع الملف المحذوف.',
+  },
+  menus: {
+    title: 'القوائم',
+    intro: 'روابط أعلى الموقع وأسفله. غيّر الترتيب بالسحب أو بالأسهم.',
+    header: 'روابط الأعلى',
+    footer: 'روابط الأسفل',
+    edit: 'الاسم',
+    editOf: (name: string) => `تعديل اسم ${name}`,
+    name: 'اسم الرابط',
+    label: 'النص الظاهر',
+    back: 'العودة إلى القوائم',
+    ordered: 'تم حفظ الترتيب.',
   },
   settings: {
     title: 'الإعدادات',

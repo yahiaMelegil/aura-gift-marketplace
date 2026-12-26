@@ -1,3 +1,4 @@
+import { useSiteContent } from '../../hooks/useSiteContent'
 import { useI18n } from '../../i18n/context'
 
 /**
@@ -6,30 +7,31 @@ import { useI18n } from '../../i18n/context'
  */
 export function FooterName() {
   const { lang, t } = useI18n()
+  const { platformName, footerLead } = useSiteContent()
 
   return (
     <div className="footer-name">
       <p className="footer-aura" dir="ltr" lang="en">
-        <span className="sr-only">AURA</span>
+        <span className="sr-only">{platformName.en}</span>
         <span aria-hidden="true" className="footer-aura-letters">
-          {[...'AURA'].map((letter, index) => (
+          {[...platformName.en].map((letter, index) => (
             <span
               key={index}
               className="footer-letter"
               style={{ '--i': index } as React.CSSProperties}
             >
-              {letter}
+              {letter === ' ' ? '\u00a0' : letter}
             </span>
           ))}
         </span>
       </p>
       <p className="footer-aura-ar" lang="ar">
-        أورا
+        {platformName.ar}
       </p>
       <p className="footer-slogan" lang={lang}>
         <span>{t.hero.heading}</span>
       </p>
-      <p className="footer-lead">{t.footer.lead}</p>
+      <p className="footer-lead">{footerLead?.[lang] ?? t.footer.lead}</p>
     </div>
   )
 }

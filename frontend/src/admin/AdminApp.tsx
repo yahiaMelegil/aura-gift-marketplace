@@ -11,8 +11,11 @@ import { AdminLayout } from './layout/AdminLayout'
 import { ADMIN_MARKER } from './marker'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
+import { MenuLinkPage } from './pages/MenuLinkPage'
+import { MenusPage } from './pages/MenusPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { menuRoles } from './resources/menuLink'
 import { settingsRoles } from './resources/settings'
 
 /**
@@ -62,6 +65,22 @@ export default function AdminApp() {
                 }
               >
                 <Route index element={<DashboardPage />} />
+                <Route
+                  path="menus"
+                  element={
+                    <RequireRole role={menuRoles}>
+                      <MenusPage />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="menus/:id"
+                  element={
+                    <RequireRole role={menuRoles}>
+                      <MenuLinkPage />
+                    </RequireRole>
+                  }
+                />
                 <Route
                   path="settings"
                   element={
