@@ -9,11 +9,21 @@ export function VisibilityToggle({
   visible,
   label,
   onChange,
+  words = { on: t.common.visible, off: t.common.hidden },
+  name = t.common.visibilityOf(label),
+  locked = false,
+  describedBy,
 }: {
   visible: boolean
   /** What is being shown or hidden, for screen readers. */
   label: string
   onChange: (visible: boolean) => Promise<unknown>
+  /** For a switch about something else than showing, such as availability. */
+  words?: { on: string; off: string }
+  name?: string
+  /** It cannot be changed now; `describedBy` points at the reason. */
+  locked?: boolean
+  describedBy?: string
 }) {
   const toast = useToast()
   const [pending, setPending] = useState<boolean | null>(null)
@@ -35,8 +45,9 @@ export function VisibilityToggle({
       type="button"
       role="switch"
       aria-checked={shown}
-      aria-label={t.common.visibilityOf(label)}
-      disabled={pending !== null}
+      aria-label={name}
+      aria-describedby={describedBy}
+      disabled={locked || pending !== null}
       onClick={() => void flip()}
       className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm disabled:opacity-60"
     >
@@ -49,7 +60,7 @@ export function VisibilityToggle({
       >
         <span className="size-4.5 rounded-full bg-card shadow-sm" />
       </span>
-      <span>{shown ? t.common.visible : t.common.hidden}</span>
+      <span>{shown ? words.on : words.off}</span>
     </button>
   )
 }

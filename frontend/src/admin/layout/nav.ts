@@ -1,4 +1,4 @@
-import { LayoutDashboard, ListOrdered, Settings, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, ListOrdered, PartyPopper, Settings, type LucideIcon } from 'lucide-react'
 import type { Role } from '../api/types'
 import { t } from '../i18n'
 
@@ -20,6 +20,7 @@ export const NAV: NavItem[] = [
     roles: ['admin', 'staff'],
     end: true,
   },
+  { to: '/admin/occasions', label: t.nav.occasions, icon: PartyPopper, roles: ['admin'] },
   { to: '/admin/menus', label: t.nav.menus, icon: ListOrdered, roles: ['admin'] },
   { to: '/admin/settings', label: t.nav.settings, icon: Settings, roles: ['admin'] },
 ]

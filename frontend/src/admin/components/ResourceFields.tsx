@@ -38,11 +38,45 @@ function FieldControl({ field }: { field: FieldSpec }) {
   } = useFormContext()
 
   if (field.type === 'bilingual') {
-    return <BilingualField name={field.name} label={field.label} multiline={field.multiline} />
+    return (
+      <BilingualField
+        name={field.name}
+        label={field.label}
+        multiline={field.multiline}
+        optional={field.optional}
+        hint={field.hint}
+      />
+    )
   }
   if (field.type === 'money') return <MoneyField name={field.name} label={field.label} />
 
   const id = `field-${field.name}`
+  if (field.type === 'checkbox') {
+    const message = (get(errors, field.name) as { message?: string } | undefined)?.message
+    return (
+      <div>
+        <label className="flex min-h-11 items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            className="size-5 accent-[hsl(var(--primary))]"
+            disabled={field.locked}
+            aria-describedby={message || field.hint ? `${id}-note` : undefined}
+            {...register(field.name)}
+          />
+          {field.label}
+        </label>
+        {(message || field.hint) && (
+          <p
+            id={`${id}-note`}
+            role={message ? 'alert' : undefined}
+            className={message ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}
+          >
+            {message ?? field.hint}
+          </p>
+        )}
+      </div>
+    )
+  }
   const error = (get(errors, field.name) as { message?: string } | undefined)?.message
 
   return (
@@ -56,6 +90,7 @@ function FieldControl({ field }: { field: FieldSpec }) {
         aria-describedby={error ? `${id}-error` : undefined}
         {...register(field.name)}
       />
+      {field.hint && <p className="mt-1 text-xs text-muted-foreground">{field.hint}</p>}
     </Field>
   )
 }
