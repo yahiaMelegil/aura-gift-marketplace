@@ -3,7 +3,10 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuLinkController;
+use App\Http\Controllers\Admin\OccasionController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\PublicContentCache;
@@ -15,6 +18,8 @@ Route::get('/health', HealthController::class);
 Route::middleware(['throttle:public', PublicContentCache::class])->group(function () {
     Route::get('/site', [SiteController::class, 'site']);
     Route::get('/settings', [SiteController::class, 'settings']);
+    Route::get('/products', [CatalogController::class, 'products']);
+    Route::get('/occasions', [CatalogController::class, 'occasions']);
 });
 
 Route::prefix('admin')->group(function () {
@@ -37,5 +42,25 @@ Route::prefix('admin')->group(function () {
         Route::put('/menu-links/{menuLink}', [MenuLinkController::class, 'update']);
         Route::delete('/menu-links/{menuLink}', [MenuLinkController::class, 'destroy']);
         Route::patch('/menu-links/{menuLink}/visibility', [MenuLinkController::class, 'visibility']);
+
+        Route::get('/occasions', [OccasionController::class, 'index']);
+        Route::post('/occasions', [OccasionController::class, 'store']);
+        Route::put('/occasions/reorder', [OccasionController::class, 'reorder']);
+        Route::get('/occasions/{occasion}', [OccasionController::class, 'show'])->whereNumber('occasion');
+        Route::put('/occasions/{occasion}', [OccasionController::class, 'update'])->whereNumber('occasion');
+        Route::delete('/occasions/{occasion}', [OccasionController::class, 'destroy'])->whereNumber('occasion');
+        Route::patch('/occasions/{occasion}/visibility', [OccasionController::class, 'visibility'])->whereNumber('occasion');
+
+        Route::get('/products', [ProductController::class, 'index']);
+        Route::post('/products', [ProductController::class, 'store']);
+        Route::put('/products/reorder', [ProductController::class, 'reorder']);
+        Route::put('/products/featured', [ProductController::class, 'featured']);
+        Route::get('/products/{product}', [ProductController::class, 'show'])->whereNumber('product');
+        Route::put('/products/{product}', [ProductController::class, 'update'])->whereNumber('product');
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])->whereNumber('product');
+        Route::patch('/products/{product}/visibility', [ProductController::class, 'visibility'])->whereNumber('product');
+        Route::patch('/products/{product}/availability', [ProductController::class, 'availability'])->whereNumber('product');
+        Route::put('/products/{product}/media/reorder', [ProductController::class, 'reorderMedia'])->whereNumber('product');
+        Route::post('/products/{product}/media/gallery', [ProductController::class, 'upload'])->whereNumber('product');
     });
 });

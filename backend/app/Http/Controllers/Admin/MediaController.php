@@ -14,7 +14,8 @@ class MediaController extends Controller
 {
     public function destroy(int $id): Response
     {
-        // Who may delete a picture depends on what it belongs to; today only the identity has pictures.
+        // Asked before looking the picture up, so someone without the right learns nothing about which ids exist.
+        // Every picture today belongs to something only admins edit.
         Gate::authorize('update', Setting::class);
 
         $media = Media::query()->findOrFail($id);

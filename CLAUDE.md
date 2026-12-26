@@ -388,5 +388,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   in stage 7, see `docs/performance.md`), and the last answer is kept in the browser (`aura.site.v1`). Delivery is charged by the same amounts
   that are shown. Tests never call a real backend (`src/test/setup.ts`).
 - Seconds wording (Issue #128): the sign-in screen's wait after too many tries uses the Arabic plural forms.
+- Catalog API, stage 5a (Issue #130): occasions, ready-made boxes, gallery pictures and the three featured places
+  (backend only; `backend/CLAUDE.md`). The public `Product` gained `featured_position`.
 
 Phase 1 pages are complete.

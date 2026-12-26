@@ -3498,6 +3498,7 @@ components:
         - "brand"
         - "contents"
         - "is_available"
+        - "featured_position"
         - "images"
         - "occasions"
       properties:
@@ -3510,6 +3511,7 @@ components:
         brand: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
         contents: {"type": "array", "items": {"$ref": "#/components/schemas/Bi"}}
         is_available: {"type": "boolean"}
+        featured_position: {"type": ["integer", "null"], "description": "1 to 3 on the home page, otherwise null"}
         images: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
         occasions: {"type": "array", "items": {"type": "string"}}
     Packaging:

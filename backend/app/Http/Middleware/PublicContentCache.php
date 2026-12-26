@@ -15,7 +15,7 @@ class PublicContentCache
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $etag = sha1(ContentVersion::current().'|'.$request->path().'|'.config('filesystems.disks.media.url'));
+        $etag = sha1(ContentVersion::current().'|'.$request->path().'|'.(is_string($request->query('occasion')) ? $request->query('occasion') : '').'|'.config('filesystems.disks.media.url'));
 
         $probe = new Response;
         $probe->setEtag($etag);
