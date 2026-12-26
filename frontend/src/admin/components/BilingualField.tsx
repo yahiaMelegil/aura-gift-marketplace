@@ -13,19 +13,27 @@ export function BilingualField({
   name,
   label,
   multiline = false,
+  optional = false,
+  hint,
 }: {
   name: string
   label: string
   multiline?: boolean
+  /** May be left empty; one language alone is still marked as missing the other. */
+  optional?: boolean
+  hint?: string
 }) {
   const {
     register,
     formState: { errors },
   } = useFormContext()
+  const both = useWatch({ name }) as { ar?: string; en?: string } | undefined
+  const needed = !optional || !!(both?.ar?.trim() || both?.en?.trim())
 
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-semibold">{label}</legend>
+      {hint && <p className="mb-2 text-xs text-muted-foreground">{hint}</p>}
       <div className="grid gap-x-4 sm:grid-cols-2">
         {LANGUAGES.map(({ key, dir }) => (
           <LanguageInput
@@ -36,6 +44,7 @@ export function BilingualField({
             dir={dir}
             lang={key}
             multiline={multiline}
+            needed={needed}
             register={register}
             error={(get(errors, `${name}.${key}`) as { message?: string } | undefined)?.message}
           />
@@ -52,6 +61,7 @@ function LanguageInput({
   dir,
   lang,
   multiline,
+  needed,
   register,
   error,
 }: {
@@ -61,6 +71,7 @@ function LanguageInput({
   dir: 'rtl' | 'ltr'
   lang: 'ar' | 'en'
   multiline: boolean
+  needed: boolean
   register: ReturnType<typeof useFormContext>['register']
   error?: string
 }) {
@@ -83,7 +94,7 @@ function LanguageInput({
           {...register(name)}
         />
       </Field>
-      {!value?.trim() && (
+      {needed && !value?.trim() && (
         <span className="absolute end-0 top-0">
           <StatusBadge tone="warning">{t.bilingual.missing}</StatusBadge>
         </span>

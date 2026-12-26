@@ -392,5 +392,10 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   (backend only; `backend/CLAUDE.md`). The public `Product` gained `featured_position`.
 - Occasions on the home page (owner, 2026-12-26): `show_on_home` on occasions (the five shown today). In stage 5c the
   catalog filter lists the occasions with at least one visible box.
+- Admin catalog screens, stage 5b (Issue #135): `/admin/products` (table with search, availability and visibility,
+  order screen, form with contents and occasions, picture gallery, the three featured places; a featured box cannot
+  be hidden or deleted) and `/admin/occasions` (including `show_on_home`). Staff see the boxes and set availability
+  only. A box without uploads says it uses the site's current picture. Table rows stack on phones. Forms never start
+  from a cached record (`gcTime: 0`). The upload bar's colour is Issue #136.
 
 Phase 1 pages are complete.
