@@ -65,7 +65,7 @@ describe('home note teaser', () => {
     expect(front()).toBe(wholeNote(notes[0]))
     expect(notes[0].to).toMatch(/^To /)
     expect(notes[0].from).toBeTruthy()
-    for (const occasion of occasions) {
+    for (const occasion of occasions.filter((row) => row.showOnHome)) {
       expect(screen.getByRole('button', { name: occasion.name.en })).toBeInTheDocument()
     }
     expect(pressed()).toBe('Birthdays')

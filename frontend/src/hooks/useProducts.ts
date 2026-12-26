@@ -1,4 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
-import { fetchProducts } from '../api/catalog'
+import { useMemo } from 'react'
+import { readProducts } from '../content/catalogContent'
+import { useApiContent } from './useApiContent'
 
-export const useProducts = () => useQuery({ queryKey: ['products'], queryFn: fetchProducts })
+export function useProducts() {
+  const data = useApiContent('products')
+  return useMemo(() => readProducts(data), [data])
+}

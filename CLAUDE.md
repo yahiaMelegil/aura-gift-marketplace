@@ -397,5 +397,10 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   be hidden or deleted) and `/admin/occasions` (including `show_on_home`). Staff see the boxes and set availability
   only. A box without uploads says it uses the site's current picture. Table rows stack on phones. Forms never start
   from a cached record (`gcTime: 0`). The upload bar's colour is Issue #136.
+- Public catalog, stage 5c (Issue #138): the gift boxes page, featured boxes, hero thumbnails and occasion lists read
+  `GET /products` and `/occasions` (`content/catalogContent.ts`, `hooks/useApiContent.ts`, shared with `/site`), with
+  the built-in catalog first and as fallback. The filter lists the occasions with at least one box and lives in
+  `?occasion=`; it wraps to a third row on Arabic phones (owner's choice). An unavailable box cannot be added. The
+  cards are drawn after the hero (`hooks/useAfterFirstRender.ts`). Home mobile TBT is open (Issue #139).
 
 Phase 1 pages are complete.

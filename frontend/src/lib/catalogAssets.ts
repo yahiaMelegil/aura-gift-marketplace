@@ -35,3 +35,7 @@ export const CATALOG_HERO = {
 }
 
 export const PRICE_TAG = '/images/catalog/ui/price-tag.webp'
+
+/** The pictures of a box: the uploaded ones, else the site's own, else none. */
+export const boxPictures = (box: { id: string; photos?: { photo: string; compact: string } }) =>
+  box.photos ?? catalogPictures(box.id)

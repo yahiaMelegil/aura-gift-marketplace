@@ -60,8 +60,10 @@ describe('story sections', () => {
 
     expect(await screen.findByRole('link', { name: /Birthdays/ })).toHaveAttribute(
       'href',
-      '/en/gift-boxes',
+      '/en/gift-boxes?occasion=birthdays',
     )
+    // Two occasions are kept off the home page.
+    expect(screen.queryByRole('link', { name: /Corporate/ })).not.toBeInTheDocument()
     // No made-up totals next to the occasions: only the index and the name.
     expect(screen.getByRole('link', { name: /Birthdays/ })).toHaveTextContent(/^01Birthdays$/)
     expect(screen.getByRole('link', { name: 'Our story' })).toHaveAttribute('href', '/en/about')

@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
+import { useAfterFirstRender } from '../../hooks/useAfterFirstRender'
 import { useProducts } from '../../hooks/useProducts'
 import { useI18n } from '../../i18n/context'
 import { SectionHeading } from '../brand/SectionHeading'
@@ -16,7 +17,11 @@ const PLACEMENT = [
 
 export function FeaturedBoxes() {
   const { lang, t } = useI18n()
-  const { data, isError } = useProducts()
+  // Below the fold: kept out of the first render, which draws the hero.
+  const ready = useAfterFirstRender()
+  const featured = useProducts()
+    .filter((product) => product.featured !== null)
+    .sort((a, b) => a.featured! - b.featured!)
 
   return (
     <section className="border-y border-border/70 bg-muted/50 py-16 md:py-24">
@@ -36,29 +41,20 @@ export function FeaturedBoxes() {
             }
           />
         </Reveal>
-        {isError && (
-          <p role="alert" className="mt-10 text-destructive">
-            {t.catalog.loadFailed}
-          </p>
-        )}
         <div className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-y-20">
-          {PLACEMENT.map((placement, index) => {
-            const product = data?.[index]
-            if (!product) {
-              return isError ? null : (
+          {ready
+            ? featured.slice(0, PLACEMENT.length).map((product, index) => (
+                <Reveal key={product.id} delay={(index % 2) * 120} className={PLACEMENT[index]}>
+                  <ProductCard product={product} />
+                </Reveal>
+              ))
+            : PLACEMENT.map((placement) => (
                 <div
-                  key={index}
+                  key={placement}
                   className={`skeleton aspect-[4/5] rounded-[0.35rem] ${placement}`}
                   aria-hidden="true"
                 />
-              )
-            }
-            return (
-              <Reveal key={product.id} delay={(index % 2) * 120} className={placement}>
-                <ProductCard product={product} />
-              </Reveal>
-            )
-          })}
+              ))}
         </div>
         <Reveal className="mt-20 md:mt-28">
           <NoteTeaser />

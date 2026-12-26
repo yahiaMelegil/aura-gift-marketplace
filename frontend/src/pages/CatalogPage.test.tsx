@@ -4,9 +4,7 @@ import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it } from 'vitest'
 import { routes } from '../app/routes'
-import { CatalogGrid } from '../components/catalog/CatalogGrid'
 import { products } from '../data/catalog'
-import { I18nProvider } from '../i18n/I18nProvider'
 import { catalogImageIds, catalogPictures } from '../lib/catalogAssets'
 
 const renderAt = (path: string) =>
@@ -28,29 +26,32 @@ describe('catalog page', () => {
     expect(boxNames()).toHaveLength(6)
     expect(screen.getByRole('button', { name: 'All 6' })).toHaveAttribute('aria-pressed', 'true')
     for (const name of [
-      'Celebration 2',
-      'Thanks & appreciation 2',
+      'Birthdays 2',
+      'Graduation 2',
+      'Thank you 2',
       'Rest & relaxation 1',
       'Corporate 1',
     ]) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
+    // An occasion without a box is not a filter.
+    expect(screen.queryByRole('button', { name: /New baby|Ramadan/ })).not.toBeInTheDocument()
     expect(document.title).toBe('Gift boxes | AURA')
   })
 
   it('shows only the boxes of the chosen occasion, one choice at a time', async () => {
     renderAt('/en/gift-boxes')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Celebration 2' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Birthdays 2' }))
     expect(boxNames()).toEqual(['Add to cart: Oud Evening', 'Add to cart: Pearl Letter'])
-    expect(screen.getByRole('button', { name: 'Celebration 2' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Birthdays 2' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
 
-    await userEvent.click(screen.getByRole('button', { name: 'Thanks & appreciation 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Thank you 2' }))
     expect(boxNames()).toEqual(['Add to cart: Silk & Cacao', 'Add to cart: Morning Ritual'])
-    expect(screen.getByRole('button', { name: 'Celebration 2' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Birthdays 2' })).toHaveAttribute(
       'aria-pressed',
       'false',
     )
@@ -86,21 +87,42 @@ describe('catalog page', () => {
   })
 })
 
-describe('catalog grid empty state', () => {
-  it('offers a way back to all the boxes', async () => {
-    const withoutCorporate = products.filter((product) => product.category !== 'corporate')
-    render(
-      <I18nProvider lang="en">
-        <CatalogGrid products={withoutCorporate} />
-      </I18nProvider>,
+describe('catalog filter in the address', () => {
+  it('opens filtered, and writes the choice back', async () => {
+    const router = createMemoryRouter(routes, {
+      initialEntries: ['/en/gift-boxes?occasion=thank-you'],
+    })
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByRole('button', { name: 'Thank you 2' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
     )
+    expect(boxNames()).toEqual(['Add to cart: Silk & Cacao', 'Add to cart: Morning Ritual'])
 
-    await userEvent.click(screen.getByRole('button', { name: 'Corporate 0' }))
-    expect(screen.getByText('There are no gift boxes for this occasion.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Corporate 1' }))
+    expect(router.state.location.search).toBe('?occasion=corporate')
+    await userEvent.click(screen.getByRole('button', { name: 'All 6' }))
+    expect(router.state.location.search).toBe('')
+  })
 
+  it('offers a way back from an occasion without boxes', async () => {
+    renderAt('/en/gift-boxes?occasion=new-baby')
+
+    expect(
+      await screen.findByText('There are no gift boxes for this occasion.'),
+    ).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'View all gift boxes' }))
-    expect(screen.getByRole('button', { name: 'All 5' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getAllByRole('article')).toHaveLength(5)
+    expect(boxNames()).toHaveLength(6)
+  })
+
+  it('shows everything for an occasion it does not know', async () => {
+    renderAt('/en/gift-boxes?occasion=nothing')
+
+    expect(await screen.findByRole('button', { name: 'All 6' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 })
 
