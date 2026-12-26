@@ -29,7 +29,7 @@ function OccasionList({ rows }: { rows: Occasion[] }) {
       {rows.map((row, index) => (
         <Reveal as="li" key={row.slug} delay={index * 70} variant="fade" className="occ-row">
           <Link
-            to={`/${lang}/gift-boxes`}
+            to={`/${lang}/gift-boxes?occasion=${row.slug}`}
             className="occ-link row-sweep -mx-4 flex items-center justify-between gap-3 px-4 md:gap-6 py-6 md:py-8"
           >
             <span className="flex min-w-0 items-baseline gap-4 md:gap-8">

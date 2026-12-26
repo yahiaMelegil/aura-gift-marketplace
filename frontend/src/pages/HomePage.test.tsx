@@ -60,7 +60,7 @@ describe('story sections', () => {
 
     expect(await screen.findByRole('link', { name: /Birthdays/ })).toHaveAttribute(
       'href',
-      '/en/gift-boxes',
+      '/en/gift-boxes?occasion=birthdays',
     )
     // Two occasions are kept off the home page.
     expect(screen.queryByRole('link', { name: /Corporate/ })).not.toBeInTheDocument()

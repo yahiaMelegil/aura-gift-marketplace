@@ -87,6 +87,45 @@ describe('catalog page', () => {
   })
 })
 
+describe('catalog filter in the address', () => {
+  it('opens filtered, and writes the choice back', async () => {
+    const router = createMemoryRouter(routes, {
+      initialEntries: ['/en/gift-boxes?occasion=thank-you'],
+    })
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByRole('button', { name: 'Thank you 2' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(boxNames()).toEqual(['Add to cart: Silk & Cacao', 'Add to cart: Morning Ritual'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Corporate 1' }))
+    expect(router.state.location.search).toBe('?occasion=corporate')
+    await userEvent.click(screen.getByRole('button', { name: 'All 6' }))
+    expect(router.state.location.search).toBe('')
+  })
+
+  it('offers a way back from an occasion without boxes', async () => {
+    renderAt('/en/gift-boxes?occasion=new-baby')
+
+    expect(
+      await screen.findByText('There are no gift boxes for this occasion.'),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'View all gift boxes' }))
+    expect(boxNames()).toHaveLength(6)
+  })
+
+  it('shows everything for an occasion it does not know', async () => {
+    renderAt('/en/gift-boxes?occasion=nothing')
+
+    expect(await screen.findByRole('button', { name: 'All 6' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+})
+
 describe('catalog assets', () => {
   it('maps every product id to a picture and nothing else', () => {
     expect(catalogImageIds.sort()).toEqual(products.map((product) => product.id).sort())

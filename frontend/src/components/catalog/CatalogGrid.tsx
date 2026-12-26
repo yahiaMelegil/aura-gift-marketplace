@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import type { Occasion, Product } from '../../data/catalog'
 import { useI18n } from '../../i18n/context'
 import { formatNumber } from '../../lib/format'
@@ -7,8 +7,8 @@ import { GiftBoxCard } from './GiftBoxCard'
 
 /**
  * Occasion filter and grid. One choice at a time, so the filters are toggle buttons (aria-pressed),
- * not tabs. The filters are the occasions with at least one box, and the counts come from the data. The order
- * of the boxes stays the store's order.
+ * not tabs. The choice lives in the address (`?occasion=`), the filters are the occasions with at least one
+ * box, and the counts come from the data. The order of the boxes stays the store's order.
  */
 export function CatalogGrid({
   products,
@@ -18,9 +18,18 @@ export function CatalogGrid({
   occasions: Occasion[]
 }) {
   const { lang, t } = useI18n()
-  const [selected, setSelected] = useState('all')
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('occasion')
+  // An address naming no known occasion shows everything.
+  const selected = occasions.some((occasion) => occasion.slug === asked) ? asked! : 'all'
   const boxesOf = (slug: string) => products.filter((product) => product.occasions.includes(slug))
   const visible = selected === 'all' ? products : boxesOf(selected)
+
+  const setSelected = (slug: string) =>
+    setParams(slug === 'all' ? {} : { occasion: slug }, {
+      replace: true,
+      preventScrollReset: true,
+    })
 
   const filters = [
     { id: 'all', label: t.catalog.all, count: products.length },
