@@ -90,3 +90,14 @@ it('keeps an occasion that still has boxes and soft deletes an empty one', funct
     $this->getJson("/api/v1/admin/occasions/{$id}", $admin)->assertNotFound();
     expect(Occasion::withTrashed()->find($id))->not->toBeNull();
 });
+
+it('puts an occasion on the home page or takes it off, and keeps the choice when it is not sent', function () {
+    $admin = signIn(adminUser());
+    $occasion = occasion_('corporate');
+    $body = occasionBody(['slug' => 'corporate']);
+
+    $this->putJson("/api/v1/admin/occasions/{$occasion->id}", [...$body, 'show_on_home' => true], $admin)->assertOk()->assertJsonPath('data.show_on_home', true);
+    $this->putJson("/api/v1/admin/occasions/{$occasion->id}", $body, $admin)->assertOk()->assertJsonPath('data.show_on_home', true);
+    $this->postJson('/api/v1/admin/occasions', occasionBody(), $admin)->assertCreated()->assertJsonPath('data.show_on_home', true);
+    $this->putJson("/api/v1/admin/occasions/{$occasion->id}", [...$body, 'show_on_home' => 'maybe'], $admin)->assertJsonValidationErrorFor('show_on_home');
+});

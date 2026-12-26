@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Occasion;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The occasions the owner chose and the ready-made boxes the site shows today (frontend/src/data/catalog.ts), each
@@ -23,6 +24,9 @@ class CatalogSeeder extends Seeder
         'rest-relaxation' => ['ar' => 'راحة واسترخاء', 'en' => 'Rest & relaxation'],
         'corporate' => ['ar' => 'الشركات', 'en' => 'Corporate'],
     ];
+
+    /** Kept off the home page's list. */
+    private const NOT_ON_HOME = ['rest-relaxation', 'corporate'];
 
     /** The same badge on every box, as on the site. */
     private const BRAND = ['ar' => 'أورا للهدايا', 'en' => 'AURA Gifts'];
@@ -86,12 +90,15 @@ class CatalogSeeder extends Seeder
         }
 
         $ids = [];
+        // The migration that first runs this comes before the column; the one that adds it sets the same values.
+        $onHome = Schema::hasColumn('occasions', 'show_on_home');
 
         foreach (array_keys(self::OCCASIONS) as $index => $slug) {
             $ids[$slug] = Occasion::query()->create([
                 'slug' => $slug,
                 'name' => self::OCCASIONS[$slug],
                 'sort_order' => $index + 1,
+                ...($onHome ? ['show_on_home' => ! in_array($slug, self::NOT_ON_HOME, true)] : []),
             ])->getKey();
         }
 

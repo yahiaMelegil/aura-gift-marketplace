@@ -55,6 +55,7 @@ class CatalogController extends Controller
             'slug' => $occasion->slug,
             'name' => $occasion->names(),
             'products_count' => (int) $occasion->products_count,
+            'show_on_home' => $occasion->show_on_home,
         ])->values()]);
     }
 }

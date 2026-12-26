@@ -39,7 +39,7 @@ class OccasionController extends Controller
     public function store(SaveOccasionRequest $request): JsonResponse
     {
         $occasion = DB::transaction(function () use ($request): Occasion {
-            $occasion = new Occasion($request->attributesToSave());
+            $occasion = new Occasion($request->attributesToSave() + ['show_on_home' => true]);
             $occasion->sort_order = (int) Occasion::query()->lockForUpdate()->max('sort_order') + 1;
             $occasion->save();
 
@@ -131,7 +131,7 @@ class OccasionController extends Controller
      */
     private function snapshot(Occasion $occasion): array
     {
-        return ['slug' => $occasion->slug, 'name' => $occasion->names(), 'is_visible' => $occasion->is_visible];
+        return ['slug' => $occasion->slug, 'name' => $occasion->names(), 'is_visible' => $occasion->is_visible, 'show_on_home' => $occasion->show_on_home];
     }
 
     private function respond(Occasion $occasion, int $status = 200): JsonResponse

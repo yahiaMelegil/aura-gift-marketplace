@@ -7,7 +7,7 @@ use Database\Seeders\CatalogSeeder;
 it('starts with the seven occasions and the six boxes the site shows', function () {
     $this->getJson('/api/v1/occasions')->assertOk()
         ->assertJsonCount(7, 'data')
-        ->assertJsonPath('data.0', ['slug' => 'birthdays', 'name' => ['ar' => 'عيد ميلاد', 'en' => 'Birthdays'], 'products_count' => 2])
+        ->assertJsonPath('data.0', ['slug' => 'birthdays', 'name' => ['ar' => 'عيد ميلاد', 'en' => 'Birthdays'], 'products_count' => 2, 'show_on_home' => true])
         ->assertJsonPath('data.1.products_count', 0);
 
     $products = $this->getJson('/api/v1/products')->assertOk()->json('data');
@@ -21,6 +21,23 @@ it('starts with the seven occasions and the six boxes the site shows', function 
         ->and($products[0]['images'])->toBe([])
         ->and($products[0]['contents'])->toBe([])
         ->and($products[1]['badge'])->toBeNull();
+});
+
+it('lists on the home page the five occasions the site showed before', function () {
+    $occasions = $this->getJson('/api/v1/occasions')->assertOk()->json('data');
+
+    expect(array_column(array_filter($occasions, fn (array $o) => $o['show_on_home']), 'slug'))
+        ->toBe(['birthdays', 'new-baby', 'graduation', 'ramadan-eid', 'thank-you']);
+});
+
+it('sets the same values when the seeder fills an emptied catalog', function () {
+    Product::withTrashed()->get()->each->forceDelete();
+    Occasion::withTrashed()->get()->each->forceDelete();
+
+    (new CatalogSeeder)->run();
+
+    expect(Occasion::query()->where('show_on_home', false)->orderBy('sort_order')->pluck('slug')->all())
+        ->toBe(['rest-relaxation', 'corporate']);
 });
 
 it('filters by occasion and hides what is hidden', function () {

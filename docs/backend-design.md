@@ -46,7 +46,7 @@
 
 | الجدول | الأعمدة | فهارس وعلاقات |
 |---|---|---|
-| `occasions` SD | slug varchar(60)، name `T`، vis، sort | unique(slug)، (vis, sort) |
+| `occasions` SD | slug varchar(60)، name `T`، vis، show_on_home bool default true، sort | unique(slug)، (vis, sort) |
 | `products` SD | slug، name `T`، description `T`، price_agorot int unsigned، badge `T` null، brand `T` null، contents JSON null (قائمة `{ar,en}` مرتبة)، is_available bool، featured_position tinyint null (1..3)، vis، sort | unique(slug)، unique(featured_position)، (vis, sort). صور متعددة: collection `gallery` بترتيب |
 | `occasion_product` | occasion_id FK، product_id FK | PK(occasion_id, product_id)، (product_id) |
 | `box_items` SD | slug، name `T`، kind `T` null، price_agorot، slots tinyint unsigned default 1، is_available، vis، sort | unique(slug)، (vis, sort). صورة `image` |
@@ -54,6 +54,8 @@
 | `card_styles` SD | slug، name `T`، price_agorot، bg_color char(7)، ink_color char(7)، text_area JSON (top/right/bottom/left بالنسبة المئوية)، vis، sort | unique(slug). صورتان `paper` و`preview` |
 
 **بيانات المناسبات الأولية** (قرار المالك): عيد ميلاد، مولود جديد، تخرج، رمضان والعيد، شكر، راحة واسترخاء، الشركات. الـseeder يربط كل منتج بما يطابق فئته الحالية (احتفال ← عيد ميلاد وتخرج، شكر وامتنان ← شكر، راحة ← راحة واسترخاء، الشركات ← الشركات) ويعدّله المالك من اللوحة.
+
+**ظهور المناسبات** (قرار المالك 2026-12-26): قائمة الرئيسية تعرض المناسبات التي `show_on_home` فيها true (الأولية: الخمس الحالية، دون راحة واسترخاء والشركات). فلتر الكتالوج (5ج) يعرض المناسبات التي فيها صندوق ظاهر واحد على الأقل.
 
 ### 1.3 المحتوى
 

@@ -390,5 +390,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Seconds wording (Issue #128): the sign-in screen's wait after too many tries uses the Arabic plural forms.
 - Catalog API, stage 5a (Issue #130): occasions, ready-made boxes, gallery pictures and the three featured places
   (backend only; `backend/CLAUDE.md`). The public `Product` gained `featured_position`.
+- Occasions on the home page (owner, 2026-12-26): `show_on_home` on occasions (the five shown today). In stage 5c the
+  catalog filter lists the occasions with at least one visible box.
 
 Phase 1 pages are complete.
