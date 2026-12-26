@@ -46,3 +46,27 @@ first paint already has the current content (Issue #125).
 
 **Known, older than 4c:** the gift boxes page on desktop sometimes shifts the footer while a web font loads
 (CLS 0.073, seen on `develop` too).
+
+## Stage 5c, 2026-12-26 (public catalog reads `GET /products` and `GET /occasions`)
+
+**Method:** as above; `develop` (before) and the 5c build (after), five runs each, taking turns, median.
+
+| Page | Device | LCP before → after (ms) | TBT before → after (ms) |
+|---|---|---|---|
+| `/ar` | mobile | 8200 → 8242 | 766 → 1002 |
+| `/ar` | desktop | 1871 → 1948 | 112 → 135 |
+| `/ar/gift-boxes` | mobile | 4809 → 4548 | 122 → 148 |
+| `/ar/gift-boxes` | desktop | 1247 → 1112 | 0 → 4 |
+| `/ar/build-your-box` | mobile | 5131 → 5130 | 193 → 140 |
+| `/ar/build-your-box` | desktop | 973 → 970 | 3 → 9 |
+
+**Home mobile TBT is not settled.** The ranges overlap widely (362–1788 before, 386–2345 after), yet the median was
+higher after in two separate measurements. Re-measure after the build-time snapshot (Issue #139).
+
+**The cards are drawn after the hero.** With the built-in catalog there at once, the cards were drawn in the same
+render as the gift boxes page's largest picture: LCP on a phone went from 4822 to 5128 ms. `useAfterFirstRender`
+puts them in a render of their own (4591 ms in the same test), as the old loading placeholder did.
+
+**Comparing pixels.** Headless Chromium draws the Arabic home and empty cart pages on a phone in one of two ways,
+also between two captures of one build. A difference of 1.2–1.6% there needs repeated captures before it means
+anything.
