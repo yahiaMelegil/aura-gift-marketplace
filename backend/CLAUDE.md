@@ -107,3 +107,7 @@ keep a fixed count: admin edits content, never the count (validate it).
 - Production and deploy (Issue #111): see `docs/deploy.md`. A change to `docker/prod` or `deploy/` must keep
   `deploy/rehearse.sh` passing.
 - Settings, menu links and brand images (Issue #115). A change of public content must call `ContentVersion::bump()`.
+- Catalog, stage 5a (Issue #130): `occasions`, `products`, `occasion_product`; gallery pictures as WebP crops (720, 600,
+  480x360, 116x80); public `GET /products?occasion=` and `GET /occasions`; admin endpoints (staff read boxes and set
+  availability only). A featured box cannot be hidden or deleted; an occasion with boxes cannot be deleted. The seeded
+  boxes have no pictures: the site uses its own until one is uploaded.
