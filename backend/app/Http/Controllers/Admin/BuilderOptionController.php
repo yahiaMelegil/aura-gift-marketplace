@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\LastVisibleOption;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReorderRequest;
 use App\Http\Requests\SaveBuilderOptionRequest;
@@ -28,6 +29,9 @@ use Illuminate\Support\Facades\Gate;
 abstract class BuilderOptionController extends Controller
 {
     use ListsRecords;
+
+    /** Whether the builder needs at least one of this kind on show. */
+    protected bool $keepsOneShown = false;
 
     /** @return class-string<Packaging|BoxItem|CardStyle> */
     abstract protected function model(): string;
@@ -94,8 +98,13 @@ abstract class BuilderOptionController extends Controller
         DB::transaction(function () use ($request, $record): void {
             $before = $this->fields($record);
             $record->fill($request->attributesToSave());
+
+            if (! $record->is_visible) {
+                $this->keepOneShown($record);
+            }
+
             $this->saveIfChanged($record, $this->action().'.updated', $before);
-        });
+        }, 3);
 
         return $this->respond($record);
     }
@@ -109,8 +118,13 @@ abstract class BuilderOptionController extends Controller
         DB::transaction(function () use ($data, $record): void {
             $before = $this->fields($record);
             $record->is_visible = (bool) $data['is_visible'];
+
+            if (! $record->is_visible) {
+                $this->keepOneShown($record);
+            }
+
             $this->saveIfChanged($record, $this->action().'.visibility', $before);
-        });
+        }, 3);
 
         return $this->respond($record);
     }
@@ -135,13 +149,14 @@ abstract class BuilderOptionController extends Controller
         $record = $this->find($id);
 
         DB::transaction(function () use ($record): void {
+            $this->keepOneShown($record);
             $details = $this->fields($record);
             // A soft delete: the pictures stay for old orders.
             $record->delete();
 
             ContentVersion::bump();
             Audit::record($this->action().'.deleted', $record, $details);
-        });
+        }, 3);
 
         return response()->noContent();
     }
@@ -175,6 +190,23 @@ abstract class BuilderOptionController extends Controller
     private function find(int $id): Packaging|BoxItem|CardStyle
     {
         return $this->model()::query()->findOrFail($id);
+    }
+
+    /**
+     * Refuses to take the last one off the site. Call inside the transaction, before writing: the shown rows stay
+     * locked, so two admins removing the last two at once are taken one after the other.
+     */
+    private function keepOneShown(Packaging|BoxItem|CardStyle $record): void
+    {
+        if (! $this->keepsOneShown) {
+            return;
+        }
+
+        $shown = $this->records()->where('is_visible', true)->lockForUpdate()->pluck('id');
+
+        if ($shown->all() === [$record->id]) {
+            throw new LastVisibleOption($this->action());
+        }
     }
 
     /**

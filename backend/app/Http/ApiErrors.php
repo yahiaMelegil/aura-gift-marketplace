@@ -3,6 +3,7 @@
 namespace App\Http;
 
 use App\Exceptions\InvalidCredentials;
+use App\Exceptions\LastVisibleOption;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -39,6 +40,8 @@ final class ApiErrors
             $e instanceof AuthenticationException => self::body(401),
             $e instanceof AuthorizationException => self::body(403),
             $e instanceof ModelNotFoundException => self::body(404),
+            // Its own code: the panel also gets a 409 for a form someone else has saved.
+            $e instanceof LastVisibleOption => new JsonResponse(['message' => __('admin.last_visible.'.$e->kind), 'code' => 'last_visible'], 409),
             $e instanceof HttpExceptionInterface => self::body($e->getStatusCode(), null, $e->getHeaders(), $e->getMessage()),
             default => null,
         };
