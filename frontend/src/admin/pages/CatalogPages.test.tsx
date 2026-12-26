@@ -85,6 +85,96 @@ function open(path: string) {
   return router
 }
 
+const table = (name: string) => screen.findByRole('table', { name })
+
+describe('boxes screen', () => {
+  it('says which picture a box without uploads uses, and locks the featured ones', async () => {
+    open('/admin/products')
+    const rows = await table('الصناديق الجاهزة')
+    await within(rows).findByText('مساء العود')
+
+    expect(within(rows).getAllByText('يستخدم صورة الموقع الحالية')).toHaveLength(3)
+    expect(within(rows).getByText('بدون صورة بعد')).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'إظهار مساء العود' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'حذف مساء العود' })).toBeDisabled()
+    expect(screen.getByRole('switch', { name: 'إظهار جديد' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'حذف جديد' })).toBeEnabled()
+  })
+
+  it('asks in a dialog before deleting', async () => {
+    handlers['DELETE /admin/products/4'] = () => json(204, null)
+    const user = userEvent.setup()
+    open('/admin/products')
+
+    await user.click(await screen.findByRole('button', { name: 'حذف جديد' }))
+    expect(sent).toEqual([])
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'حذف' }))
+
+    await waitFor(() => expect(sent).toEqual([['DELETE /admin/products/4', undefined]]))
+  })
+
+  it('saves three different featured boxes in order', async () => {
+    handlers['PUT /admin/products/featured'] = () => json(204, null)
+    const user = userEvent.setup()
+    open('/admin/products')
+
+    const third = await screen.findByRole('combobox', { name: 'المكان 3' })
+    await user.selectOptions(third, '1')
+    expect(screen.getByRole('alert')).toHaveTextContent('اختر ثلاثة صناديق مختلفة.')
+    expect(screen.getByRole('button', { name: 'حفظ المختارات' })).toBeDisabled()
+
+    await user.selectOptions(third, '4')
+    await user.click(screen.getByRole('button', { name: 'حفظ المختارات' }))
+
+    await waitFor(() =>
+      expect(sent).toEqual([['PUT /admin/products/featured', { ids: [1, 2, 4] }]]),
+    )
+  })
+
+  it('gives staff the availability switch and nothing that changes a box', async () => {
+    role = 'staff'
+    handlers['PATCH /admin/products/1/availability'] = () => json(200, { data: products[0] })
+    const user = userEvent.setup()
+    open('/admin/products')
+
+    await user.click(await screen.findByRole('switch', { name: 'توفر مساء العود' }))
+
+    await waitFor(() =>
+      expect(sent).toEqual([['PATCH /admin/products/1/availability', { is_available: false }]]),
+    )
+    expect(screen.queryByRole('link', { name: 'صندوق جديد' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /حذف/ })).not.toBeInTheDocument()
+  })
+
+  it('creates a box with an empty badge sent as null, then opens it', async () => {
+    const created = { ...product(9, 'gift', 'هدية', null), occasion_ids: [1] }
+    handlers['POST /admin/products'] = () => json(201, { data: created })
+    handlers['GET /admin/products/9'] = () => json(200, { data: created })
+    const user = userEvent.setup()
+    const router = open('/admin/products/new')
+
+    await user.type(await screen.findByRole('textbox', { name: 'الاسم (بالعربية)' }), 'هدية')
+    await user.type(screen.getByRole('textbox', { name: 'الاسم (بالإنجليزية)' }), 'Gift')
+    await user.type(screen.getByRole('textbox', { name: 'الوصف (بالعربية)' }), 'وصف')
+    await user.type(screen.getByRole('textbox', { name: 'الوصف (بالإنجليزية)' }), 'Text')
+    await user.type(screen.getByRole('textbox', { name: 'السعر' }), '99.5')
+    await user.type(screen.getByRole('textbox', { name: 'المعرّف' }), 'gift')
+    await user.click(screen.getByRole('checkbox', { name: 'شكر' }))
+    await user.click(screen.getByRole('button', { name: 'حفظ' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/products/9'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(sent[0][1]).toMatchObject({
+      price_agorot: 9950,
+      badge: null,
+      brand: null,
+      occasion_ids: [1],
+      contents: [],
+    })
+  })
+})
+
 describe('occasions screens', () => {
   it('takes an occasion off the home page from the table', async () => {
     handlers['PUT /admin/occasions/1'] = () => json(200, { data: occasion })

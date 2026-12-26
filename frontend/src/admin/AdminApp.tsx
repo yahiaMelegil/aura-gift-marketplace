@@ -17,9 +17,12 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { OccasionPage } from './pages/OccasionPage'
 import { OccasionsPage } from './pages/OccasionsPage'
 import { OrderPage } from './pages/OrderPage'
+import { ProductPage } from './pages/ProductPage'
+import { ProductsPage } from './pages/ProductsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { menuRoles } from './resources/menuLink'
 import { occasionRoles } from './resources/occasion'
+import { productListRoles, productRoles } from './resources/product'
 import { settingsRoles } from './resources/settings'
 
 /**
@@ -69,6 +72,38 @@ export default function AdminApp() {
                 }
               >
                 <Route index element={<DashboardPage />} />
+                <Route
+                  path="products"
+                  element={
+                    <RequireRole role={productListRoles}>
+                      <ProductsPage />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="products/order"
+                  element={
+                    <RequireRole role={productRoles}>
+                      <OrderPage entity="products" />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="products/new"
+                  element={
+                    <RequireRole role={productRoles}>
+                      <ProductPage />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="products/:id"
+                  element={
+                    <RequireRole role={productRoles}>
+                      <ProductPage />
+                    </RequireRole>
+                  }
+                />
                 <Route
                   path="occasions"
                   element={
