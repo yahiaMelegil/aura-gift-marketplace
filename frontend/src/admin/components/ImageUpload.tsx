@@ -1,4 +1,4 @@
-import { ImageUp, Trash2 } from 'lucide-react'
+import { ImageOff, ImageUp, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { cn } from '../../lib/cn'
 import { ApiError } from '../api/client'
@@ -20,6 +20,8 @@ export function ImageUpload({
   image,
   fallback,
   dark = false,
+  types = TYPES,
+  typeError = t.upload.type,
   onUpload,
   onRemove,
 }: {
@@ -27,10 +29,13 @@ export function ImageUpload({
   /** The accepted formats and the smallest size. */
   hint: string
   image: MediaImage | null
-  /** What the site shows while nothing is uploaded. */
-  fallback: string
+  /** What the site shows while nothing is uploaded; none for a record the site has no picture of. */
+  fallback?: string
   /** For a light picture, so it can be seen. */
   dark?: boolean
+  /** The accepted file types, when they are not the identity's WebP and PNG. */
+  types?: string[]
+  typeError?: string
   onUpload: (file: File, onProgress: (percent: number) => void) => Promise<unknown>
   onRemove: (image: MediaImage) => Promise<unknown>
 }) {
@@ -52,7 +57,7 @@ export function ImageUpload({
   const send = async (file: File | undefined) => {
     if (!file || busy) return
     setError(null)
-    if (!TYPES.includes(file.type)) return setError(t.upload.type)
+    if (!types.includes(file.type)) return setError(typeError)
     if (file.size > MAX_BYTES) return setError(t.upload.heavy)
 
     setPreview(URL.createObjectURL(file))
@@ -108,14 +113,22 @@ export function ImageUpload({
             dark ? 'bg-primary' : 'bg-background',
           )}
         >
-          <img
-            src={preview ?? image?.url ?? fallback}
-            alt={t.upload.current(label)}
-            className="max-h-26 max-w-full object-contain"
-          />
+          {(preview ?? image?.url ?? fallback) ? (
+            <img
+              src={preview ?? image?.url ?? fallback}
+              alt={t.upload.current(label)}
+              className="max-h-26 max-w-full object-contain"
+            />
+          ) : (
+            <ImageOff aria-hidden className="size-8 text-muted-foreground" />
+          )}
         </div>
         <p className="text-xs text-muted-foreground">
-          {image ? t.upload.size(image.width, image.height) : t.upload.builtIn}
+          {image
+            ? t.upload.size(image.width, image.height)
+            : fallback
+              ? t.upload.builtIn
+              : t.upload.none}
         </p>
 
         {busy && (
@@ -158,7 +171,7 @@ export function ImageUpload({
         <input
           ref={input}
           type="file"
-          accept={TYPES.join(',')}
+          accept={types.join(',')}
           className="sr-only"
           tabIndex={-1}
           aria-label={t.upload.file(label)}
@@ -182,7 +195,7 @@ export function ImageUpload({
         onConfirm={() => void remove()}
         onCancel={() => setAsking(false)}
       >
-        {t.upload.removeText}
+        {fallback ? t.upload.removeText : t.upload.removeOnly}
       </ConfirmDialog>
     </div>
   )

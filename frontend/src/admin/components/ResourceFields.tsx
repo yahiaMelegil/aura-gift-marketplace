@@ -2,6 +2,7 @@ import { get, useFormContext } from 'react-hook-form'
 import { Field } from '../../components/form/Field'
 import type { FieldSpec, SectionSpec } from '../resources/types'
 import { BilingualField } from './BilingualField'
+import { ColorField } from './ColorField'
 import { MoneyField } from './MoneyField'
 
 /** Draws the sections of a resource description inside a ResourceForm. */
@@ -49,6 +50,7 @@ function FieldControl({ field }: { field: FieldSpec }) {
     )
   }
   if (field.type === 'money') return <MoneyField name={field.name} label={field.label} />
+  if (field.type === 'color') return <ColorField name={field.name} label={field.label} />
 
   const id = `field-${field.name}`
   if (field.type === 'checkbox') {
@@ -78,6 +80,26 @@ function FieldControl({ field }: { field: FieldSpec }) {
     )
   }
   const error = (get(errors, field.name) as { message?: string } | undefined)?.message
+
+  if (field.type === 'number') {
+    return (
+      <Field reserve id={id} label={field.label} error={error}>
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          dir="ltr"
+          min={field.min}
+          max={field.max}
+          className="field text-right"
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          {...register(field.name, { valueAsNumber: true })}
+        />
+        {field.hint && <p className="mt-1 text-xs text-muted-foreground">{field.hint}</p>}
+      </Field>
+    )
+  }
 
   return (
     <Field reserve id={id} label={field.label} error={error}>

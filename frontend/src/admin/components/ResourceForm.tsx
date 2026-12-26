@@ -61,7 +61,10 @@ export function ResourceForm<T extends FieldValues>({
       toast.success(t.form.saved)
     } catch (error) {
       if (!(error instanceof ApiError)) return setFailure(t.errors.server)
-      if (error.status === 409) return setFailure(t.errors.conflict)
+      // A 409 is a form someone else has saved, unless the server gives its own reason.
+      if (error.status === 409 && error.code !== 'last_visible') {
+        return setFailure(t.errors.conflict)
+      }
       const fields = Object.entries(error.errors)
       fields.forEach(([name, messages], index) =>
         form.setError(name as Path<T>, { message: messages[0] }, { shouldFocus: index === 0 }),

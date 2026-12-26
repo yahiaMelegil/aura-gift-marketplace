@@ -10,6 +10,8 @@ export type FieldSpec =
     }
   | { type: 'checkbox'; name: string; label: string; hint?: string; locked?: boolean }
   | { type: 'money'; name: string; label: string }
+  | { type: 'number'; name: string; label: string; min: number; max: number; hint?: string }
+  | { type: 'color'; name: string; label: string }
   | {
       type: 'text'
       name: string

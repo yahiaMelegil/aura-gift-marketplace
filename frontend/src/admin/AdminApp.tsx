@@ -2,13 +2,15 @@
 import './zodConfig'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Route, Routes } from 'react-router'
+import { Outlet, Route, Routes } from 'react-router'
 import './admin.css'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth, RequireRole } from './auth/guards'
 import { ToastProvider } from './components/Toast'
 import { AdminLayout } from './layout/AdminLayout'
 import { ADMIN_MARKER } from './marker'
+import { BuilderListPage } from './pages/BuilderListPage'
+import { BuilderPage } from './pages/BuilderPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { MenuLinkPage } from './pages/MenuLinkPage'
@@ -20,6 +22,7 @@ import { OrderPage } from './pages/OrderPage'
 import { ProductPage } from './pages/ProductPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { BUILDER_KINDS, builderRoles } from './resources/builder'
 import { menuRoles } from './resources/menuLink'
 import { occasionRoles } from './resources/occasion'
 import { productListRoles, productRoles } from './resources/product'
@@ -136,6 +139,22 @@ export default function AdminApp() {
                     </RequireRole>
                   }
                 />
+                {BUILDER_KINDS.map((kind) => (
+                  <Route
+                    key={kind}
+                    path={kind}
+                    element={
+                      <RequireRole role={builderRoles}>
+                        <Outlet />
+                      </RequireRole>
+                    }
+                  >
+                    <Route index element={<BuilderListPage key={kind} kind={kind} />} />
+                    <Route path="order" element={<OrderPage key={kind} entity={kind} />} />
+                    <Route path="new" element={<BuilderPage key={kind} kind={kind} />} />
+                    <Route path=":id" element={<BuilderPage key={kind} kind={kind} />} />
+                  </Route>
+                ))}
                 <Route
                   path="menus"
                   element={

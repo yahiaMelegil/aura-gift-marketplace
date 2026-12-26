@@ -32,7 +32,8 @@ export function DeleteButton({
       toast.success(t.records.deleted(name))
     } catch (error) {
       if (!(error instanceof ApiError)) return toast.error(t.errors.server)
-      toast.error(error.status === 409 ? conflict : error.message)
+      // The last one on show has its own reason, written by the server.
+      toast.error(error.status === 409 && error.code !== 'last_visible' ? conflict : error.message)
     }
   }
 
