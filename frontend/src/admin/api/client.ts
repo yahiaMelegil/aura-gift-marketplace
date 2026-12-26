@@ -60,11 +60,28 @@ interface Options {
   auth?: boolean
 }
 
+/** Where a page sits in its list. */
+export interface PageMeta {
+  current_page: number
+  per_page: number
+  total: number
+  last_page: number
+}
+
 /**
  * The one way the panel talks to the API: Bearer token from sessionStorage, JSON both ways.
  * 401 ends the session; 403, 409, 422 and 429 reach the caller as an ApiError with the server's code and field errors.
  */
 export async function request<T>(path: string, options: Options = {}): Promise<T> {
+  return (await send<{ data: T } | undefined>(path, options))?.data as T
+}
+
+/** A list together with its page numbers. */
+export const requestPage = <T>(path: string, signal?: AbortSignal) =>
+  send<{ data: T[]; meta: PageMeta }>(path, { signal })
+
+/** The whole answer body; undefined when there is none (204). */
+async function send<T>(path: string, options: Options): Promise<T> {
   const { method = 'GET', body, signal, auth = true } = options
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
@@ -89,7 +106,7 @@ export async function request<T>(path: string, options: Options = {}): Promise<T
   if (response.status === 204) return undefined as T
 
   const data: unknown = await response.json().catch(() => null)
-  if (response.ok) return (data as { data: T }).data
+  if (response.ok) return data as T
 
   throw failure(response.status, data, response.headers.get('Retry-After'), auth && !!token)
 }
