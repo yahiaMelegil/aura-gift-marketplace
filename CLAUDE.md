@@ -402,5 +402,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   the built-in catalog first and as fallback. The filter lists the occasions with at least one box and lives in
   `?occasion=`; it wraps to a third row on Arabic phones (owner's choice). An unavailable box cannot be added. The
   cards are drawn after the hero (`hooks/useAfterFirstRender.ts`). Home mobile TBT is open (Issue #139).
+- Builder API, stage 6a (Issue #141): packagings, box items, card styles, `GET /builder`, admin endpoints and the
+  capacity rule (backend only; `backend/CLAUDE.md`). The public site still uses `data/builder.ts`.
 
 Phase 1 pages are complete.
