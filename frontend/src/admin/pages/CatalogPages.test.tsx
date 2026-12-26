@@ -175,6 +175,39 @@ describe('boxes screen', () => {
   })
 })
 
+describe('edit form after a switch in the table', () => {
+  it('starts from the record as it is now, not from a remembered copy', async () => {
+    let stored = products[3]
+    handlers['GET /admin/products/4'] = () => json(200, { data: stored })
+    handlers['PATCH /admin/products/4/availability'] = () => {
+      stored = { ...stored, is_available: false, updated_at: '2026-12-26T11:00:00+00:00' }
+      return json(200, { data: stored })
+    }
+    handlers['PUT /admin/products/4'] = () => json(200, { data: stored })
+    handlers['GET /admin/products'] = () => list([...products.slice(0, 3), stored])
+    const user = userEvent.setup()
+    open('/admin/products')
+
+    // Visit the form once, so there is something to remember.
+    await user.click(await screen.findByRole('link', { name: 'تعديل جديد' }))
+    await screen.findByRole('checkbox', { name: 'متوفر للطلب' })
+    await user.click(screen.getByRole('link', { name: 'العودة إلى الصناديق' }))
+    await user.click(await screen.findByRole('switch', { name: 'توفر جديد' }))
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'توفر جديد' })).not.toBeChecked())
+
+    await user.click(screen.getByRole('link', { name: 'تعديل جديد' }))
+    expect(await screen.findByRole('checkbox', { name: 'متوفر للطلب' })).not.toBeChecked()
+    await user.type(screen.getByRole('textbox', { name: 'السعر' }), '0')
+    await user.click(screen.getByRole('button', { name: 'حفظ' }))
+
+    await waitFor(() => expect(sent.at(-1)?.[0]).toBe('PUT /admin/products/4'))
+    expect(sent.at(-1)?.[1]).toMatchObject({
+      is_available: false,
+      updated_at: '2026-12-26T11:00:00+00:00',
+    })
+  })
+})
+
 describe('occasions screens', () => {
   it('takes an occasion off the home page from the table', async () => {
     handlers['PUT /admin/occasions/1'] = () => json(200, { data: occasion })

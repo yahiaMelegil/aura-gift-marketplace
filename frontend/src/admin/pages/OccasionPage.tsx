@@ -26,6 +26,8 @@ export function OccasionPage() {
     queryFn: ({ signal }) => getOccasion(id!, signal),
     enabled: !!id,
     refetchOnWindowFocus: false,
+    // Never start the form from a remembered copy: a switch in the table may have changed the record.
+    gcTime: 0,
   })
 
   if (id && error instanceof ApiError && error.status === 404) return <NotFoundPage />

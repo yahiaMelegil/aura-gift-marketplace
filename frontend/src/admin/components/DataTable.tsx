@@ -65,32 +65,50 @@ export function DataTable<T>({
 
       {!error && (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-sm" aria-busy={loading}>
+          {/* On a phone each row is a card, so no column hides off the side. */}
+          <table role="table" className="w-full text-sm max-sm:block" aria-busy={loading}>
             <caption className="sr-only">{caption}</caption>
-            <thead>
-              <tr className="border-b border-border">
+            <thead role="rowgroup" className="max-sm:sr-only">
+              <tr role="row" className="border-b border-border">
                 {columns.map((column) => (
-                  <th key={column.key} scope="col" className="px-4 py-3 text-start font-semibold">
+                  <th
+                    key={column.key}
+                    role="columnheader"
+                    scope="col"
+                    className="px-4 py-3 text-start font-semibold"
+                  >
                     {column.header}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup" className="max-sm:block">
               {state ? (
-                <tr>
+                <tr role="row" className="max-sm:block">
                   <td
+                    role="cell"
                     colSpan={columns.length}
-                    className="px-4 py-10 text-center text-muted-foreground"
+                    className="px-4 py-10 text-center text-muted-foreground max-sm:block"
                   >
                     {state}
                   </td>
                 </tr>
               ) : (
                 rows.map((row) => (
-                  <tr key={getKey(row)} className="border-b border-border last:border-0">
+                  <tr
+                    key={getKey(row)}
+                    role="row"
+                    className="border-b border-border last:border-0 max-sm:block max-sm:py-2"
+                  >
                     {columns.map((column) => (
-                      <td key={column.key} className="px-4 py-2">
+                      <td
+                        key={column.key}
+                        role="cell"
+                        className="px-4 py-2 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3 max-sm:py-1"
+                      >
+                        <span aria-hidden="true" className="text-xs font-semibold sm:hidden">
+                          {column.header}
+                        </span>
                         {column.cell(row)}
                       </td>
                     ))}

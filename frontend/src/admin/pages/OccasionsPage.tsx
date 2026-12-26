@@ -31,7 +31,7 @@ export function OccasionsPage() {
       cell: (row) => (
         <div className="min-w-32">
           <p className="font-medium">{row.name.ar}</p>
-          <p className="text-xs text-muted-foreground" dir="ltr" lang="en">
+          <p className="text-right text-xs text-muted-foreground" dir="ltr" lang="en">
             {row.name.en} · {row.slug}
           </p>
         </div>

@@ -74,7 +74,7 @@ export function OrderPage({ entity }: { entity: Entity }) {
             {(row) => (
               <div className="py-1">
                 <p className="font-medium">{row.name.ar}</p>
-                <p className="text-xs text-muted-foreground" dir="ltr" lang="en">
+                <p className="text-right text-xs text-muted-foreground" dir="ltr" lang="en">
                   {row.name.en}
                 </p>
               </div>

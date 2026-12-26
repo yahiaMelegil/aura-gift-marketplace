@@ -31,6 +31,8 @@ export function ProductPage() {
     queryFn: ({ signal }) => getProduct(id!, signal),
     enabled: !!id,
     refetchOnWindowFocus: false,
+    // Never start the form from a remembered copy: a switch in the table may have changed the record.
+    gcTime: 0,
   })
   // The checkboxes must all be there before the form is, or the checked ones would be lost.
   const occasions = useQuery({
