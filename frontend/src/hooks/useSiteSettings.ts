@@ -1,6 +1,7 @@
-import { siteSettings, type SiteSettings } from '../config/site'
+import type { SiteSettings } from '../config/site'
+import { useSiteContent } from './useSiteContent'
 
-/** Will read GET /api/v1/settings once the backend exists. */
+/** Contact details from the API; empty ones are hidden by whoever shows them. */
 export function useSiteSettings(): SiteSettings {
-  return siteSettings
+  return useSiteContent().contact
 }

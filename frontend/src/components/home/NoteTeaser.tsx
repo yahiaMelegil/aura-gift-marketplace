@@ -1,3 +1,4 @@
+import { useSiteContent } from '../../hooks/useSiteContent'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -29,6 +30,7 @@ const slug = (name: string) =>
  * is hidden (and starts a fresh wait on return, with no catching up), and never runs for reduced motion.
  */
 export function NoteTeaser() {
+  const mark = useSiteContent().markDark?.url ?? '/brand/aura-mark.svg'
   const { lang, t } = useI18n()
   const reduced = useMediaQuery(REDUCED_MOTION)
   const { data: occasions } = useOccasions()
@@ -133,7 +135,7 @@ export function NoteTeaser() {
             </div>
           </div>
           <span className="note-seal" aria-hidden="true">
-            <img src="/brand/aura-mark.svg" alt="" width={479} height={542} />
+            <img src={mark} alt="" width={479} height={542} />
           </span>
         </div>
       </div>

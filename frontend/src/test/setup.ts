@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach, vi } from 'vitest'
 import { cleanup, configure } from '@testing-library/react'
+import { queryClient } from '../app/queryClient'
 
 // The first render of a lazy page compiles it: one second is not always enough for that.
 configure({ asyncUtilTimeout: 5000 })
@@ -15,6 +16,11 @@ window.matchMedia = (query: string) =>
     removeEventListener: () => {},
   }) as unknown as MediaQueryList
 
+// No test talks to a real backend: the public content request never answers unless a test says so.
+globalThis.fetch = vi.fn(() => new Promise<Response>(() => {}))
+
 afterEach(() => {
   cleanup()
+  queryClient.removeQueries({ queryKey: ['site'] })
+  localStorage.removeItem('aura.site.v1')
 })

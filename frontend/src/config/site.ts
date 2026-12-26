@@ -1,4 +1,4 @@
-/** Contact details. Empty values are hidden until the backend provides them (Issue #17). */
+/** Contact details. Empty values are hidden; the API's values replace these (content/siteContent.ts). */
 export const siteSettings = {
   phone: '',
   email: '',

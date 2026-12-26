@@ -1,13 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
+import { useSiteContent } from '../../hooks/useSiteContent'
 import { useI18n } from '../../i18n/context'
 import { cn } from '../../lib/cn'
-import { NAV_LINKS } from './navigation'
 
 /** The main navigation. A champagne line slides under the current page instead of jumping. */
 export function NavLinks() {
   const { lang, t } = useI18n()
   const { pathname } = useLocation()
+  const { header } = useSiteContent()
+  // The line is placed again when the words or their order change.
+  const names = header.map((link) => link.label?.[lang] ?? t.nav[link.key]).join('|')
   const nav = useRef<HTMLElement>(null)
   const [mark, setMark] = useState<{ left: number; width: number } | null>(null)
   const [ready, setReady] = useState(false)
@@ -29,20 +32,20 @@ export function NavLinks() {
       cancelAnimationFrame(frame)
       observer?.disconnect()
     }
-  }, [pathname, lang])
+  }, [pathname, lang, names])
 
   return (
     <nav ref={nav} aria-label={t.nav.main} className="relative hidden items-center gap-1 lg:flex">
-      {NAV_LINKS.map((link) => (
+      {header.map((link) => (
         <NavLink
-          key={link.label}
+          key={link.key}
           to={link.path ? `/${lang}/${link.path}` : `/${lang}`}
           end={link.path === ''}
           className={({ isActive }) =>
             cn('nav-link', isActive ? 'text-primary' : 'text-foreground')
           }
         >
-          {t.nav[link.label]}
+          {link.label?.[lang] ?? t.nav[link.key]}
         </NavLink>
       ))}
       <span

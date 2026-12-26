@@ -71,14 +71,18 @@ export function clearCart() {
   saveCart([])
 }
 
-export const SHIPPING_FEE = 25
-export const FREE_SHIPPING_FROM = 500
+/** Delivery amounts in shekels. These are used until the admin panel's values arrive from the API. */
+export interface Rates {
+  fee: number
+  freeFrom: number
+}
+export const DEFAULT_RATES: Rates = { fee: 25, freeFrom: 500 }
 
 export const cartSubtotal = (lines: CartLine[]) =>
   lines.reduce((sum, line) => sum + line.price * line.qty, 0)
 
-export const shippingFor = (subtotal: number) =>
-  subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE
+export const shippingFor = (subtotal: number, rates = DEFAULT_RATES) =>
+  subtotal === 0 || subtotal >= rates.freeFrom ? 0 : rates.fee
 
 export function cartCount() {
   try {
