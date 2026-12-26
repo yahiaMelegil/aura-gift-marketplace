@@ -1216,7 +1216,7 @@ paths:
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "409":
-          description: "Changed by someone else"
+          description: "Changed by someone else (code conflict), or code last_visible: the last visible one cannot be hidden or deleted"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
@@ -1240,7 +1240,7 @@ paths:
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "409":
-          description: "Still in use"
+          description: "Code last_visible: the last visible one cannot be hidden or deleted"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
@@ -1273,6 +1273,9 @@ paths:
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "403":
           description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Code last_visible: the last visible one cannot be hidden or deleted"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "422":
           description: "Validation failed"
@@ -1445,7 +1448,7 @@ paths:
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "409":
-          description: "Changed by someone else"
+          description: "Changed by someone else (code conflict), or code last_visible: the last visible one cannot be hidden or deleted"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
@@ -1469,7 +1472,7 @@ paths:
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "409":
-          description: "Still in use"
+          description: "Code last_visible: the last visible one cannot be hidden or deleted"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
@@ -1502,6 +1505,9 @@ paths:
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "403":
           description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "Code last_visible: the last visible one cannot be hidden or deleted"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "422":
           description: "Validation failed"

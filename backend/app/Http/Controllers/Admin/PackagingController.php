@@ -10,6 +10,8 @@ use Illuminate\Http\JsonResponse;
 
 class PackagingController extends BuilderOptionController
 {
+    protected bool $keepsOneShown = true;
+
     public function store(SavePackagingRequest $request): JsonResponse
     {
         return $this->create($request);

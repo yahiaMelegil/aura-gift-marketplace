@@ -150,3 +150,46 @@ it('has no other collection', function () {
 
     $this->postJson("/api/v1/admin/card-styles/{$id}/media/image", [], signIn(adminUser()))->assertNotFound();
 });
+
+it('keeps the last packaging and card design on the site', function (string $kind, string $model) {
+    $admin = signIn(adminUser());
+    $ids = $model::query()->orderBy('sort_order')->pluck('id')->all();
+    $last = array_shift($ids);
+    $hidden = array_shift($ids);
+    $base = "/api/v1/admin/{$kind}";
+
+    $this->patchJson("{$base}/{$hidden}/visibility", ['is_visible' => false], $admin)->assertOk();
+
+    foreach ($ids as $id) {
+        $this->deleteJson("{$base}/{$id}", [], $admin)->assertNoContent();
+    }
+
+    $version = ContentVersion::current();
+    $form = $this->getJson("{$base}/{$last}", $admin)->json('data');
+
+    foreach ([
+        fn () => $this->patchJson("{$base}/{$last}/visibility", ['is_visible' => false], $admin),
+        fn () => $this->deleteJson("{$base}/{$last}", [], $admin),
+        fn () => $this->putJson("{$base}/{$last}", [...$form, 'is_visible' => false], $admin),
+    ] as $attempt) {
+        $response = $attempt()->assertStatus(409)->assertJsonPath('code', 'last_visible');
+        expect($response->json('message'))->toContain('الباني لا يعمل بدونه');
+    }
+
+    expect($model::query()->where('is_visible', true)->pluck('id')->all())->toBe([$last])
+        ->and(ContentVersion::current())->toBe($version);
+    // Editing it while it stays shown, and removing a hidden one, are both fine.
+    $this->putJson("{$base}/{$last}", [...$form, 'price_agorot' => 100], $admin)->assertOk();
+    $this->deleteJson("{$base}/{$hidden}", [], $admin)->assertNoContent();
+})->with([['packagings', Packaging::class], ['card-styles', CardStyle::class]]);
+
+it('lets every piece be hidden or deleted', function () {
+    $admin = signIn(adminUser());
+
+    foreach (BoxItem::query()->pluck('id') as $id) {
+        $this->patchJson("/api/v1/admin/box-items/{$id}/visibility", ['is_visible' => false], $admin)->assertOk();
+        $this->deleteJson("/api/v1/admin/box-items/{$id}", [], $admin)->assertNoContent();
+    }
+
+    expect(BoxItem::query()->count())->toBe(0);
+});

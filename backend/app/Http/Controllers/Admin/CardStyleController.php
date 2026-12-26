@@ -10,6 +10,8 @@ use Illuminate\Http\JsonResponse;
 
 class CardStyleController extends BuilderOptionController
 {
+    protected bool $keepsOneShown = true;
+
     public function store(SaveCardStyleRequest $request): JsonResponse
     {
         return $this->create($request);

@@ -117,3 +117,8 @@ keep a fixed count: admin edits content, never the count (validate it).
   public `GET /builder`; admin CRUD, visibility, reorder and one picture per collection (admins only, replaced on a new
   upload). `Services/CustomBox` is the server's rule (sum of slots × quantity = capacity) and price, for quotes and
   orders. Pictures are `null` until uploaded. A replaced picture's file is deleted: an order must copy its thumbnail.
+- The builder always has something to show: hiding or deleting the last visible packaging or card design answers 409
+  `last_visible`. Pieces have no such rule.
+- **Required in stage 8 (orders):** when an order is created, the thumbnail of each packaging, piece and card design is
+  copied into the order's own files. A new upload deletes the old picture, so a path to the live media would break old
+  orders.
