@@ -3525,7 +3525,9 @@ components:
         description: {"$ref": "#/components/schemas/Bi"}
         price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
         capacity: {"type": "integer"}
-        image: {"$ref": "#/components/schemas/Image"}
+        image:
+          oneOf: [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]
+          description: "null until a picture is uploaded; the site then draws its own, found by the slug"
     BoxItem:
       type: "object"
       required: ["id", "slug", "name", "price_agorot", "slots", "is_available", "image"]
@@ -3536,7 +3538,9 @@ components:
         price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
         slots: {"type": "integer"}
         is_available: {"type": "boolean"}
-        image: {"$ref": "#/components/schemas/Image"}
+        image:
+          oneOf: [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]
+          description: "null until a picture is uploaded; the site then draws its own, found by the slug"
     CardStyle:
       type: "object"
       required:
@@ -3564,8 +3568,12 @@ components:
             right: {"type": "number"}
             bottom: {"type": "number"}
             left: {"type": "number"}
-        paper: {"$ref": "#/components/schemas/Image"}
-        preview: {"$ref": "#/components/schemas/Image"}
+        paper:
+          oneOf: [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]
+          description: "null until a picture is uploaded; the site then draws its own, found by the slug"
+        preview:
+          oneOf: [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]
+          description: "null until a picture is uploaded; the site then draws its own, found by the slug"
     Builder:
       type: "object"
       required: ["packagings", "items", "card_styles"]

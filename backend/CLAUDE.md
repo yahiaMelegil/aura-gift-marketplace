@@ -113,3 +113,7 @@ keep a fixed count: admin edits content, never the count (validate it).
   boxes have no pictures: the site uses its own until one is uploaded.
 - Occasions on the home page (show_on_home): only those with it are listed there; new ones have it. The catalog filter
   (stage 5c) lists the occasions with at least one visible box.
+- Builder, stage 6a (Issue #141): `packagings`, `box_items`, `card_styles` (soft deletes), seeded with today's options;
+  public `GET /builder`; admin CRUD, visibility, reorder and one picture per collection (admins only, replaced on a new
+  upload). `Services/CustomBox` is the server's rule (sum of slots × quantity = capacity) and price, for quotes and
+  orders. Pictures are `null` until uploaded. A replaced picture's file is deleted: an order must copy its thumbnail.
