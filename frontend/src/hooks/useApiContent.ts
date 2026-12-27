@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { queryClient } from '../app/queryClient'
 
-const storeOf = (name: string) => `aura.${name}.v1`
+/* The builder's options must not land on `aura.builder.v1`: that key holds the buyer's draft. */
+const storeOf = (name: string) => `aura.${name === 'builder' ? 'builder-options' : name}.v1`
 
 /** The API's address. A production build without one simply shows the built-in content. */
 function apiUrl(): string {
