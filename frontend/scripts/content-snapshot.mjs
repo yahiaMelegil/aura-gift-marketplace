@@ -4,10 +4,13 @@
 //  2. the snapshot in the index.html published now, when its schema_version matches;
 //  3. nothing: the site shows the content it is built with.
 // No step fails the build. The data is inert JSON (application/json), never executed.
+import { gzipSync } from 'node:zlib'
+
 /** Raise it when the shape of the snapshot changes. The app has the same number (src/content/snapshot.ts). */
 export const SCHEMA_VERSION = 1
 export const SNAPSHOT_ID = 'aura-content'
 const TIMEOUT_MS = 10_000
+const BUDGET_KB = 12
 
 const isObject = (value) => !!value && typeof value === 'object' && !Array.isArray(value)
 
@@ -110,6 +113,22 @@ export async function takeSnapshot({
   }
 }
 
+const ESCAPES = { '<': '\\u003c', '>': '\\u003e', '&': '\\u0026' }
+
+/** JSON that cannot close its script element or break a script parser, whatever the admin panel holds. */
+export const toInlineJson = (value) =>
+  JSON.stringify(value).replace(
+    /[<>&\u2028\u2029]/g,
+    (char) => ESCAPES[char] ?? `\\u${char.charCodeAt(0).toString(16)}`,
+  )
+
+/** The page with the snapshot, as inert data. */
+export function injectSnapshot(html, snapshot) {
+  const script = `<script type="application/json" id="${SNAPSHOT_ID}">${toInlineJson(snapshot)}</script>`
+  // A function as the replacement: the content may hold `$`.
+  return html.replace('</body>', () => `  ${script}\n  </body>`)
+}
+
 /** The Vite plugin: build only, the dev server shows the built-in content and asks the API. */
 export function contentSnapshot({ apiUrl, publishedUrl }) {
   return {
@@ -120,7 +139,13 @@ export function contentSnapshot({ apiUrl, publishedUrl }) {
       async handler(html) {
         const { snapshot, log } = await takeSnapshot({ apiUrl, publishedUrl })
         for (const line of log) console.log(`\n[content snapshot] ${line}`)
-        return html
+        if (!snapshot) return html
+        const size = gzipSync(toInlineJson(snapshot)).length / 1000
+        console.log(
+          `[content snapshot] ${size.toFixed(1)} kB gzip` +
+            (size > BUDGET_KB ? `  WARNING: over the ${BUDGET_KB} kB budget` : ''),
+        )
+        return injectSnapshot(html, snapshot)
       },
     },
   }

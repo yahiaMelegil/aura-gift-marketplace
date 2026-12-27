@@ -18,6 +18,8 @@ export function takeSnapshot(options: {
   fetcher?: Fetcher
   timeoutMs?: number
 }): Promise<{ snapshot: Snapshot | null; log: string[] }>
+export function toInlineJson(value: unknown): string
+export function injectSnapshot(html: string, snapshot: Snapshot): string
 export function contentSnapshot(options: {
   apiUrl?: string
   publishedUrl?: string

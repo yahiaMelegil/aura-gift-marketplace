@@ -1,9 +1,12 @@
 /* The build's content snapshot: how it is taken, put into the page and read by the site. */
 import { describe, expect, it, vi } from 'vitest'
 import {
+  injectSnapshot,
+  readSnapshot,
   SCHEMA_VERSION,
   SNAPSHOT_ID,
   takeSnapshot,
+  toInlineJson,
   type Snapshot,
 } from '../../scripts/content-snapshot.mjs'
 
@@ -45,10 +48,7 @@ const server = (answers: { api?: (url: string) => Response; page?: () => Respons
 const take = (fetcher: ReturnType<typeof server>) =>
   takeSnapshot({ apiUrl: API, publishedUrl: SITE, fetcher })
 
-const published = (value = snapshot()) =>
-  new Response(
-    `${PAGE}<script type="application/json" id="${SNAPSHOT_ID}">${JSON.stringify(value)}</script>`,
-  )
+const published = (value = snapshot()) => new Response(injectSnapshot(PAGE, value))
 
 describe('the chain: API, published snapshot, built-in content', () => {
   it('takes the API’s answers and dates them', async () => {
@@ -109,3 +109,19 @@ describe('the chain: API, published snapshot, built-in content', () => {
 })
 
 const brokenScript = `<script type="application/json" id="${SNAPSHOT_ID}">{"data"</script>`
+
+describe('putting it into the page', () => {
+  const nasty = '</script><script>alert(1)</script> <!-- & > \u2028 \u2029 $& $1'
+
+  it('escapes what could end the element, and loses nothing', () => {
+    const json = toInlineJson({ text: nasty })
+    expect(json).not.toMatch(/[<>&\u2028\u2029]/)
+    expect(json).toContain('\\u2028')
+    expect(JSON.parse(json)).toEqual({ text: nasty })
+
+    const value = snapshot({ data: { ...data, products: [nasty] } })
+    const html = injectSnapshot(PAGE, value)
+    expect(html.match(/<\/script>/g)).toHaveLength(1)
+    expect(readSnapshot(html)).toEqual(value)
+  })
+})
