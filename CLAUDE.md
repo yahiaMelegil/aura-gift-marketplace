@@ -422,5 +422,11 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   page's snapshot, built-in content; the build never fails for it and logs which step was used. The browser shows the
   newer of the snapshot and the remembered answer. Preconnect and preload for uploaded pictures only. Not tried on
   Vercel yet (deploy checklist, #121). `/home` and page content join it in 7d.
+- Pages API, stage 7b (Issue #150): `hero_scenes`, `card_notes`, `pages`, `sections`, `section_items`; public `/home` and
+  `/pages/{key}`; admin endpoints and pictures (backend only; `backend/CLAUDE.md`). The first content is
+  `backend/database/data/pages.json`, generated from the frontend dictionaries (`generate.mjs`) and compared by
+  `src/content/seed.test.ts`. `/site` gained `hero_title` and real `page_titles`, and drops links to hidden pages. The
+  public site does not read `/home` or pages yet: 7d must hide buttons that lead to a hidden page, fill
+  `{free_delivery}`, and fall back to its own footer title when `hero_title` is null.
 
 Phase 1 pages are complete.
