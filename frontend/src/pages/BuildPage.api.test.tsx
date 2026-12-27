@@ -1,11 +1,12 @@
 /* The builder reading GET /builder: what is shown, the slots rule and what a hidden option does. */
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../app/routes'
 import { builtInBuilder, readBuilder } from '../content/builderContent'
-import { BUILDER_KEY, emptyDraft, fitDraft } from '../lib/builder'
+import { BUILDER_KEY, emptyDraft, fitDraft, summarize, trimToCapacity } from '../lib/builder'
 
 const name = (en: string) => ({ ar: `ع ${en}`, en })
 const picture = (file: string, width: number) => ({
@@ -69,6 +70,8 @@ const renderBuilder = async () => {
   )
   await screen.findByRole('complementary')
 }
+const click = (label: string | RegExp) =>
+  userEvent.click(screen.getByRole('button', { name: label }))
 
 describe('builder options from the API', () => {
   const catalog = readBuilder(answer)
@@ -88,6 +91,25 @@ describe('builder options from the API', () => {
       'http://api.test/media/new.webp',
     ])
     expect(catalog.packagings[1].image).toBe('')
+  })
+
+  // The server's rule (App\Services\CustomBox): the sum of slots x quantity equals the capacity.
+  it.each([
+    [{ tea: 4 }, true],
+    [{ tea: 1, hamper: 1 }, true],
+    [{ hamper: 1 }, false],
+    [{ tea: 2, hamper: 1 }, false],
+    [{ tea: 3 }, false],
+  ])('fills a box of 4 slots with %o: %s', (quantities, full) => {
+    const draft = { ...emptyDraft(), pkgId: 'plum-petite', quantities }
+    expect(summarize(draft, catalog).full).toBe(full)
+  })
+
+  it('takes out whole pieces, the last added first', () => {
+    expect(trimToCapacity(['tea', 'hamper', 'tea'], 3, catalog)).toMatchObject({
+      order: ['tea'],
+      removed: { hamper: 1, tea: 1 },
+    })
   })
 
   it('leaves out what is hidden or sold out, and says so', () => {
@@ -113,6 +135,25 @@ describe('the builder page with an API answer', { timeout: 20_000 }, () => {
   beforeEach(() => {
     localStorage.clear()
     serve(answer)
+  })
+
+  it('shows only the listed options, counts slots and blocks what does not fit', async () => {
+    await renderBuilder()
+    await userEvent.click(await screen.findByRole('radio', { name: /new-box/ }))
+    expect(screen.queryByRole('radio', { name: /The Burgundy/ })).not.toBeInTheDocument()
+    await click('Choose contents')
+
+    expect(screen.queryByText('Almond-stuffed dates')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Unavailable: oud' })).toBeDisabled()
+    await click('Add: hamper')
+    expect(screen.getAllByText('3 of 6 pieces').length).toBeGreaterThan(0)
+    await click('Add: tea')
+    // Two slots are left: a second hamper takes three.
+    const hampers = screen.getByRole('group', { name: 'Quantity: hamper' })
+    expect(within(hampers).getByRole('button', { name: 'Increase: hamper' })).toBeDisabled()
+    await click('Increase: tea')
+    await click('Increase: tea')
+    expect(screen.getByRole('button', { name: 'Write the card' })).toBeEnabled()
   })
 
   it('keeps the buyer’s draft when the answer arrives and is remembered', async () => {

@@ -81,7 +81,7 @@ export function ItemsStep({ builder }: { builder: BuilderState }) {
               {qty === 0 ? (
                 <button
                   type="button"
-                  disabled={!item.available || full}
+                  disabled={!item.available || item.slots > remaining}
                   onClick={() => setQuantity(item.id, 1)}
                   aria-label={`${item.available ? t.build.add : t.catalog.unavailable}: ${name}`}
                   className="mx-auto mt-2 mb-1 min-h-11 w-full max-w-40 rounded-full border border-primary/50 px-4 text-sm text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
@@ -108,7 +108,7 @@ export function ItemsStep({ builder }: { builder: BuilderState }) {
                   <button
                     type="button"
                     onClick={() => setQuantity(item.id, qty + 1)}
-                    disabled={full}
+                    disabled={item.slots > remaining}
                     aria-label={`${t.build.increase}: ${name}`}
                     className={stepper}
                   >

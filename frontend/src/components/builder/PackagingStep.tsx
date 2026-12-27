@@ -18,7 +18,9 @@ export function PackagingStep({ builder }: { builder: BuilderState }) {
   const [asked, setAsked] = useState<Packaging | null>(null)
   const [asking, setAsking] = useState(false)
   const pieces = (count: number) => plural(t.cart.pieces, count, formatNumber(count, lang), lang)
-  const removed = asked ? trimToCapacity(builder.draft.order, asked.capacity).removed : {}
+  const removed = asked
+    ? trimToCapacity(builder.draft.order, asked.capacity, builder.catalog).removed
+    : {}
 
   const choose = (option: Packaging) => {
     if (builder.used <= option.capacity) return builder.choosePackaging(option.id)

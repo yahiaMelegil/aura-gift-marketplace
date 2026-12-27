@@ -53,14 +53,14 @@ export function useBuilder() {
       const pkg = catalog.packagings.find((option) => option.id === id)
       if (!pkg) return
       // The packaging step asks first when this takes pieces out.
-      const { order, quantities } = trimToCapacity(draft.order, pkg.capacity)
+      const { order, quantities } = trimToCapacity(draft.order, pkg.capacity, catalog)
       edit({ pkgId: id, order, quantities })
     },
     setQuantity: (id: string, qty: number) => {
       const item = catalog.items.find((option) => option.id === id)
       if (!item?.available || qty < 0) return
       const added = qty - (draft.quantities[id] ?? 0)
-      if (added > 0 && added > summary.remaining) return
+      if (added > 0 && added * item.slots > summary.remaining) return
       const quantities = { ...draft.quantities, [id]: qty }
       if (qty === 0) delete quantities[id]
       edit({ quantities, order: reorder(draft.order, id, added) })

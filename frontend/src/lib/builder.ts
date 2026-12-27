@@ -38,6 +38,10 @@ export const emptyDraft = (): BuilderDraft => ({
   addedLineId: null,
 })
 
+/** How much of a box's capacity these pieces take: each counts its slots, as the server does. */
+const slotsIn = (quantities: Record<string, number>, catalog: BuilderCatalog) =>
+  catalog.items.reduce((sum, item) => sum + item.slots * (quantities[item.id] ?? 0), 0)
+
 export function summarize(draft: BuilderDraft, catalog = builtInBuilder) {
   const pkg = catalog.packagings.find((option) => option.id === draft.pkgId) ?? null
   const style =
@@ -46,11 +50,11 @@ export function summarize(draft: BuilderDraft, catalog = builtInBuilder) {
     .filter((item) => draft.quantities[item.id] > 0)
     .map((item) => ({ ...item, qty: draft.quantities[item.id] }))
   const pieces = items.reduce((sum, item) => sum + item.qty, 0)
-  const used = pieces
+  const used = slotsIn(draft.quantities, catalog)
   const capacity = pkg?.capacity ?? 0
   const total =
     (pkg?.price ?? 0) + items.reduce((sum, item) => sum + item.price * item.qty, 0) + style.price
-  // A box is finished only when it is filled exactly.
+  // A box is finished only when it is filled exactly (the server's rule: slots x quantity = capacity).
   const full = !!pkg && used === capacity
   const remaining = Math.max(capacity - used, 0)
   return { pkg, style, items, pieces, used, capacity, remaining, full, total }
@@ -85,10 +89,11 @@ export function reorder(order: string[], id: string, change: number) {
 const count = (ids: string[]) =>
   ids.reduce<Record<string, number>>((all, id) => ({ ...all, [id]: (all[id] ?? 0) + 1 }), {})
 
-/** What fits a smaller box, and what has to leave it: the pieces added last. */
-export function trimToCapacity(order: string[], capacity: number) {
-  const kept = order.slice(0, capacity)
-  return { order: kept, quantities: count(kept), removed: count(order.slice(capacity)) }
+/** What fits a smaller box, and what has to leave it: whole pieces, the ones added last first. */
+export function trimToCapacity(order: string[], capacity: number, catalog = builtInBuilder) {
+  const kept = [...order]
+  while (kept.length && slotsIn(count(kept), catalog) > capacity) kept.pop()
+  return { order: kept, quantities: count(kept), removed: count(order.slice(kept.length)) }
 }
 
 const isText = (value: unknown, max: number) => typeof value === 'string' && value.length <= max
@@ -125,7 +130,7 @@ export function fitDraft(stored: BuilderDraft, catalog: BuilderCatalog) {
   const style = catalog.cardStyles.find((option) => option.id === stored.styleId)
   const listed = stored.order.filter((id) => offered.has(id))
   const { order, quantities } = pkg
-    ? trimToCapacity(listed, pkg.capacity)
+    ? trimToCapacity(listed, pkg.capacity, catalog)
     : { order: listed, quantities: count(listed) }
   const dropped = order.length < stored.order.length || (stored.pkgId !== null && !pkg) || !style
   const draft: BuilderDraft = {
