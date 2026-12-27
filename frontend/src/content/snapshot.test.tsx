@@ -129,6 +129,23 @@ describe('putting it into the page', () => {
     expect(html.match(/<\/script>/g)).toHaveLength(1)
     expect(readSnapshot(html)).toEqual(value)
   })
+
+  it('leaves the page’s own preload alone while nothing is uploaded', () => {
+    const html = injectSnapshot(PAGE, snapshot())
+    expect(html).toContain('/brand/aura-mark-light.svg')
+    expect(html).not.toContain('preconnect')
+  })
+
+  it('preconnects to the pictures’ origin and preloads the uploaded logo and mark', () => {
+    const picture = (name: string) => ({ url: `http://media.test/storage/${name}` })
+    const site = { ...data.site, logo: picture('logo.webp'), mark_light: picture('mark.png') }
+    const html = injectSnapshot(PAGE, snapshot({ data: { ...data, site } }))
+
+    expect(html.match(/rel="preconnect" href="http:\/\/media.test"/g)).toHaveLength(1)
+    expect(html).toContain('as="image" href="http://media.test/storage/logo.webp"')
+    expect(html).toContain('as="image" href="http://media.test/storage/mark.png"')
+    expect(html).not.toContain('aura-mark-light.svg')
+  })
 })
 
 describe('the site reading it', () => {

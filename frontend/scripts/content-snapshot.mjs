@@ -122,11 +122,49 @@ export const toInlineJson = (value) =>
     (char) => ESCAPES[char] ?? `\\u${char.charCodeAt(0).toString(16)}`,
   )
 
-/** The page with the snapshot, as inert data. */
+const attribute = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+
+/** Every address of an uploaded picture in the data. */
+function pictureUrls(value, found = []) {
+  if (Array.isArray(value)) value.forEach((item) => pictureUrls(item, found))
+  else if (isObject(value)) {
+    if (typeof value.url === 'string' && /^https?:\/\//.test(value.url)) found.push(value.url)
+    Object.values(value).forEach((item) => pictureUrls(item, found))
+  }
+  return found
+}
+
+/**
+ * The page with the snapshot, a preconnect to the pictures' origin and a preload of the uploaded pictures every
+ * page shows first (the logo, and the curtain's mark in place of the built-in one).
+ */
 export function injectSnapshot(html, snapshot) {
+  const origins = new Set(
+    pictureUrls(snapshot.data).flatMap((url) => {
+      try {
+        return [new URL(url).origin]
+      } catch {
+        return []
+      }
+    }),
+  )
+  const head = [...origins].map((origin) => `<link rel="preconnect" href="${attribute(origin)}" />`)
+  const { logo, mark_light: mark } = snapshot.data.site
+  const preload = (url) => `<link rel="preload" as="image" href="${attribute(url)}" />`
+  let page = html
+  if (typeof logo?.url === 'string') head.push(preload(logo.url))
+  if (typeof mark?.url === 'string') {
+    head.push(preload(mark.url))
+    page = page.replace(
+      /\s*<link rel="preload" as="image" href="[^"]*aura-mark-light[^"]*" \/>/,
+      '',
+    )
+  }
   const script = `<script type="application/json" id="${SNAPSHOT_ID}">${toInlineJson(snapshot)}</script>`
-  // A function as the replacement: the content may hold `$`.
-  return html.replace('</body>', () => `  ${script}\n  </body>`)
+  // Functions as replacements: the content may hold `$`.
+  return page
+    .replace('</head>', () => `${head.map((tag) => `  ${tag}\n  `).join('')}</head>`)
+    .replace('</body>', () => `  ${script}\n  </body>`)
 }
 
 /** The Vite plugin: build only, the dev server shows the built-in content and asks the API. */
