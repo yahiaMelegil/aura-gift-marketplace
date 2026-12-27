@@ -416,5 +416,11 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   stays, blocks checkout and can be completed from the cart. The cart changes only on an answer from this visit.
   The remembered answer is `aura.builder-options.v1` (`aura.builder.v1` is the buyer's draft). Stage 8 condition:
   the cart stores slugs and the order contract asks for ids, to be settled with the `/quotes` design.
+- Content snapshot, stage 7a (Issue #125): the build puts `/site`, `/products`, `/occasions` and `/builder` into
+  `index.html` as `application/json` (`scripts/content-snapshot.mjs`, `content/snapshot.ts`, `schema_version` 1), so the
+  first paint shows the admin panel's content; the API is still asked 2 s after `load`. Chain: API, the published
+  page's snapshot, built-in content; the build never fails for it and logs which step was used. The browser shows the
+  newer of the snapshot and the remembered answer. Preconnect and preload for uploaded pictures only. Not tried on
+  Vercel yet (deploy checklist, #121). `/home` and page content join it in 7d.
 
 Phase 1 pages are complete.

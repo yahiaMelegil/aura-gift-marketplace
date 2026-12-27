@@ -41,8 +41,8 @@ page: LCP on desktop was 1229 ms against 994 ms before (968 ms with the request 
 `load`: 981 ms against 994 ms. A first-time visitor therefore sees admin changes about 2 s after the page; a returning
 one sees the remembered content at once.
 
-**This wait is a temporary trade-off.** Stage 7 replaces it with a snapshot of the content taken at build time, so the
-first paint already has the current content (Issue #125).
+**Since stage 7a the first paint shows a snapshot of the content taken at build time** (`docs/deploy.md`), so the
+wait delays only the check for newer content. It stays (owner, 2026-12-27).
 
 **Known, older than 4c:** the gift boxes page on desktop sometimes shifts the footer while a web font loads
 (CLS 0.073, seen on `develop` too).

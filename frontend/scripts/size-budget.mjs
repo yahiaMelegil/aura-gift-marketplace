@@ -16,7 +16,11 @@ const ADMIN_ENTRY = 'src/admin/AdminApp.tsx'
 const read = (file) => readFileSync(`dist/${file.replace(/^\//, '')}`)
 const kb = (file) => gzipSync(read(file)).length / 1000
 const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
-const html = readFileSync('dist/index.html', 'utf8')
+// The content snapshot is data, not code: its words (a product text may say "admin") are not checked.
+const html = readFileSync('dist/index.html', 'utf8').replace(
+  /<script type="application\/json" id="aura-content">[\s\S]*?<\/script>/,
+  '',
+)
 
 let failed = false
 const report = (ok, text) => {

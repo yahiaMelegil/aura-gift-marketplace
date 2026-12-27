@@ -265,6 +265,26 @@ deployment. Never put a secret in a variable that starts with `VITE_`.
 successful deployment. It builds on a first deployment, on a redeploy of the same commit (which is how a deploy hook
 rebuilds after a content change) and whenever it cannot tell.
 
+### Content snapshot
+
+Every production build puts the public content (`/site`, `/products`, `/occasions`, `/builder`) into `index.html`, so
+the first paint already shows it (`frontend/scripts/content-snapshot.mjs`). Each step is used only when the one before
+fails, and none of them fails the build:
+
+1. The API at `VITE_API_URL` (`SNAPSHOT_API_URL` overrides it for the build alone).
+2. The snapshot inside the page published now, only when its `schema_version` matches. Vercel gives its address as
+   `VERCEL_PROJECT_PRODUCTION_URL` (`SNAPSHOT_PUBLISHED_URL` overrides it).
+3. No snapshot: the built-in content.
+
+**The published content may then be older than the admin panel**, and with step 3 older than what was published
+before. The build log says which step was used, why, and the snapshot's `generated_at` (lines starting with
+`[content snapshot]`). Visitors' browsers still ask the API 2 s after the page loads.
+
+Before the first deployment check in the Vercel project:
+
+- **Enable access to System Environment Variables** is on (Environment Variables page).
+- The production address opens without signing in (**no Deployment Protection** on it), or step 2 cannot read it.
+
 ### Let the backend accept the frontend
 
 In the server's `.env` (see below), with the names Vercel shows for your project:
