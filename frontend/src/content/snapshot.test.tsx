@@ -1,14 +1,19 @@
 /* The build's content snapshot: how it is taken, put into the page and read by the site. */
-import { describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { createMemoryRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   injectSnapshot,
   readSnapshot,
-  SCHEMA_VERSION,
-  SNAPSHOT_ID,
+  SCHEMA_VERSION as BUILD_VERSION,
+  SNAPSHOT_ID as BUILD_ID,
   takeSnapshot,
   toInlineJson,
   type Snapshot,
 } from '../../scripts/content-snapshot.mjs'
+import { routes } from '../app/routes'
+import { SCHEMA_VERSION, SNAPSHOT_ID, snapshotOf } from './snapshot'
 
 const API = 'http://api.test/api/v1'
 const SITE = 'https://shop.test/'
@@ -123,5 +128,51 @@ describe('putting it into the page', () => {
     const html = injectSnapshot(PAGE, value)
     expect(html.match(/<\/script>/g)).toHaveLength(1)
     expect(readSnapshot(html)).toEqual(value)
+  })
+})
+
+describe('the site reading it', () => {
+  const insert = (value: unknown) => {
+    const script = document.createElement('script')
+    script.type = 'application/json'
+    script.id = SNAPSHOT_ID
+    script.textContent = toInlineJson(value)
+    document.body.append(script)
+  }
+  afterEach(() => document.getElementById(SNAPSHOT_ID)?.remove())
+
+  const header = async () => {
+    render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/en'] })} />)
+    return screen.findByRole('banner')
+  }
+  const logoName = async () =>
+    (await header()).querySelector('a[aria-label="Home"] img')?.getAttribute('alt')
+
+  it('uses the same name and version as the build', () => {
+    expect([SCHEMA_VERSION, SNAPSHOT_ID]).toEqual([BUILD_VERSION, BUILD_ID])
+  })
+
+  it('shows it at the first paint, before any answer', async () => {
+    insert(snapshot())
+    expect(await logoName()).toBe('Shop')
+  })
+
+  it('ignores another schema_version', async () => {
+    insert(snapshot({ schema_version: SCHEMA_VERSION + 1 }))
+    expect(snapshotOf('site')).toBeUndefined()
+    expect(await logoName()).toBe('AURA')
+  })
+
+  it.each([
+    ['newer than it', Date.parse('2026-02-01'), 'Kept'],
+    ['older than it', Date.parse('2025-12-01'), 'Shop'],
+  ])('shows the remembered answer only when it is %s', async (_, at, expected) => {
+    insert(snapshot())
+    localStorage.setItem(
+      'aura.site.v1',
+      JSON.stringify({ platform_name: { ar: 'محفوظ', en: 'Kept' } }),
+    )
+    localStorage.setItem('aura.site.v1.at', String(at))
+    expect(await logoName()).toBe(expected)
   })
 })

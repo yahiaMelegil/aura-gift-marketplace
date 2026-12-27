@@ -24,5 +24,6 @@ afterEach(() => {
   for (const key of ['site', 'products', 'occasions', 'builder']) {
     queryClient.removeQueries({ queryKey: [key] })
     localStorage.removeItem(`aura.${key === 'builder' ? 'builder-options' : key}.v1`)
+    localStorage.removeItem(`aura.${key === 'builder' ? 'builder-options' : key}.v1.at`)
   }
 })
