@@ -1,11 +1,11 @@
 import { Check, Minus, Plus } from 'lucide-react'
-import { boxItems } from '../../data/builder'
 import type { BuilderState } from '../../hooks/useBuilder'
 import { useI18n } from '../../i18n/context'
-import { IMAGE_SIZES, productImage } from '../../lib/builderAssets'
+import { IMAGE_SIZES } from '../../lib/builderAssets'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
 import { plural } from '../../lib/plural'
+import { OptionPicture } from './OptionPicture'
 import { StepHeading } from './StepHeading'
 
 const stepper =
@@ -13,7 +13,7 @@ const stepper =
 
 export function ItemsStep({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
-  const { draft, used, capacity, remaining, full, setQuantity } = builder
+  const { catalog, draft, used, capacity, remaining, full, setQuantity } = builder
 
   return (
     <>
@@ -48,7 +48,7 @@ export function ItemsStep({ builder }: { builder: BuilderState }) {
         </p>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        {boxItems.map((item) => {
+        {catalog.items.map((item) => {
           const qty = draft.quantities[item.id] ?? 0
           const name = item.name[lang]
           return (
@@ -61,9 +61,8 @@ export function ItemsStep({ builder }: { builder: BuilderState }) {
                   : 'border-border hover:border-secondary',
               )}
             >
-              <img
-                src={productImage(item.id)}
-                alt=""
+              <OptionPicture
+                src={item.image}
                 width={IMAGE_SIZES.product.width}
                 height={IMAGE_SIZES.product.height}
                 loading="lazy"
@@ -82,12 +81,12 @@ export function ItemsStep({ builder }: { builder: BuilderState }) {
               {qty === 0 ? (
                 <button
                   type="button"
-                  disabled={full}
+                  disabled={!item.available || item.slots > remaining}
                   onClick={() => setQuantity(item.id, 1)}
-                  aria-label={`${t.build.add}: ${name}`}
+                  aria-label={`${item.available ? t.build.add : t.catalog.unavailable}: ${name}`}
                   className="mx-auto mt-2 mb-1 min-h-11 w-full max-w-40 rounded-full border border-primary/50 px-4 text-sm text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {t.build.add}
+                  {item.available ? t.build.add : t.catalog.unavailable}
                 </button>
               ) : (
                 <div
@@ -109,7 +108,7 @@ export function ItemsStep({ builder }: { builder: BuilderState }) {
                   <button
                     type="button"
                     onClick={() => setQuantity(item.id, qty + 1)}
-                    disabled={full}
+                    disabled={item.slots > remaining}
                     aria-label={`${t.build.increase}: ${name}`}
                     className={stepper}
                   >

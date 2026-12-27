@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { queryClient } from '../app/queryClient'
 
-const storeOf = (name: string) => `aura.${name}.v1`
+/* The builder's options must not land on `aura.builder.v1`: that key holds the buyer's draft. */
+const storeOf = (name: string) => `aura.${name === 'builder' ? 'builder-options' : name}.v1`
 
 /** The API's address. A production build without one simply shows the built-in content. */
 function apiUrl(): string {
@@ -50,12 +51,10 @@ async function fetchContent(name: string, signal: AbortSignal): Promise<unknown>
   return data
 }
 
-/**
- * The `data` of a public endpoint: what was remembered at once (undefined on a first visit), then the answer.
- * The caller reads it and falls back to the built-in content.
- */
-export function useApiContent(name: 'site' | 'products' | 'occasions'): unknown {
-  const { data } = useQuery(
+type Name = 'site' | 'products' | 'occasions' | 'builder'
+
+function useContent(name: Name) {
+  return useQuery(
     {
       queryKey: [name],
       queryFn: ({ signal }) => fetchContent(name, signal),
@@ -69,5 +68,21 @@ export function useApiContent(name: 'site' | 'products' | 'occasions'): unknown 
     // Named here so a component also works outside a provider (tests).
     queryClient,
   )
-  return data
+}
+
+/**
+ * The `data` of a public endpoint: what was remembered at once (undefined on a first visit), then the answer.
+ * The caller reads it and falls back to the built-in content.
+ */
+export function useApiContent(name: Name): unknown {
+  return useContent(name).data
+}
+
+/**
+ * Only an answer received in this visit, never the remembered or built-in content: for what must not be
+ * decided on old data, such as taking something out of the buyer's cart.
+ */
+export function useFreshContent(name: Name): unknown {
+  const { data, dataUpdatedAt } = useContent(name)
+  return dataUpdatedAt > 0 ? data : undefined
 }

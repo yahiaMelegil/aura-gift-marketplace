@@ -13,6 +13,8 @@ const renderBuilder = async (path = '/en/build-your-box') => {
     <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />,
   )
   await screen.findByRole('heading', { level: 1 })
+  // The choices are drawn after the title, in a render of their own.
+  await screen.findByRole('complementary')
   return view
 }
 

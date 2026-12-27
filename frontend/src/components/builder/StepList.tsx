@@ -8,7 +8,7 @@ import { formatNumber } from '../../lib/format'
 /** One progress bar for the four steps. Only the steps the builder allows right now can be opened. */
 export function StepList({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
-  const { draft, setStep } = builder
+  const { catalog, draft, setStep } = builder
 
   return (
     <nav aria-label={t.build.progress}>
@@ -23,7 +23,7 @@ export function StepList({ builder }: { builder: BuilderState }) {
             >
               <button
                 type="button"
-                disabled={!canOpenStep(draft, index) || !!draft.addedLineId}
+                disabled={!canOpenStep(draft, index, catalog) || !!draft.addedLineId}
                 onClick={() => setStep(index)}
                 aria-current={current ? 'step' : undefined}
                 aria-label={label}

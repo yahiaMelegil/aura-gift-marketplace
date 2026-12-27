@@ -2,16 +2,10 @@ import type { CSSProperties } from 'react'
 import type { BuilderState } from '../../hooks/useBuilder'
 import { useI18n } from '../../i18n/context'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
-import {
-  CARD_TEXT_AREA,
-  cardPaperImage,
-  cardPreviewImage,
-  FLAT_PAPER,
-  IMAGE_SIZES,
-  PHONE_TEXT_AREA,
-} from '../../lib/builderAssets'
+import { FLAT_PAPER, IMAGE_SIZES, PHONE_TEXT_AREA } from '../../lib/builderAssets'
 import { cn } from '../../lib/cn'
 import { CardText } from './CardText'
+import { OptionPicture } from './OptionPicture'
 
 /**
  * The big preview: a square photo of the paper with the live text laid on its safe area.
@@ -36,15 +30,14 @@ export function CardPreview({ builder }: { builder: BuilderState }) {
           {
             '--card-ink': style.fg,
             ...(flat && {
-              background: `${style.bg} url(${cardPaperImage(style.id)}) center / cover`,
+              background: style.paper ? `${style.bg} url(${style.paper}) center / cover` : style.bg,
             }),
           } as CSSProperties
         }
       >
         {!flat && (
-          <img
-            src={cardPreviewImage(style.id)}
-            alt=""
+          <OptionPicture
+            src={style.preview}
             width={IMAGE_SIZES.cardPreview.width}
             height={IMAGE_SIZES.cardPreview.height}
             className="absolute inset-0 h-full w-full object-contain"
@@ -56,9 +49,11 @@ export function CardPreview({ builder }: { builder: BuilderState }) {
             flat
               ? { inset: `${PHONE_TEXT_AREA.top}% ${PHONE_TEXT_AREA.side}%` }
               : {
-                  insetInline: `${CARD_TEXT_AREA.left}%`,
-                  top: `${CARD_TEXT_AREA.top}%`,
-                  bottom: `${CARD_TEXT_AREA.bottom}%`,
+                  // Physical sides: the photo is not mirrored in Arabic.
+                  left: `${style.textArea.left}%`,
+                  right: `${style.textArea.right}%`,
+                  top: `${style.textArea.top}%`,
+                  bottom: `${style.textArea.bottom}%`,
                 }
           }
         >

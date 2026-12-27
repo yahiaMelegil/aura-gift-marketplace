@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import type { BuilderState } from '../../hooks/useBuilder'
 import { useI18n } from '../../i18n/context'
-import { cardPaperImage, packagingThumb, productImage } from '../../lib/builderAssets'
 import { formatMoney, formatNumber } from '../../lib/format'
+import { OptionPicture } from './OptionPicture'
 import { StepHeading } from './StepHeading'
 
 function Section({
@@ -37,7 +37,7 @@ function Section({
 
 export function ReviewStep({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
-  const { draft, pkg, style, items, used, total, setStep } = builder
+  const { draft, pkg, style, items, pieces, total, setStep } = builder
 
   return (
     <>
@@ -46,9 +46,8 @@ export function ReviewStep({ builder }: { builder: BuilderState }) {
         {pkg && (
           <Section title={t.build.packaging} label={t.build.packaging} onEdit={() => setStep(0)}>
             <div className="flex items-center gap-4">
-              <img
-                src={packagingThumb(pkg.id)}
-                alt=""
+              <OptionPicture
+                src={pkg.thumb}
                 width={120}
                 height={80}
                 className="aspect-[3/2] w-28 rounded-md object-cover sm:w-36"
@@ -58,16 +57,15 @@ export function ReviewStep({ builder }: { builder: BuilderState }) {
           </Section>
         )}
         <Section
-          title={`${t.build.items} (${formatNumber(used, lang)})`}
+          title={`${t.build.items} (${formatNumber(pieces, lang)})`}
           label={t.build.items}
           onEdit={() => setStep(1)}
         >
           <ul className="space-y-2">
             {items.map((item) => (
               <li key={item.id} className="flex items-center gap-3">
-                <img
-                  src={productImage(item.id)}
-                  alt=""
+                <OptionPicture
+                  src={item.image}
                   width={44}
                   height={35}
                   loading="lazy"
@@ -83,9 +81,8 @@ export function ReviewStep({ builder }: { builder: BuilderState }) {
         </Section>
         <Section title={t.build.card} label={t.build.card} onEdit={() => setStep(2)}>
           <div className="flex items-start gap-4">
-            <img
-              src={cardPaperImage(style.id)}
-              alt=""
+            <OptionPicture
+              src={style.paper}
               width={96}
               height={64}
               className="aspect-[3/2] w-24 shrink-0 rounded-md object-cover sm:w-32"
