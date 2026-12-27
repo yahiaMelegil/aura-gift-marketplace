@@ -31,7 +31,7 @@ class UploadProductImageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['bail', 'required', 'file', 'max:8192', 'mimetypes:image/png,image/webp,image/jpeg', $this->dimensions()],
+            'file' => ['bail', 'required', 'file', 'max:8192', 'mimetypes:'.implode(',', $this->types()), $this->dimensions()],
             'alt_ar' => ['nullable', 'string', 'max:160', 'required_with:alt_en'],
             'alt_en' => ['nullable', 'string', 'max:160', 'required_with:alt_ar'],
         ];
@@ -57,6 +57,12 @@ class UploadProductImageRequest extends FormRequest
         $en = $this->validated('alt_en');
 
         return is_string($ar) && is_string($en) ? ['ar' => $ar, 'en' => $en] : null;
+    }
+
+    /** @return list<string> */
+    protected function types(): array
+    {
+        return ['image/png', 'image/webp', 'image/jpeg'];
     }
 
     /** @return array{int, int} */
