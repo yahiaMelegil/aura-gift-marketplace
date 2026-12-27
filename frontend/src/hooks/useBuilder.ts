@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addToCart } from '../lib/cart'
+import { addToCart, replaceCartLine } from '../lib/cart'
 import {
   BUILDER_KEY,
   canOpenStep,
@@ -11,7 +11,7 @@ import {
   summarize,
   type BuilderDraft,
 } from '../lib/builder'
-import { useBuilderCatalog } from './useBuilderCatalog'
+import { useBuilderCatalog, useFreshBuilderCatalog } from './useBuilderCatalog'
 
 function load() {
   try {
@@ -25,8 +25,9 @@ function load() {
 /** The builder draft, saved on every change so it survives reloads and language switches. */
 export function useBuilder() {
   const catalog = useBuilderCatalog()
+  const fresh = useFreshBuilderCatalog() !== null
   const [{ draft: stored, failed }, setState] = useState(load)
-  const { draft } = fitDraft(stored, catalog)
+  const { draft, dropped } = fitDraft(stored, catalog)
   const summary = summarize(draft, catalog)
 
   const save = (next: BuilderDraft) => {
@@ -44,6 +45,9 @@ export function useBuilder() {
     catalog,
     draft,
     failed,
+    // Said, and saved, only when the server itself no longer offers the choice.
+    dropped: fresh && dropped && !draft.addedLineId,
+    acceptDropped: () => edit({}),
     ...summary,
     edit,
     setStep: (step: number) => {
@@ -71,7 +75,7 @@ export function useBuilder() {
       // Not crypto.randomUUID: it is missing on plain http, e.g. a phone on the local network.
       const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
       try {
-        addToCart({
+        const line = {
           id,
           name: { ar: `صندوق مخصص - ${pkg.name.ar}`, en: `Custom box - ${pkg.name.en}` },
           price: total,
@@ -90,12 +94,14 @@ export function useBuilder() {
               message: draft.message,
             },
           },
-        })
+        }
+        if (draft.replaces) replaceCartLine(draft.replaces, line)
+        else addToCart(line)
       } catch {
         setState({ draft, failed: true })
         return
       }
-      save({ ...draft, addedLineId: id })
+      save({ ...draft, addedLineId: id, replaces: undefined })
     },
     reset: () => save(emptyDraft()),
   }

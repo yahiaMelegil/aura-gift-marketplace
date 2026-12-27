@@ -24,6 +24,8 @@ export type BuilderDraft = {
   from: string
   message: string
   addedLineId: string | null
+  /** The cart line this box is being completed for; adding it takes that line's place. */
+  replaces?: string
 }
 
 export const emptyDraft = (): BuilderDraft => ({
@@ -115,7 +117,8 @@ export function parseDraft(value: unknown): BuilderDraft {
     isText(draft.to, MAX_NAME) &&
     isText(draft.from, MAX_NAME) &&
     isText(draft.message, MAX_MESSAGE) &&
-    (draft.addedLineId === null || typeof draft.addedLineId === 'string')
+    (draft.addedLineId === null || typeof draft.addedLineId === 'string') &&
+    (draft.replaces === undefined || typeof draft.replaces === 'string')
   if (!valid) throw new Error('draft')
   return { ...draft, order: pieceOrder(draft.order, draft.quantities) }
 }

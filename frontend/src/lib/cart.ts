@@ -57,6 +57,14 @@ export function addToCart(line: Omit<CartLine, 'qty'>) {
   )
 }
 
+/** Puts the line where `oldId` was, with its quantity; at the end when that line is gone. */
+export function replaceCartLine(oldId: string, line: Omit<CartLine, 'qty'>) {
+  const lines = loadCart()
+  const old = lines.find((item) => item.id === oldId)
+  if (!old) return addToCart(line)
+  saveCart(lines.map((item) => (item === old ? { ...line, qty: old.qty } : item)))
+}
+
 export function setCartQty(id: string, qty: number) {
   if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) throw new Error('quantity')
   saveCart(loadCart().map((line) => (line.id === id ? { ...line, qty } : line)))

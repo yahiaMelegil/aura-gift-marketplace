@@ -3,11 +3,14 @@ import { useRef } from 'react'
 import { Link } from 'react-router'
 import { useDocumentTitle } from '../app/useDocumentTitle'
 import { Ribbon } from '../components/brand/Ribbon'
+import { CartChanges } from '../components/cart/CartChanges'
 import { CartLineCard } from '../components/cart/CartLineCard'
 import { CartSummary } from '../components/cart/CartSummary'
+import { useFreshBuilderCatalog } from '../hooks/useBuilderCatalog'
 import { useCart } from '../hooks/useCart'
 import { useI18n } from '../i18n/context'
 import type { CustomBox } from '../lib/builder'
+import { boxOf, boxProblem } from '../lib/boxSync'
 import { clearCart, type CartLine } from '../lib/cart'
 import { formatNumber } from '../lib/format'
 import { plural } from '../lib/plural'
@@ -35,6 +38,13 @@ export function CartPage() {
   useDocumentTitle(`${t.cart.pageTitle} | ${t.brand}`)
   const boxes = lines.reduce((sum, line) => sum + line.qty, 0)
   const labels = lineLabels(lines, lang)
+  const catalog = useFreshBuilderCatalog()
+  const blocked =
+    !!catalog &&
+    lines.some((line) => {
+      const box = boxOf(line)
+      return !!box && !!boxProblem(box, catalog)
+    })
 
   return (
     <div className="mx-auto max-w-7xl px-5 pt-8 pb-16 md:px-10 lg:pt-10">
@@ -64,6 +74,7 @@ export function CartPage() {
           </button>
         </div>
       )}
+      {lines.some(boxOf) && <CartChanges lines={lines} />}
       {lines.length === 0 ? (
         !damaged && (
           <div className="mx-auto flex max-w-md flex-col items-center py-16 text-center">
@@ -89,7 +100,7 @@ export function CartPage() {
               />
             ))}
           </ul>
-          <CartSummary subtotal={subtotal} shipping={shipping} total={total} />
+          <CartSummary subtotal={subtotal} shipping={shipping} total={total} blocked={blocked} />
         </div>
       )}
     </div>

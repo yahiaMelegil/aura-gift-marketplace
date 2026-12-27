@@ -9,6 +9,7 @@ import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
 import { plural } from '../../lib/plural'
 import { Ribbon } from '../brand/Ribbon'
+import { Dialog } from '../ui/Dialog'
 import { BoxSummary } from './BoxSummary'
 import { CardStep } from './CardStep'
 import { ItemsStep } from './ItemsStep'
@@ -21,7 +22,7 @@ const STEPS = [PackagingStep, ItemsStep, CardStep, ReviewStep]
 export function Builder() {
   const { lang, t } = useI18n()
   const builder = useBuilder()
-  const { catalog, draft, failed, full, remaining, setStep, addBox, reset } = builder
+  const { catalog, draft, dropped, failed, full, remaining, setStep, addBox, reset } = builder
   // The title and the steps are drawn first, the pictured choices in a render of their own.
   const ready = useAfterFirstRender()
   const Step = STEPS[draft.step]
@@ -63,6 +64,19 @@ export function Builder() {
           </button>
         </div>
       )}
+
+      <Dialog
+        open={dropped}
+        title={t.build.goneTitle}
+        onClose={builder.acceptDropped}
+        actions={
+          <button type="button" className="btn btn-primary btn-sm" onClick={builder.acceptDropped}>
+            {t.build.goneOk}
+          </button>
+        }
+      >
+        <p>{t.build.gone}</p>
+      </Dialog>
 
       {!ready ? (
         <div className="min-h-screen" aria-hidden="true" />

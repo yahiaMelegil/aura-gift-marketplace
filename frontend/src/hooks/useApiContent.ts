@@ -77,3 +77,12 @@ function useContent(name: Name) {
 export function useApiContent(name: Name): unknown {
   return useContent(name).data
 }
+
+/**
+ * Only an answer received in this visit, never the remembered or built-in content: for what must not be
+ * decided on old data, such as taking something out of the buyer's cart.
+ */
+export function useFreshContent(name: Name): unknown {
+  const { data, dataUpdatedAt } = useContent(name)
+  return dataUpdatedAt > 0 ? data : undefined
+}

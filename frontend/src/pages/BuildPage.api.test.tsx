@@ -164,4 +164,17 @@ describe('the builder page with an API answer', { timeout: 20_000 }, () => {
 
     expect(localStorage.getItem(BUILDER_KEY)).toBe(draft)
   })
+
+  it('tells the buyer when a saved choice is gone', async () => {
+    localStorage.setItem(
+      BUILDER_KEY,
+      JSON.stringify({ ...emptyDraft(), step: 1, pkgId: 'burgundy-rigid' }),
+    )
+    await renderBuilder()
+
+    const dialog = await screen.findByRole('dialog', { name: 'Your box has changed' })
+    expect(dialog).toHaveTextContent('no longer available')
+    await click('OK')
+    expect(JSON.parse(localStorage.getItem(BUILDER_KEY)!)).toMatchObject({ pkgId: null, step: 0 })
+  })
 })

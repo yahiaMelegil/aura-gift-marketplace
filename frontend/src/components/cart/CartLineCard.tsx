@@ -9,6 +9,7 @@ import { catalogPictures } from '../../lib/catalogAssets'
 import { cn } from '../../lib/cn'
 import { formatMoney, formatNumber } from '../../lib/format'
 import { BoxDetails } from './BoxDetails'
+import { BoxProblemNotice } from './BoxProblemNotice'
 
 const stepper =
   'flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 hover:bg-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-ring active:scale-90 disabled:cursor-not-allowed disabled:opacity-35'
@@ -189,6 +190,7 @@ export function CartLineCard({
           )}
         </div>
       </div>
+      {box && <BoxProblemNotice line={line} box={box} />}
       {box && <BoxDetails box={box} />}
     </li>
   )

@@ -8,10 +8,13 @@ export function CartSummary({
   subtotal,
   shipping,
   total,
+  blocked,
 }: {
   subtotal: number
   shipping: number
   total: number
+  /** A box in the cart cannot be ordered as it is. */
+  blocked: boolean
 }) {
   const { lang, t } = useI18n()
   const { rates } = useSiteContent()
@@ -62,7 +65,7 @@ export function CartSummary({
           {t.cart.checkout}
         </button>
         <p id="checkout-soon" className="mt-3 text-center text-sm">
-          {t.cart.checkoutSoon}
+          {blocked ? t.cart.fixFirst : t.cart.checkoutSoon}
         </p>
         <p className="mt-1 text-center text-sm text-sidebar-foreground/80">{t.cart.note}</p>
         <Link
