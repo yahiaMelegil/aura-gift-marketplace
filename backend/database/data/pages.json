@@ -1,0 +1,635 @@
+{
+  "pages": [
+    {
+      "key": "home",
+      "title": {
+        "ar": "أورا | هدايا وصناديق هدايا",
+        "en": "AURA | Gifts & Gift Boxes"
+      },
+      "lead": null,
+      "seo_title": {
+        "ar": "أورا | هدايا وصناديق هدايا",
+        "en": "AURA | Gifts & Gift Boxes"
+      },
+      "is_visible": true,
+      "sections": [
+        {
+          "key": "hero",
+          "eyebrow": null,
+          "title": {
+            "ar": "هدية تشبههم.",
+            "en": "A gift that feels like them."
+          },
+          "body": {
+            "ar": "اختر المناسبة وشاهد كيف تبدأ هديتك.",
+            "en": "Pick an occasion and see your gift take shape."
+          },
+          "cta_label": null,
+          "items": [
+            {
+              "title": null,
+              "text": {
+                "ar": "تختار القطع",
+                "en": "Pick the pieces"
+              }
+            },
+            {
+              "title": null,
+              "text": {
+                "ar": "تكتب الرسالة",
+                "en": "Write your message"
+              }
+            }
+          ]
+        },
+        {
+          "key": "marquee",
+          "eyebrow": null,
+          "title": null,
+          "body": null,
+          "cta_label": null,
+          "items": [
+            {
+              "title": null,
+              "text": {
+                "ar": "تغليف يدوي",
+                "en": "Wrapped by hand"
+              }
+            },
+            {
+              "title": null,
+              "text": {
+                "ar": "بطاقات مكتوبة بخط اليد",
+                "en": "Handwritten cards"
+              }
+            },
+            {
+              "title": null,
+              "text": {
+                "ar": "شحن مجاني من {free_delivery}",
+                "en": "Free shipping from {free_delivery}"
+              }
+            },
+            {
+              "title": null,
+              "text": {
+                "ar": "تفاصيل تختارها أورا بعناية",
+                "en": "Every detail chosen by AURA"
+              }
+            }
+          ]
+        },
+        {
+          "key": "steps",
+          "eyebrow": {
+            "ar": "كيف نصنع الهدية",
+            "en": "How a gift is made"
+          },
+          "title": {
+            "ar": "ثلاث خطوات، ولحظة واحدة لا تُنسى.",
+            "en": "Three steps. One moment they keep."
+          },
+          "body": null,
+          "cta_label": null,
+          "items": [
+            {
+              "title": {
+                "ar": "اختر التغليف",
+                "en": "Choose the packaging"
+              },
+              "text": {
+                "ar": "صندوق صلب بلون عنابي، أو كريمي، أو حقيبة كتّان. كل خيار يحدد نبرة الهدية.",
+                "en": "A rigid burgundy box, a cream keepsake case, or a linen pouch. Each sets the tone."
+              }
+            },
+            {
+              "title": {
+                "ar": "املأه بالمعنى",
+                "en": "Fill it with meaning"
+              },
+              "text": {
+                "ar": "شوكولاتة، عطور، شموع، تمور فاخرة، وقطع صغيرة تشبه من تحب.",
+                "en": "Chocolate, fragrance, candles, fine dates, and small things that feel like them."
+              }
+            },
+            {
+              "title": {
+                "ar": "اكتب البطاقة",
+                "en": "Write the card"
+              },
+              "text": {
+                "ar": "كلماتك، بخط أنيق على ورق قطني. نحن نحملها إليهم.",
+                "en": "Your words, set in fine script on cotton paper. We carry them the rest of the way."
+              }
+            }
+          ]
+        },
+        {
+          "key": "featured",
+          "eyebrow": {
+            "ar": "المختارات",
+            "en": "The edit"
+          },
+          "title": {
+            "ar": "صناديق جاهزة للإهداء",
+            "en": "Boxes, ready to give"
+          },
+          "body": null,
+          "cta_label": {
+            "ar": "كل الصناديق",
+            "en": "All boxes"
+          },
+          "items": []
+        },
+        {
+          "key": "notes",
+          "eyebrow": {
+            "ar": "كلمة تصل قبل الهدية",
+            "en": "Words that arrive before the gift"
+          },
+          "title": {
+            "ar": "رسالة تشبه صاحبها",
+            "en": "A note that sounds like them"
+          },
+          "body": {
+            "ar": "اختر المناسبة، واكتب رسالتك بخط جميل على ورق تختاره. تصل مع الصندوق بين يدي من تحب.",
+            "en": "Pick the occasion and write your note in beautiful handwriting on paper you choose. It arrives with the box, in the hands of someone you love."
+          },
+          "cta_label": {
+            "ar": "اكتب رسالتك",
+            "en": "Write your note"
+          },
+          "items": []
+        },
+        {
+          "key": "atelier",
+          "eyebrow": {
+            "ar": "من المشغل",
+            "en": "From the atelier"
+          },
+          "title": {
+            "ar": "نربط كل شريطة باليد.",
+            "en": "Every ribbon is tied by hand."
+          },
+          "body": {
+            "ar": "في مشغلنا الصغير، تمر كل هدية على يدين على الأقل قبل أن تغادر. نختار الورق، ونطوي المناديل، ونكتب البطاقة، ثم نغلق الغطاء بهدوء.",
+            "en": "In our small atelier, each gift passes through at least two pairs of hands before it leaves. We choose the paper, fold the tissue, write the card, then close the lid, quietly."
+          },
+          "cta_label": {
+            "ar": "قصتنا",
+            "en": "Our story"
+          },
+          "items": []
+        },
+        {
+          "key": "occasions",
+          "eyebrow": null,
+          "title": {
+            "ar": "لكل مناسبة صندوقها",
+            "en": "A box for every occasion"
+          },
+          "body": {
+            "ar": "اختر المناسبة وسنتكفّل بالباقي.",
+            "en": "Pick the moment, we will take care of the rest."
+          },
+          "cta_label": null,
+          "items": []
+        },
+        {
+          "key": "type_band",
+          "eyebrow": null,
+          "title": null,
+          "body": null,
+          "cta_label": null,
+          "items": []
+        },
+        {
+          "key": "brand",
+          "eyebrow": {
+            "ar": "عالم أورا",
+            "en": "The world of AURA"
+          },
+          "title": {
+            "ar": "علامة واحدة، وتفاصيل تستحق أن تُقتنى.",
+            "en": "One brand. Details worth keeping."
+          },
+          "body": {
+            "ar": "أورا علامة راقية تديرها شركة واحدة، تجمع تشكيلاتها عناية واحدة بكل تفصيلة. نبدأ بالهدايا وصناديق الهدايا، ونضيف لاحقًا فئات جديدة تحمل روح أورا نفسها.",
+            "en": "AURA is one premium brand, brought to you by one company with a shared care for every detail. Gifts & Gift Boxes is our first collection, with new product categories to follow in the same AURA spirit."
+          },
+          "cta_label": {
+            "ar": "تواصل معنا",
+            "en": "Contact"
+          },
+          "items": []
+        }
+      ]
+    },
+    {
+      "key": "catalog",
+      "title": {
+        "ar": "صناديق الهدايا",
+        "en": "Gift boxes"
+      },
+      "lead": {
+        "ar": "هدايا مختارة بعناية، مغلّفة وجاهزة للإهداء.",
+        "en": "Thoughtfully selected, wrapped and ready to give."
+      },
+      "seo_title": {
+        "ar": "صناديق الهدايا",
+        "en": "Gift boxes"
+      },
+      "is_visible": true,
+      "sections": [
+        {
+          "key": "hero",
+          "eyebrow": null,
+          "title": null,
+          "body": null,
+          "cta_label": null,
+          "items": []
+        }
+      ]
+    },
+    {
+      "key": "builder",
+      "title": {
+        "ar": "صندوق يشبههم.",
+        "en": "A box that feels like them."
+      },
+      "lead": null,
+      "seo_title": {
+        "ar": "صمّم صندوقك",
+        "en": "Build Your Box"
+      },
+      "is_visible": true,
+      "sections": []
+    },
+    {
+      "key": "about",
+      "title": {
+        "ar": "قيمة الهدية في تفاصيلها.",
+        "en": "The details make the gift."
+      },
+      "lead": null,
+      "seo_title": {
+        "ar": "عن أورا",
+        "en": "About"
+      },
+      "is_visible": true,
+      "sections": [
+        {
+          "key": "story",
+          "eyebrow": null,
+          "title": null,
+          "body": null,
+          "cta_label": null,
+          "items": [
+            {
+              "title": null,
+              "text": {
+                "ar": "بدأت أورا من سؤال بسيط. لماذا تبدو معظم الهدايا متشابهة؟",
+                "en": "AURA started with a simple question. Why do so many gifts look alike?"
+              }
+            },
+            {
+              "title": null,
+              "text": {
+                "ar": "نختار القطع بعناية، ونغلّف كل هدية كما لو كانت لأحد من بيتنا.",
+                "en": "We choose every item with care and wrap each gift as if it were for someone in our own family."
+              }
+            },
+            {
+              "title": null,
+              "text": {
+                "ar": "الهدايا وصناديق الهدايا هي فئتنا الأولى، وتليها فئات أخرى نختارها بالعناية نفسها.",
+                "en": "Gifts and gift boxes are our first category. We’ll choose future collections with the same care."
+              }
+            }
+          ]
+        },
+        {
+          "key": "values",
+          "eyebrow": null,
+          "title": null,
+          "body": null,
+          "cta_label": null,
+          "items": [
+            {
+              "title": {
+                "ar": "الانتباه",
+                "en": "Attention"
+              },
+              "text": {
+                "ar": "كل تفصيلة، من وزن الورق إلى عقدة الشريطة، مقصودة.",
+                "en": "Every detail is intentional, from the weight of the paper to the ribbon knot."
+              }
+            },
+            {
+              "title": {
+                "ar": "الحرفة",
+                "en": "Craft"
+              },
+              "text": {
+                "ar": "نعتني بالخامات والتغليف ليحمل كل تفصيل بصمة أورا.",
+                "en": "We choose materials and wrapping with care so every detail carries AURA’s touch."
+              }
+            },
+            {
+              "title": {
+                "ar": "الهدوء",
+                "en": "Calm"
+              },
+              "text": {
+                "ar": "تجربة شراء على مهل، وهدية توصل معناها ببساطة.",
+                "en": "An unhurried shopping experience and a gift that expresses what you mean."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "contact",
+      "title": {
+        "ar": "نسعد بسماعك.",
+        "en": "We’d love to hear from you."
+      },
+      "lead": {
+        "ar": "لطلبات الشركات، أو هدية خاصة جدًا، أو مجرد سؤال.",
+        "en": "For corporate orders, an extra-special gift, or a simple question."
+      },
+      "seo_title": {
+        "ar": "تواصل معنا",
+        "en": "Contact"
+      },
+      "is_visible": true,
+      "sections": [
+        {
+          "key": "intro",
+          "eyebrow": null,
+          "title": null,
+          "body": null,
+          "cta_label": null,
+          "items": []
+        }
+      ]
+    },
+    {
+      "key": "privacy",
+      "title": {
+        "ar": "سياسة الخصوصية",
+        "en": "Privacy policy"
+      },
+      "lead": null,
+      "seo_title": {
+        "ar": "سياسة الخصوصية",
+        "en": "Privacy policy"
+      },
+      "is_visible": false,
+      "sections": []
+    },
+    {
+      "key": "terms",
+      "title": {
+        "ar": "الشروط والأحكام",
+        "en": "Terms and conditions"
+      },
+      "lead": null,
+      "seo_title": {
+        "ar": "الشروط والأحكام",
+        "en": "Terms and conditions"
+      },
+      "is_visible": false,
+      "sections": []
+    },
+    {
+      "key": "returns",
+      "title": {
+        "ar": "سياسة الإرجاع",
+        "en": "Returns policy"
+      },
+      "lead": null,
+      "seo_title": {
+        "ar": "سياسة الإرجاع",
+        "en": "Returns policy"
+      },
+      "is_visible": false,
+      "sections": []
+    }
+  ],
+  "hero_scenes": [
+    {
+      "slug": "birthday",
+      "label": {
+        "ar": "عيد ميلاد",
+        "en": "Birthday"
+      },
+      "message": {
+        "ar": "كل عام وأنت بخير",
+        "en": "Happy birthday!"
+      },
+      "alt": {
+        "ar": "معاينة هدية عيد ميلاد فيها عطر وهدية مغلّفة وبطاقة تقول: كل عام وأنت بخير.",
+        "en": "Birthday gift preview with perfume, a wrapped gift and a card that reads Happy birthday!"
+      },
+      "occasion": "birthdays",
+      "card_x": 77.9,
+      "card_y": 33.2,
+      "card_rotate": 13,
+      "tint_color": "#F5D6DB"
+    },
+    {
+      "slug": "thank-you",
+      "label": {
+        "ar": "شكرًا لك",
+        "en": "Thank you"
+      },
+      "message": {
+        "ar": "شكرًا من القلب",
+        "en": "Thank you from the heart"
+      },
+      "alt": {
+        "ar": "معاينة هدية شكر فيها شمعة وعلبة شوكولاتة خضراء وبطاقة تقول: شكرًا من القلب.",
+        "en": "Thank-you gift preview with a candle, a sage-green chocolate box and a card that reads Thank you from the heart."
+      },
+      "occasion": "thank-you",
+      "card_x": 77.3,
+      "card_y": 36.5,
+      "card_rotate": 12.5,
+      "tint_color": "#E0E8D8"
+    },
+    {
+      "slug": "congratulations",
+      "label": {
+        "ar": "تهنئة",
+        "en": "Congratulations"
+      },
+      "message": {
+        "ar": "مبارك هذا الإنجاز",
+        "en": "Congrats on your achievement"
+      },
+      "alt": {
+        "ar": "معاينة هدية تهنئة فيها قلم ذهبي ودفتر كحلي وبطاقة تقول: مبارك هذا الإنجاز.",
+        "en": "Congratulations gift preview with a gold-accented pen, a navy notebook and a card that reads Congrats on your achievement."
+      },
+      "occasion": null,
+      "card_x": 78.9,
+      "card_y": 34.6,
+      "card_rotate": 12.5,
+      "tint_color": "#F1E0C5"
+    }
+  ],
+  "card_notes": [
+    {
+      "occasion": "birthdays",
+      "recipient": {
+        "ar": "إلى أخي…",
+        "en": "To my brother…"
+      },
+      "body": {
+        "ar": "كل عام وأنت بخير، وكل يوم يشبهك فرحاً.",
+        "en": "Happy birthday. May every day feel as bright as you are."
+      },
+      "sender": {
+        "ar": "يحيى",
+        "en": "Yahya"
+      }
+    },
+    {
+      "occasion": "birthdays",
+      "recipient": {
+        "ar": "إلى صديقتي…",
+        "en": "To my friend…"
+      },
+      "body": {
+        "ar": "عمر جديد يليق بقلبك، وهدية صغيرة تشبهك.",
+        "en": "A new year suits you, and so does this little gift."
+      },
+      "sender": {
+        "ar": "ليلى",
+        "en": "Layla"
+      }
+    },
+    {
+      "occasion": "new-baby",
+      "recipient": {
+        "ar": "إلى الأم الجديدة…",
+        "en": "To the new mum…"
+      },
+      "body": {
+        "ar": "أهلاً بالقادم الجديد، صار بيتكم أدفأ بضحكته.",
+        "en": "Welcome, little one. Your home is warmer with your smile."
+      },
+      "sender": {
+        "ar": "مريم",
+        "en": "Maryam"
+      }
+    },
+    {
+      "occasion": "new-baby",
+      "recipient": {
+        "ar": "إلى أخي وزوجته…",
+        "en": "To my brother and his wife…"
+      },
+      "body": {
+        "ar": "مبارك لكم الصغير، جعله الله قرة عين لكم.",
+        "en": "Congratulations on your little one. May they bring you joy always."
+      },
+      "sender": {
+        "ar": "يحيى",
+        "en": "Yahya"
+      }
+    },
+    {
+      "occasion": "graduation",
+      "recipient": {
+        "ar": "إلى ابنة عمي…",
+        "en": "To my cousin…"
+      },
+      "body": {
+        "ar": "مبارك التخرّج، تعبك صار حلماً تحمله بيدك.",
+        "en": "Congratulations. Your hard work is now a dream in your hands."
+      },
+      "sender": {
+        "ar": "سلمى",
+        "en": "Salma"
+      }
+    },
+    {
+      "occasion": "graduation",
+      "recipient": {
+        "ar": "إلى صديقي…",
+        "en": "To my friend…"
+      },
+      "body": {
+        "ar": "فخور بكل خطوة قطعتها حتى هنا، والقادم أجمل.",
+        "en": "So proud of every step that brought you here. The best is ahead."
+      },
+      "sender": {
+        "ar": "يحيى",
+        "en": "Yahya"
+      }
+    },
+    {
+      "occasion": "ramadan-eid",
+      "recipient": {
+        "ar": "إلى أهلي…",
+        "en": "To my family…"
+      },
+      "body": {
+        "ar": "رمضان كريم، جعله الله شهر خير وبركة عليكم.",
+        "en": "Ramadan Kareem. May it bring you goodness and blessings."
+      },
+      "sender": {
+        "ar": "يحيى",
+        "en": "Yahya"
+      }
+    },
+    {
+      "occasion": "ramadan-eid",
+      "recipient": {
+        "ar": "إلى جارتنا العزيزة…",
+        "en": "To our dear neighbour…"
+      },
+      "body": {
+        "ar": "عيدكم مبارك، وكل عام وبيتكم عامر بالفرح.",
+        "en": "Eid Mubarak. May your home be full of joy, always."
+      },
+      "sender": {
+        "ar": "هبة",
+        "en": "Heba"
+      }
+    },
+    {
+      "occasion": "thank-you",
+      "recipient": {
+        "ar": "إلى أمي…",
+        "en": "To my mum…"
+      },
+      "body": {
+        "ar": "شكراً لأنك كنتِ السند حين احتجت، وهذه بعض امتناني.",
+        "en": "Thank you for being there when I needed you. This is a small part of my gratitude."
+      },
+      "sender": {
+        "ar": "يحيى",
+        "en": "Yahya"
+      }
+    },
+    {
+      "occasion": "thank-you",
+      "recipient": {
+        "ar": "إلى معلّمي…",
+        "en": "To my teacher…"
+      },
+      "body": {
+        "ar": "امتناني لك أكبر من أي صندوق، لكنها بداية الشكر.",
+        "en": "My thanks are bigger than any box, but they have to start somewhere."
+      },
+      "sender": {
+        "ar": "عمر",
+        "en": "Omar"
+      }
+    }
+  ]
+}

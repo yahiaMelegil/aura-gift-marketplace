@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ReorderRequest;
 use App\Http\Requests\SaveOccasionRequest;
 use App\Http\Resources\AdminOccasionResource;
+use App\Models\CardNote;
 use App\Models\Occasion;
 use App\Services\Audit;
 use App\Services\ContentVersion;
@@ -93,11 +94,11 @@ class OccasionController extends Controller
         return response()->noContent();
     }
 
-    /** An occasion that still has boxes stays: unlink them first. */
+    /** An occasion that still has boxes or card notes stays: move or delete them first. */
     public function destroy(Occasion $occasion): Response
     {
         Gate::authorize('delete', $occasion);
-        abort_if($occasion->products()->exists(), 409);
+        abort_if($occasion->products()->exists() || CardNote::query()->where('occasion_id', $occasion->id)->exists(), 409);
 
         DB::transaction(function () use ($occasion): void {
             $details = $this->snapshot($occasion);
