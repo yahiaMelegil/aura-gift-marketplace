@@ -409,5 +409,12 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Admin builder screens, stage 6b (Issue #145): `/admin/packagings`, `/admin/box-items` and `/admin/card-styles`
   (admins only): table, order, form, picture upload (JPEG too), a colour palette, a preview of the writing area, and
   the server's reason when the last visible packaging or card design is refused. The public site does not read them yet.
+- Public box builder, stage 6c (Issue #147): the builder reads `GET /builder` (`content/builderContent.ts`), the
+  built-in options first and as fallback, drawn after the first paint. Capacity is the server's rule (sum of slots x
+  quantity equals it). Pieces hidden, deleted or sold out leave the draft and saved cart boxes with a notice; a
+  changed price or a gone card design updates the box and says so; a gone packaging or a box that no longer fits
+  stays, blocks checkout and can be completed from the cart. The cart changes only on an answer from this visit.
+  The remembered answer is `aura.builder-options.v1` (`aura.builder.v1` is the buyer's draft). Stage 8 condition:
+  the cart stores slugs and the order contract asks for ids, to be settled with the `/quotes` design.
 
 Phase 1 pages are complete.
