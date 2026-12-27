@@ -122,3 +122,9 @@ keep a fixed count: admin edits content, never the count (validate it).
 - **Required in stage 8 (orders):** when an order is created, the thumbnail of each packaging, piece and card design is
   copied into the order's own files. A new upload deletes the old picture, so a path to the live media would break old
   orders.
+- Stage 7b (Issue #150): pages, sections, section items, hero scenes and card notes. What each section holds is
+  `app/Content/SectionRegistry.php`; only about, contact and the legal pages can be hidden; `{free_delivery}` is the
+  only placeholder (`app/Rules/Placeholders.php`); 409 codes `fixed_items`, `fixed_order`, `item_limit`,
+  `last_visible`. Models with pictures use `HasContentImages` (the conversions flag must stay a declared property).
+  An occasion with card notes cannot be deleted. Run `node database/data/generate.mjs` (in Docker, repo root
+  mounted) after changing those words in the frontend, before the first release only: seeding never overwrites.

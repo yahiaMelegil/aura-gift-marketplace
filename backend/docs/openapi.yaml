@@ -505,7 +505,7 @@ paths:
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "409":
-          description: "Still in use"
+          description: "It still has boxes or card notes"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
@@ -1704,9 +1704,6 @@ paths:
         "404":
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
-        "409":
-          description: "Still in use"
-          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -1733,6 +1730,9 @@ paths:
                 type: "object"
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/AdminCardNotes"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -1875,7 +1875,7 @@ paths:
   "/admin/hero-scenes/{id}/media/{collection}":
     post:
       tags: ["admin hero-scenes"]
-      summary: "Upload an image (WebP, PNG or JPEG)"
+      summary: "Upload the artwork or the icon (WebP or PNG)"
       operationId: "postAdminHeroScenesByIdMediaByCollection"
       parameters:
         - {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
@@ -1906,6 +1906,9 @@ paths:
                 type: "object"
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2037,6 +2040,9 @@ paths:
                 type: "object"
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2161,6 +2167,9 @@ paths:
                 type: "object"
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/AdminSections"}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2202,7 +2211,7 @@ paths:
           name: "collection"
           in: "path"
           required: true
-          schema: {"type": "string", "enum": ["image"]}
+          schema: {"type": "string", "enum": ["image", "image_mobile"]}
       requestBody:
         required: true
         content:
@@ -2225,6 +2234,9 @@ paths:
                 type: "object"
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "404":
+          description: "Not found, or the section has no such picture"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2780,6 +2792,9 @@ paths:
                 type: "object"
                 required: ["data"]
                 properties: {"data": {"type": "array", "items": {"$ref": "#/components/schemas/AdminSectionItem"}}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2806,7 +2821,10 @@ paths:
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/AdminSectionItem"}}
         "409":
-          description: "Section count limit"
+          description: "The count is fixed (code `fixed_items`) or at its maximum (code `item_limit`)"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "404":
+          description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
@@ -2839,6 +2857,12 @@ paths:
                 type: "object"
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/AdminSectionItem"}}
+        "404":
+          description: "Not found in this section"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "The last shown item cannot be hidden (code `last_visible`)"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2860,7 +2884,10 @@ paths:
       responses:
         "204": {"description": "Deleted"}
         "409":
-          description: "Section count limit"
+          description: "The count is fixed (code `fixed_items`) or this is the last shown item (code `last_visible`)"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "404":
+          description: "Not found in this section"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
@@ -2881,6 +2908,12 @@ paths:
       x-roles: ["admin"]
       responses:
         "204": {"description": "Saved"}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "The order is fixed in this section (code `fixed_order`)"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2905,7 +2938,7 @@ paths:
             schema:
               type: "object"
               required: ["file"]
-              properties: {"file": {"type": "string", "format": "binary"}}
+              properties: {"file": {"type": "string", "format": "binary"}, "alt_ar": {"type": "string"}, "alt_en": {"type": "string"}}
       security: [{"bearer": []}]
       x-roles: ["admin"]
       responses:
@@ -2917,6 +2950,9 @@ paths:
                 type: "object"
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/Image"}}
+        "404":
+          description: "Not found, or the items of this section have no picture"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -3469,6 +3505,7 @@ components:
         - "mark_dark"
         - "menus"
         - "page_titles"
+        - "hero_title"
         - "content_version"
       properties:
         platform_name: {"$ref": "#/components/schemas/Bi"}
@@ -3483,7 +3520,8 @@ components:
           properties:
             header: {"type": "array", "items": {"$ref": "#/components/schemas/MenuLink"}}
             footer: {"type": "array", "items": {"$ref": "#/components/schemas/MenuLink"}}
-        page_titles: {"type": "object", "additionalProperties": {"$ref": "#/components/schemas/Bi"}}
+        page_titles: {"type": "object", "additionalProperties": {"$ref": "#/components/schemas/Bi"}, "description": "Shown pages only. A link to a missing key is hidden"}
+        hero_title: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}], "description": "The home hero heading, repeated in the footer. null when hidden or empty: the frontend keeps its own"}
         content_version: {"type": "integer"}
     Occasion:
       type: "object"
@@ -3611,8 +3649,8 @@ components:
         card_y: {"type": "number"}
         card_rotate: {"type": "number"}
         tint_color: {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
-        art: {"$ref": "#/components/schemas/Image"}
-        icon: {"$ref": "#/components/schemas/Image"}
+        art: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}], "description": "null until uploaded: the frontend keeps its own picture"}
+        icon: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}], "description": "null until uploaded: the frontend keeps its own picture"}
     CardNote:
       type: "object"
       required: ["occasion", "recipient", "body", "sender"]
@@ -3623,7 +3661,7 @@ components:
         sender: {"$ref": "#/components/schemas/Bi"}
     Section:
       type: "object"
-      required: ["key", "eyebrow", "title", "body", "cta_label", "images", "items"]
+      required: ["key", "eyebrow", "title", "body", "cta_label", "images", "mobile_image", "items"]
       properties:
         key: {"type": "string"}
         eyebrow: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
@@ -3631,6 +3669,7 @@ components:
         body: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
         cta_label: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
         images: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
+        mobile_image: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}], "description": "The phone picture, or the main one when none was uploaded. null for sections without a phone picture"}
         items:
           type: "array"
           items:
@@ -3642,7 +3681,7 @@ components:
               image: {"oneOf": [{"$ref": "#/components/schemas/Image"}, {"type": "null"}]}
     Home:
       type: "object"
-      required: ["sections", "hero_scenes", "featured", "occasions", "card_notes", "content_version"]
+      required: ["sections", "hero_scenes", "card_notes", "content_version"]
       properties:
         sections: {"type": "array", "items": {"$ref": "#/components/schemas/Section"}}
         hero_scenes:
@@ -3650,8 +3689,6 @@ components:
           items: {"$ref": "#/components/schemas/HeroScene"}
           minItems: 3
           maxItems: 3
-        featured: {"type": "array", "items": {"$ref": "#/components/schemas/Product"}, "maxItems": 3}
-        occasions: {"type": "array", "items": {"$ref": "#/components/schemas/Occasion"}}
         card_notes: {"type": "array", "items": {"$ref": "#/components/schemas/CardNote"}}
         content_version: {"type": "integer"}
     Page:
@@ -3957,6 +3994,7 @@ components:
               additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
     CardNotesInput:
       type: "object"
+      description: "Characters per language: recipient 40, body 140, sender 30"
       required: ["occasion_id", "recipient", "body", "sender", "is_visible"]
       properties:
         occasion_id: {"type": "integer"}
@@ -3977,6 +4015,7 @@ components:
             updated_at: {"type": "string", "format": "date-time"}
     HeroScenesInput:
       type: "object"
+      description: "Characters per language: label 40, message 60, alt 200. card_x and card_y 0 to 100, card_rotate -45 to 45"
       required: ["label", "message", "alt", "card_x", "card_y", "card_rotate", "tint_color"]
       properties:
         label: {"$ref": "#/components/schemas/Bi"}
@@ -4004,6 +4043,7 @@ components:
               additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
     PagesInput:
       type: "object"
+      description: "Plain text. The only placeholder is {free_delivery}. Only about, contact, privacy, terms and returns can be hidden (422 otherwise)"
       required: ["title", "is_visible"]
       properties:
         title: {"$ref": "#/components/schemas/Bi"}
@@ -4038,6 +4078,7 @@ components:
               additionalProperties: {"type": "array", "items": {"$ref": "#/components/schemas/Image"}}
     SectionsInput:
       type: "object"
+      description: "Only the texts the section draws (422 otherwise). An emptied text is null. The only placeholder is {free_delivery}"
       required: ["is_visible"]
       properties:
         eyebrow: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
@@ -4131,6 +4172,7 @@ components:
             updated_at: {"type": "string", "format": "date-time"}
     SectionItemInput:
       type: "object"
+      description: "The texts the section's items have are required. Items of a fixed section cannot be hidden (422). The only placeholder is {free_delivery}"
       required: ["is_visible"]
       properties:
         title: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}

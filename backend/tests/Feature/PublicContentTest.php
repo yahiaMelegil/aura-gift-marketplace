@@ -18,7 +18,11 @@ it('serves what the site shows today, both languages, with empty contact details
         ->assertJsonPath('data.menus.header.1.label', ['ar' => 'صناديق الهدايا', 'en' => 'Gift Boxes'])
         ->assertJsonPath('data.content_version', 1);
 
-    expect($this->getJson('/api/v1/site')->getContent())->toContain('"page_titles":{}');
+    $this->getJson('/api/v1/site')
+        ->assertJsonPath('data.page_titles.home', ['ar' => 'أورا | هدايا وصناديق هدايا', 'en' => 'AURA | Gifts & Gift Boxes'])
+        ->assertJsonPath('data.hero_title', ['ar' => 'هدية تشبههم.', 'en' => 'A gift that feels like them.']);
+    // The legal pages start hidden, so they have no title.
+    expect(array_keys($this->getJson('/api/v1/site')->json('data.page_titles')))->toBe(['home', 'catalog', 'builder', 'about', 'contact']);
 });
 
 it('serves the contact settings without the private ones', function () {

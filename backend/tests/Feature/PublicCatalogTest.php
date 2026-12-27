@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\CardNote;
 use App\Models\Occasion;
 use App\Models\Product;
 use Database\Seeders\CatalogSeeder;
@@ -32,6 +33,7 @@ it('lists on the home page the five occasions the site showed before', function 
 
 it('sets the same values when the seeder fills an emptied catalog', function () {
     Product::withTrashed()->get()->each->forceDelete();
+    CardNote::query()->delete();
     Occasion::withTrashed()->get()->each->forceDelete();
 
     (new CatalogSeeder)->run();

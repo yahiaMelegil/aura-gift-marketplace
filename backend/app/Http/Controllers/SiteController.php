@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MenuLocation;
+use App\Enums\PageKey;
 use App\Models\MenuLink;
+use App\Models\Page;
 use App\Services\BrandImages;
 use App\Services\ContentVersion;
+use App\Services\PublicContent;
 use App\Services\SiteSettings;
 use Illuminate\Http\JsonResponse;
 
@@ -16,6 +19,11 @@ class SiteController extends Controller
     {
         $names = SiteSettings::only(['platform_name', 'footer_lead']);
         $links = MenuLink::query()->where('is_visible', true)->orderBy('sort_order')->orderBy('id')->get();
+        // A hidden page leaves both menus.
+        $hidden = Page::hiddenKeys();
+        $links = $links->reject(fn (MenuLink $link) => in_array(PageKey::ofRoute($link->route_key)->value, $hidden, true));
+        $titles = Page::query()->where('is_visible', true)->orderBy('id')->get()
+            ->mapWithKeys(fn (Page $page) => [$page->key->value => $page->seo_title ?? $page->title]);
         $menu = fn (MenuLocation $location) => $links->where('location', $location)
             ->map(fn (MenuLink $link) => ['route_key' => $link->route_key->value, 'label' => $link->labels()])
             ->values();
@@ -26,8 +34,9 @@ class SiteController extends Controller
             'settings' => SiteSettings::only(SiteSettings::CONTACT),
             ...BrandImages::all(),
             'menus' => ['header' => $menu(MenuLocation::Header), 'footer' => $menu(MenuLocation::Footer)],
-            // Filled when pages become editable (stage 7).
-            'page_titles' => (object) [],
+            // Only the shown pages: the frontend hides what leads to the others.
+            'page_titles' => (object) $titles->all(),
+            'hero_title' => PublicContent::heroTitle(),
             'content_version' => ContentVersion::current(),
         ]]);
     }

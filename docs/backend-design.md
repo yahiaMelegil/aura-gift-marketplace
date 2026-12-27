@@ -70,19 +70,36 @@
 | `contact_topics` | label `T`، vis، sort | |
 | `contact_messages` | name varchar(120)، email varchar(190)، phone varchar(30) null، topic_id FK null، topic_label `T` null، message text، lang char(2)، status enum(new, read, archived) | (status, created_at) |
 
-**سجل الأقسام في الكود:** لكل `sections.key` تعريف ثابت بالباك اند يحدد الحقول المسموحة والحد الأدنى والأقصى للعناصر:
+**سجل الأقسام في الكود** (`app/Content/SectionRegistry.php`): لكل `(الصفحة، القسم)` تعريف ثابت يحدد الحقول المسموحة (غيرها 422) وحدود العناصر والصور.
 
-| القسم | العناصر |
-|---|---|
-| home: hero | نص القسم + تعليقان جانبيان (2 بالضبط). المشاهد من `hero_scenes` (3) |
-| home: marquee | 1..8 |
-| home: steps | 3 بالضبط (الرسم مبني عليها) |
-| home: featured | المنتجات من `featured_position` (3 بالضبط) |
-| home: notes، atelier، occasions، type_band، brand | بدون عناصر |
-| about: story | الفقرات عناصر `section_items`، من 1 إلى 6 |
-| about: values | 3 بالضبط |
+| القسم | العناصر | الصور |
+|---|---|---|
+| home: hero | نص القسم + تعليقان جانبيان (2 بالضبط، بدون ترتيب). المشاهد من `hero_scenes` (3) | صورة لكل تعليق (بلا قص) |
+| home: marquee | 1..8 | |
+| home: steps | 3 بالضبط (الرسم مبني عليها)، تُرتَّب | |
+| home: featured | المنتجات من `featured_position` عبر `/products` | |
+| home: notes | قسم مستقل، رسائله من `card_notes` | |
+| home: atelier | | `image` |
+| home: occasions، type_band، brand | | |
+| about: story | الفقرات عناصر `section_items`، من 1 إلى 6 | `image` |
+| about: values | 3 بالضبط، بدون ترتيب | صورة لكل قيمة |
+| catalog: hero | | `image` و`image_mobile` |
+| contact: intro | | `image` |
 
-اللوحة لا تنشئ ولا تحذف أقساماً. تغيّر المحتوى والترتيب (الرئيسية) والإظهار.
+اللوحة لا تنشئ ولا تحذف أقساماً. تغيّر المحتوى والترتيب (ضمن الصفحة) والإظهار.
+
+**قواعد المرحلة 7ب** (قرارات المالك 2026-12-27):
+
+- **الأقسام ذات العدد الثابت:** الإضافة والحذف 409 (`fixed_items`)، وإخفاء أحد عناصرها 422، وترتيب التعليقين والقيم 409 (`fixed_order`).
+- **الشريط المتحرك وفقرات "عن أورا":** إخفاء أو حذف آخر عنصر ظاهر 409 (`last_visible`)، وتجاوز الحد 409 (`item_limit`).
+- **إخفاء الصفحات:** مسموح فقط لـ`about` و`contact` و`privacy` و`terms` و`returns` (غيرها 422). الصفحة المخفية: `/pages/{key}` يرجع 404، ورابطها يخرج من الهيدر والفوتر، و`page_titles` يرجّع الظاهرة فقط. الأزرار المؤدية لها تُخفى بالواجهة (7د). صفحات السياسات تبدأ مخفية بدون محتوى.
+- **المتغيرات بالنصوص:** ‏`{free_delivery}` هو الوحيد المسموح، ويُحفظ نصاً عادياً وتملؤه الواجهة (7د). أي قوس معقوف آخر 422.
+- **عنوان الفوتر:** ‏`/site.hero_title` من قسم الهيرو؛ يرجع `null` إذا أُخفي القسم أو فُرّغ العنوان، فتستعمل الواجهة نصها المدمج.
+- **الصور:** ‏`art` و`icon` والتعليقات `null` حتى تُرفع. ‏`mobile_image` يرجع صورة الموبايل، وإن لم تُرفع فالرئيسية.
+- **`title` و`seo_title`:** ‏`title` عنوان الصفحة الكبير، و`seo_title` (أو `title`) عنوان التبويب.
+- **المناسبة التي لها رسائل بطاقات** لا تُحذف (409).
+
+البيانات الأولية: `backend/database/data/pages.json`، يولّدها `generate.mjs` حرفياً من قواميس الواجهة، ويقارنها `frontend/src/content/seed.test.ts`.
 
 ### 1.4 الطلبات
 
@@ -137,7 +154,7 @@
 |---|---|---|
 | GET `/api/v1/site` | الإعدادات العامة، الهوية، القوائم، عناوين الصفحات، وصف الفوتر (Issue #17 يصير `/api/v1/settings` ضمنها وكمسار مستقل) | عام |
 | GET `/api/v1/settings` | التواصل وحد التوصيل | عام |
-| GET `/api/v1/home` | أقسام الرئيسية بترتيبها، المشاهد، المختارات، المناسبات، رسائل البطاقات | عام |
+| GET `/api/v1/home` | أقسام الرئيسية بترتيبها، المشاهد، رسائل البطاقات (المختارات من `/products` والمناسبات من `/occasions`) | عام |
 | GET `/api/v1/products?occasion=` | المنتجات الظاهرة | عام |
 | GET `/api/v1/occasions` | المناسبات مع عدد المنتجات | عام |
 | GET `/api/v1/builder` | التغليف، القطع، تصاميم البطاقة | عام |
@@ -283,7 +300,7 @@ new → confirmed → preparing → out_for_delivery → delivered
 | card-notes، menu-links، contact-topics، delivery-areas | كلها | admin |
 | hero-scenes | قائمة، عرض، تعديل، ترتيب، صور. **لا إنشاء ولا حذف** | admin |
 | pages | قائمة، عرض، تعديل، صورة | admin |
-| sections | قائمة، عرض، تعديل، إظهار، ترتيب (الرئيسية) | admin |
+| sections | قائمة، عرض، تعديل، إظهار، ترتيب (ضمن الصفحة)، صور | admin |
 | sections/{id}/items | كلها ضمن حدود العدد | admin |
 | settings | GET وPUT + صور الهوية | admin |
 | orders | قائمة، عرض، تغيير حالة (الرجوع للخلف admin فقط)، إعادة إرسال الإشعار. **لا إنشاء ولا حذف** | admin وstaff |

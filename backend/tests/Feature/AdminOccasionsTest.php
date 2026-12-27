@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\AuditLog;
+use App\Models\CardNote;
 use App\Models\Occasion;
 use App\Services\ContentVersion;
 
@@ -86,6 +87,10 @@ it('keeps an occasion that still has boxes and soft deletes an empty one', funct
     $this->deleteJson('/api/v1/admin/occasions/'.occasion_('thank-you')->id, [], $admin)->assertConflict();
 
     $id = occasion_('new-baby')->id;
+    // The first card notes hold it too, without any box.
+    $this->deleteJson("/api/v1/admin/occasions/{$id}", [], $admin)->assertConflict();
+    CardNote::query()->where('occasion_id', $id)->delete();
+
     $this->deleteJson("/api/v1/admin/occasions/{$id}", [], $admin)->assertNoContent();
     $this->getJson("/api/v1/admin/occasions/{$id}", $admin)->assertNotFound();
     expect(Occasion::withTrashed()->find($id))->not->toBeNull();

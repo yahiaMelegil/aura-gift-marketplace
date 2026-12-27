@@ -2,16 +2,22 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BoxItemController;
+use App\Http\Controllers\Admin\CardNoteController;
 use App\Http\Controllers\Admin\CardStyleController;
+use App\Http\Controllers\Admin\HeroSceneController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuLinkController;
 use App\Http\Controllers\Admin\OccasionController;
 use App\Http\Controllers\Admin\PackagingController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SectionController;
+use App\Http\Controllers\Admin\SectionItemController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\BuilderController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\PublicContentCache;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +31,8 @@ Route::middleware(['throttle:public', PublicContentCache::class])->group(functio
     Route::get('/products', [CatalogController::class, 'products']);
     Route::get('/occasions', [CatalogController::class, 'occasions']);
     Route::get('/builder', BuilderController::class);
+    Route::get('/home', [HomeController::class, 'home']);
+    Route::get('/pages/{key}', [HomeController::class, 'page']);
 });
 
 Route::prefix('admin')->group(function () {
@@ -47,6 +55,39 @@ Route::prefix('admin')->group(function () {
         Route::put('/menu-links/{menuLink}', [MenuLinkController::class, 'update']);
         Route::delete('/menu-links/{menuLink}', [MenuLinkController::class, 'destroy']);
         Route::patch('/menu-links/{menuLink}/visibility', [MenuLinkController::class, 'visibility']);
+
+        Route::get('/card-notes', [CardNoteController::class, 'index']);
+        Route::post('/card-notes', [CardNoteController::class, 'store']);
+        Route::put('/card-notes/reorder', [CardNoteController::class, 'reorder']);
+        Route::get('/card-notes/{cardNote}', [CardNoteController::class, 'show'])->whereNumber('cardNote');
+        Route::put('/card-notes/{cardNote}', [CardNoteController::class, 'update'])->whereNumber('cardNote');
+        Route::delete('/card-notes/{cardNote}', [CardNoteController::class, 'destroy'])->whereNumber('cardNote');
+        Route::patch('/card-notes/{cardNote}/visibility', [CardNoteController::class, 'visibility'])->whereNumber('cardNote');
+
+        Route::get('/hero-scenes', [HeroSceneController::class, 'index']);
+        Route::put('/hero-scenes/reorder', [HeroSceneController::class, 'reorder']);
+        Route::get('/hero-scenes/{heroScene}', [HeroSceneController::class, 'show'])->whereNumber('heroScene');
+        Route::put('/hero-scenes/{heroScene}', [HeroSceneController::class, 'update'])->whereNumber('heroScene');
+        Route::post('/hero-scenes/{heroScene}/media/{collection}', [HeroSceneController::class, 'upload'])->whereNumber('heroScene')->where('collection', 'art|icon');
+
+        Route::get('/pages', [PageController::class, 'index']);
+        Route::get('/pages/{page}', [PageController::class, 'show'])->whereNumber('page');
+        Route::put('/pages/{page}', [PageController::class, 'update'])->whereNumber('page');
+        Route::post('/pages/{page}/media/{collection}', [PageController::class, 'upload'])->whereNumber('page')->where('collection', 'og');
+
+        Route::get('/sections', [SectionController::class, 'index']);
+        Route::put('/sections/reorder', [SectionController::class, 'reorder']);
+        Route::get('/sections/{section}', [SectionController::class, 'show'])->whereNumber('section');
+        Route::put('/sections/{section}', [SectionController::class, 'update'])->whereNumber('section');
+        Route::patch('/sections/{section}/visibility', [SectionController::class, 'visibility'])->whereNumber('section');
+        Route::post('/sections/{section}/media/{collection}', [SectionController::class, 'upload'])->whereNumber('section')->where('collection', 'image|image_mobile');
+
+        Route::get('/sections/{section}/items', [SectionItemController::class, 'index'])->whereNumber('section');
+        Route::post('/sections/{section}/items', [SectionItemController::class, 'store'])->whereNumber('section');
+        Route::put('/sections/{section}/items/reorder', [SectionItemController::class, 'reorder'])->whereNumber('section');
+        Route::put('/sections/{section}/items/{id}', [SectionItemController::class, 'update'])->whereNumber(['section', 'id']);
+        Route::delete('/sections/{section}/items/{id}', [SectionItemController::class, 'destroy'])->whereNumber(['section', 'id']);
+        Route::post('/sections/{section}/items/{id}/media/image', [SectionItemController::class, 'upload'])->whereNumber(['section', 'id']);
 
         Route::get('/occasions', [OccasionController::class, 'index']);
         Route::post('/occasions', [OccasionController::class, 'store']);
