@@ -1,16 +1,16 @@
-import { cardStyles } from '../../data/builder'
 import type { BuilderState } from '../../hooks/useBuilder'
 import { useI18n } from '../../i18n/context'
 import { MAX_MESSAGE, MAX_NAME } from '../../lib/builder'
-import { cardPaperImage, IMAGE_SIZES } from '../../lib/builderAssets'
+import { IMAGE_SIZES } from '../../lib/builderAssets'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
 import { CardPreview } from './CardPreview'
+import { OptionPicture } from './OptionPicture'
 import { StepHeading } from './StepHeading'
 
 export function CardStep({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
-  const { draft, edit } = builder
+  const { catalog, draft, edit } = builder
 
   return (
     <div className="grid gap-8 md:grid-cols-2 md:gap-6">
@@ -19,7 +19,7 @@ export function CardStep({ builder }: { builder: BuilderState }) {
         <fieldset className="mt-6">
           <legend className="mb-3 text-sm text-muted-foreground">{t.build.cardStyle}</legend>
           <div className="grid grid-cols-3 gap-2">
-            {cardStyles.map((option) => {
+            {catalog.cardStyles.map((option) => {
               const selected = option.id === draft.styleId
               return (
                 <label
@@ -39,9 +39,8 @@ export function CardStep({ builder }: { builder: BuilderState }) {
                     onChange={() => edit({ styleId: option.id })}
                     className="sr-only"
                   />
-                  <img
-                    src={cardPaperImage(option.id)}
-                    alt=""
+                  <OptionPicture
+                    src={option.paper}
                     width={IMAGE_SIZES.cardPaper.width}
                     height={IMAGE_SIZES.cardPaper.height}
                     className="aspect-[3/2] w-full rounded-md object-cover"

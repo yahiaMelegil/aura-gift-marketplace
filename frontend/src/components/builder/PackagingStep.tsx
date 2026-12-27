@@ -1,25 +1,26 @@
 import { useState } from 'react'
 import type { BuilderState } from '../../hooks/useBuilder'
-import { boxItems, packagings } from '../../data/builder'
+import type { Packaging } from '../../content/builderContent'
 import { useI18n } from '../../i18n/context'
 import { trimToCapacity } from '../../lib/builder'
-import { IMAGE_SIZES, packagingThumb } from '../../lib/builderAssets'
+import { IMAGE_SIZES } from '../../lib/builderAssets'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
 import { plural } from '../../lib/plural'
 import { Dialog } from '../ui/Dialog'
+import { OptionPicture } from './OptionPicture'
 import { StepHeading } from './StepHeading'
 
 /** Four pictured options, one choice. Native radios give the arrow-key behaviour for free. */
 export function PackagingStep({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
   // A smaller box waiting for a yes. It is kept while the dialog leaves, so the words do not vanish.
-  const [asked, setAsked] = useState<(typeof packagings)[number] | null>(null)
+  const [asked, setAsked] = useState<Packaging | null>(null)
   const [asking, setAsking] = useState(false)
   const pieces = (count: number) => plural(t.cart.pieces, count, formatNumber(count, lang), lang)
   const removed = asked ? trimToCapacity(builder.draft.order, asked.capacity).removed : {}
 
-  const choose = (option: (typeof packagings)[number]) => {
+  const choose = (option: Packaging) => {
     if (builder.used <= option.capacity) return builder.choosePackaging(option.id)
     setAsked(option)
     setAsking(true)
@@ -33,7 +34,7 @@ export function PackagingStep({ builder }: { builder: BuilderState }) {
         aria-label={t.build.headings[0]}
         className="mt-6 grid grid-cols-2 gap-3 sm:gap-4"
       >
-        {packagings.map((option) => {
+        {builder.catalog.packagings.map((option) => {
           const selected = option.id === builder.draft.pkgId
           return (
             <label
@@ -53,9 +54,8 @@ export function PackagingStep({ builder }: { builder: BuilderState }) {
                 onChange={() => choose(option)}
                 className="sr-only"
               />
-              <img
-                src={packagingThumb(option.id)}
-                alt=""
+              <OptionPicture
+                src={option.thumb}
                 width={IMAGE_SIZES.packagingThumb.width}
                 height={IMAGE_SIZES.packagingThumb.height}
                 className="aspect-[3/2] w-full rounded-md object-cover"
@@ -111,7 +111,7 @@ export function PackagingStep({ builder }: { builder: BuilderState }) {
             .replace('%used', pieces(builder.used))}
         </p>
         <ul className="mt-2 text-foreground">
-          {boxItems
+          {builder.catalog.items
             .filter((item) => removed[item.id])
             .map((item) => (
               <li key={item.id} className="flex justify-between gap-4">

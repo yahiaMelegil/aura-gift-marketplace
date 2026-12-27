@@ -1,5 +1,5 @@
 import type { Bi } from '../data/catalog'
-import { boxItems, cardStyles, packagings } from '../data/builder'
+import { builtInBuilder, type BuilderCatalog } from '../content/builderContent'
 
 export const BUILDER_KEY = 'aura.builder.v1'
 export const STEP_COUNT = 4
@@ -31,32 +31,34 @@ export const emptyDraft = (): BuilderDraft => ({
   pkgId: null,
   quantities: {},
   order: [],
-  styleId: cardStyles[0].id,
+  styleId: builtInBuilder.cardStyles[0].id,
   to: '',
   from: '',
   message: '',
   addedLineId: null,
 })
 
-export function summarize(draft: BuilderDraft) {
-  const pkg = packagings.find((option) => option.id === draft.pkgId) ?? null
-  const style = cardStyles.find((option) => option.id === draft.styleId) ?? cardStyles[0]
-  const items = boxItems
+export function summarize(draft: BuilderDraft, catalog = builtInBuilder) {
+  const pkg = catalog.packagings.find((option) => option.id === draft.pkgId) ?? null
+  const style =
+    catalog.cardStyles.find((option) => option.id === draft.styleId) ?? catalog.cardStyles[0]
+  const items = catalog.items
     .filter((item) => draft.quantities[item.id] > 0)
     .map((item) => ({ ...item, qty: draft.quantities[item.id] }))
-  const used = items.reduce((sum, item) => sum + item.qty, 0)
+  const pieces = items.reduce((sum, item) => sum + item.qty, 0)
+  const used = pieces
   const capacity = pkg?.capacity ?? 0
   const total =
     (pkg?.price ?? 0) + items.reduce((sum, item) => sum + item.price * item.qty, 0) + style.price
   // A box is finished only when it is filled exactly.
   const full = !!pkg && used === capacity
   const remaining = Math.max(capacity - used, 0)
-  return { pkg, style, items, used, capacity, remaining, full, total }
+  return { pkg, style, items, pieces, used, capacity, remaining, full, total }
 }
 
 /** A step opens only when the choices before it are made: the card and the review need a full box. */
-export function canOpenStep(draft: BuilderDraft, step: number) {
-  const { pkg, full } = summarize(draft)
+export function canOpenStep(draft: BuilderDraft, step: number, catalog = builtInBuilder) {
+  const { pkg, full } = summarize(draft, catalog)
   if (step === 0) return true
   if (!pkg) return false
   return step === 1 || full
@@ -100,22 +102,40 @@ export function parseDraft(value: unknown): BuilderDraft {
     Number.isInteger(draft.step) &&
     draft.step >= 0 &&
     draft.step < STEP_COUNT &&
-    (draft.pkgId === null || packagings.some((option) => option.id === draft.pkgId)) &&
-    cardStyles.some((option) => option.id === draft.styleId) &&
+    (draft.pkgId === null || typeof draft.pkgId === 'string') &&
+    typeof draft.styleId === 'string' &&
     !!draft.quantities &&
     typeof draft.quantities === 'object' &&
-    Object.entries(draft.quantities).every(
-      ([id, qty]) => boxItems.some((item) => item.id === id) && Number.isInteger(qty) && qty > 0,
-    ) &&
+    Object.values(draft.quantities).every((qty) => Number.isInteger(qty) && qty > 0 && qty <= 99) &&
     isText(draft.to, MAX_NAME) &&
     isText(draft.from, MAX_NAME) &&
     isText(draft.message, MAX_MESSAGE) &&
     (draft.addedLineId === null || typeof draft.addedLineId === 'string')
   if (!valid) throw new Error('draft')
-  const restored = { ...draft, order: pieceOrder(draft.order, draft.quantities) }
-  const { pkg, used, capacity, full } = summarize(restored)
-  if (used > capacity || (restored.step > 0 && !pkg)) throw new Error('draft')
-  // Saved before a box had to be full: it opens at the contents, with nothing lost.
-  if (restored.step > 1 && !full) return { ...restored, step: 1 }
-  return restored
+  return { ...draft, order: pieceOrder(draft.order, draft.quantities) }
+}
+
+/**
+ * The draft as it can be built from what is offered now. What is hidden, sold out or no longer fits is left
+ * out (`dropped`), and the step goes back to where a choice is missing. The stored draft is not touched.
+ */
+export function fitDraft(stored: BuilderDraft, catalog: BuilderCatalog) {
+  const offered = new Set(catalog.items.filter((item) => item.available).map((item) => item.id))
+  const pkg = catalog.packagings.find((option) => option.id === stored.pkgId)
+  const style = catalog.cardStyles.find((option) => option.id === stored.styleId)
+  const listed = stored.order.filter((id) => offered.has(id))
+  const { order, quantities } = pkg
+    ? trimToCapacity(listed, pkg.capacity)
+    : { order: listed, quantities: count(listed) }
+  const dropped = order.length < stored.order.length || (stored.pkgId !== null && !pkg) || !style
+  const draft: BuilderDraft = {
+    ...stored,
+    pkgId: pkg?.id ?? null,
+    styleId: style?.id ?? catalog.cardStyles[0].id,
+    order,
+    quantities,
+  }
+  if (!pkg) draft.step = 0
+  else if (draft.step > 1 && !summarize(draft, catalog).full) draft.step = 1
+  return { draft, dropped }
 }

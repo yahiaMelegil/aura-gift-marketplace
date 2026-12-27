@@ -3,11 +3,12 @@ import type { CSSProperties } from 'react'
 import type { BuilderState } from '../../hooks/useBuilder'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useI18n } from '../../i18n/context'
-import { cardPaperImage, IMAGE_SIZES, packagingImage } from '../../lib/builderAssets'
+import { IMAGE_SIZES } from '../../lib/builderAssets'
 import { formatNumber } from '../../lib/format'
 import { Ribbon } from '../brand/Ribbon'
 import { CardText } from './CardText'
 import { ItemList } from './ItemList'
+import { OptionPicture } from './OptionPicture'
 
 /** The packaging step shows the big box picture here, the other steps show the list and the small card. */
 function PackagingPreview({ builder }: { builder: BuilderState }) {
@@ -22,9 +23,9 @@ function PackagingPreview({ builder }: { builder: BuilderState }) {
       </div>
       <div className="col-start-2 row-span-2 row-start-1 lg:mt-4">
         {pkg ? (
-          <img
+          <OptionPicture
             key={pkg.id}
-            src={packagingImage(pkg.id)}
+            src={pkg.image}
             alt={pkg.name[lang]}
             width={IMAGE_SIZES.packagingPreview.width}
             height={IMAGE_SIZES.packagingPreview.height}
@@ -51,7 +52,7 @@ function PackagingPreview({ builder }: { builder: BuilderState }) {
 
 function SummaryList({ builder }: { builder: BuilderState }) {
   const { lang, t } = useI18n()
-  const { pkg, style, items, used, draft } = builder
+  const { pkg, style, items, pieces, draft } = builder
   const none = <span className="text-muted-foreground/70">{t.build.none}</span>
   const hasText = !!(draft.to.trim() || draft.message.trim() || draft.from.trim())
 
@@ -64,9 +65,9 @@ function SummaryList({ builder }: { builder: BuilderState }) {
         </div>
         <div>
           <dt className="text-muted-foreground">
-            {t.build.items} {used > 0 && `(${formatNumber(used, lang)})`}
+            {t.build.items} {pieces > 0 && `(${formatNumber(pieces, lang)})`}
           </dt>
-          <dd className="mt-1">{used > 0 ? <ItemList items={items} /> : none}</dd>
+          <dd className="mt-1">{pieces > 0 ? <ItemList items={items} /> : none}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">{t.build.card}</dt>
@@ -81,7 +82,7 @@ function SummaryList({ builder }: { builder: BuilderState }) {
         style={
           {
             '--card-ink': style.fg,
-            background: `${style.bg} url(${cardPaperImage(style.id)}) center / cover`,
+            background: style.paper ? `${style.bg} url(${style.paper}) center / cover` : style.bg,
           } as CSSProperties
         }
       >

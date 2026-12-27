@@ -21,8 +21,8 @@ globalThis.fetch = vi.fn(() => new Promise<Response>(() => {}))
 
 afterEach(() => {
   cleanup()
-  for (const key of ['site', 'products', 'occasions']) {
+  for (const key of ['site', 'products', 'occasions', 'builder']) {
     queryClient.removeQueries({ queryKey: [key] })
-    localStorage.removeItem(`aura.${key}.v1`)
+    localStorage.removeItem(`aura.${key === 'builder' ? 'builder-options' : key}.v1`)
   }
 })

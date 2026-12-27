@@ -1,8 +1,9 @@
 import { Gift, Minus, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { builtInBuilder } from '../../content/builderContent'
+import { useBuilderCatalog } from '../../hooks/useBuilderCatalog'
 import { useI18n } from '../../i18n/context'
 import type { CustomBox } from '../../lib/builder'
-import { assetIds, packagingImage, packagingThumb } from '../../lib/builderAssets'
 import { MAX_QTY, removeCartLine, setCartQty, type CartLine } from '../../lib/cart'
 import { catalogPictures } from '../../lib/catalogAssets'
 import { cn } from '../../lib/cn'
@@ -12,46 +13,66 @@ import { BoxDetails } from './BoxDetails'
 const stepper =
   'flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 hover:bg-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-ring active:scale-90 disabled:cursor-not-allowed disabled:opacity-35'
 
-/** Picture of the line, or a plain gift mark when the file is missing. */
-function LinePicture({ line, box }: { line: CartLine; box?: CustomBox }) {
+const frame = 'relative aspect-[3/2] w-full overflow-hidden rounded-sm bg-muted'
+const cover = 'absolute inset-0 h-full w-full object-cover'
+
+const NoPicture = () => (
+  <div className="absolute inset-0 flex items-center justify-center bg-primary">
+    <Gift className="h-8 w-8 text-secondary" aria-hidden="true" />
+  </div>
+)
+
+/** The packaging of a custom box: as offered now, or as kept with the line. */
+function BoxPicture({ line, box }: { line: CartLine; box: CustomBox }) {
   const [broken, setBroken] = useState(false)
-  const packagingId = box?.packaging.id
-  const known = !!packagingId && assetIds.packaging.includes(packagingId)
+  const byId = (option: { id: string }) => option.id === box.packaging.id
+  const pkg = useBuilderCatalog().packagings.find(byId) ?? builtInBuilder.packagings.find(byId)
+  const kept = line.image && /^https?:/.test(line.image) ? line.image : undefined
+  const image = pkg?.image || kept
+
+  return (
+    <div className={frame}>
+      {!broken && image ? (
+        <picture>
+          {pkg?.thumb && <source media="(max-width: 639px)" srcSet={pkg.thumb} />}
+          <img
+            src={image}
+            alt=""
+            width={768}
+            height={512}
+            decoding="async"
+            onError={() => setBroken(true)}
+            className={cover}
+          />
+        </picture>
+      ) : (
+        <NoPicture />
+      )}
+    </div>
+  )
+}
+
+/** Picture of a ready-made box, or a plain gift mark when the file is missing. */
+function LinePicture({ line }: { line: CartLine }) {
+  const [broken, setBroken] = useState(false)
   // An uploaded picture is a full address; the site's own are found by the box's slug.
   const uploaded = line.image && /^https?:/.test(line.image) ? line.image : undefined
   const compact = uploaded ?? catalogPictures(line.id)?.compact ?? line.image
 
   return (
-    <div className="relative aspect-[3/2] w-full overflow-hidden rounded-sm bg-muted">
-      {!broken && (box ? known : !!compact) ? (
-        box ? (
-          <picture>
-            <source media="(max-width: 639px)" srcSet={packagingThumb(packagingId!)} />
-            <img
-              src={packagingImage(packagingId!)}
-              alt=""
-              width={768}
-              height={512}
-              decoding="async"
-              onError={() => setBroken(true)}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          </picture>
-        ) : (
-          <img
-            src={compact}
-            alt=""
-            width={480}
-            height={360}
-            decoding="async"
-            onError={() => setBroken(true)}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )
+    <div className={frame}>
+      {!broken && compact ? (
+        <img
+          src={compact}
+          alt=""
+          width={480}
+          height={360}
+          decoding="async"
+          onError={() => setBroken(true)}
+          className={cover}
+        />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-primary">
-          <Gift className="h-8 w-8 text-secondary" aria-hidden="true" />
-        </div>
+        <NoPicture />
       )}
     </div>
   )
@@ -90,7 +111,7 @@ export function CartLineCard({
   return (
     <li className="rounded-[0.35rem] border border-border/80 bg-card p-4 sm:p-5">
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-5">
-        <LinePicture line={line} box={box} />
+        {box ? <BoxPicture line={line} box={box} /> : <LinePicture line={line} />}
         <div className="flex min-w-0 flex-col gap-3 sm:min-h-[9.5rem]">
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
             <div className="min-w-0">

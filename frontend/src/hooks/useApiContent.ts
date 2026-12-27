@@ -51,12 +51,10 @@ async function fetchContent(name: string, signal: AbortSignal): Promise<unknown>
   return data
 }
 
-/**
- * The `data` of a public endpoint: what was remembered at once (undefined on a first visit), then the answer.
- * The caller reads it and falls back to the built-in content.
- */
-export function useApiContent(name: 'site' | 'products' | 'occasions'): unknown {
-  const { data } = useQuery(
+type Name = 'site' | 'products' | 'occasions' | 'builder'
+
+function useContent(name: Name) {
+  return useQuery(
     {
       queryKey: [name],
       queryFn: ({ signal }) => fetchContent(name, signal),
@@ -70,5 +68,12 @@ export function useApiContent(name: 'site' | 'products' | 'occasions'): unknown 
     // Named here so a component also works outside a provider (tests).
     queryClient,
   )
-  return data
+}
+
+/**
+ * The `data` of a public endpoint: what was remembered at once (undefined on a first visit), then the answer.
+ * The caller reads it and falls back to the built-in content.
+ */
+export function useApiContent(name: Name): unknown {
+  return useContent(name).data
 }
