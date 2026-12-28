@@ -21,9 +21,11 @@ globalThis.fetch = vi.fn(() => new Promise<Response>(() => {}))
 
 afterEach(() => {
   cleanup()
-  for (const key of ['site', 'products', 'occasions', 'builder']) {
+  const pages = ['home', 'catalog', 'builder', 'about', 'contact'].map((page) => `pages/${page}`)
+  for (const key of ['site', 'products', 'occasions', 'builder', 'home', ...pages]) {
     queryClient.removeQueries({ queryKey: [key] })
-    localStorage.removeItem(`aura.${key === 'builder' ? 'builder-options' : key}.v1`)
-    localStorage.removeItem(`aura.${key === 'builder' ? 'builder-options' : key}.v1.at`)
+    const store = `aura.${key === 'builder' ? 'builder-options' : key.replace('/', '-')}.v1`
+    localStorage.removeItem(store)
+    localStorage.removeItem(`${store}.at`)
   }
 })

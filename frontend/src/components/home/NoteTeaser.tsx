@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useInView } from '../../hooks/useInView'
 import { useOccasions } from '../../hooks/useOccasions'
+import { useHomeContent } from '../../hooks/usePageContent'
 import { REDUCED_MOTION, useMediaQuery } from '../../hooks/useMediaQuery'
 import { useI18n } from '../../i18n/context'
 import { OccasionChip } from '../catalog/OccasionChip'
@@ -31,15 +32,26 @@ export function NoteTeaser() {
   const [hidden, setHidden] = useState(() => document.hidden)
 
   // Notes are written for some occasions (by slug); the chips are those of them the home page lists.
-  const sets = t.home.note.sets
+  const home = useHomeContent()
+  const words = home.sections.find((section) => section.key === 'notes')
+  const sets: Record<string, Note[]> = {}
+  for (const note of home.notes)
+    (sets[note.occasion] ??= []).push({
+      to: note.to[lang],
+      text: note.text[lang],
+      from: note.from[lang],
+    })
+  const cta = words?.cta?.[lang]
   const chips = occasions
     .filter((occasion) => occasion.showOnHome && Object.hasOwn(sets, occasion.slug))
     .map((occasion) => ({ key: occasion.slug, label: occasion.name[lang] }))
   const keys = chips.length ? chips.map((chip) => chip.key) : Object.keys(sets)
-  const sequence = keys.flatMap((key) =>
-    sets[key as keyof typeof sets].map((note) => ({ key, note })),
-  )
-  const current = sequence[pos % sequence.length]
+  const sequence = keys.flatMap((key) => sets[key].map((note) => ({ key, note })))
+  // With no note at all nothing is drawn (below, after the hooks).
+  const current = sequence[pos % sequence.length] ?? {
+    key: '',
+    note: { to: '', text: '', from: '' },
+  }
 
   // The note that is leaving stays beside the new one for the length of its fade.
   const [shown, setShown] = useState({ pos, note: current.note })
@@ -66,7 +78,10 @@ export function NoteTeaser() {
   const running = !reduced && !hidden && inView
   useEffect(() => {
     if (!running) return
-    const timer = window.setTimeout(() => setPos((value) => (value + 1) % sequence.length), NOTE_MS)
+    const timer = window.setTimeout(
+      () => setPos((value) => (value + 1) % (sequence.length || 1)),
+      NOTE_MS,
+    )
     return () => window.clearTimeout(timer)
   }, [running, pos, sequence.length])
 
@@ -75,18 +90,20 @@ export function NoteTeaser() {
     setPos(sequence.findIndex((item) => item.key === key))
   }
 
+  if (!words || !sequence.length) return null
+
   return (
     <section ref={root} className="note-teaser" aria-labelledby="note-title">
       <div className="note-copy">
-        <p className="eyebrow eyebrow-line">{t.home.note.eyebrow}</p>
+        {words.eyebrow && <p className="eyebrow eyebrow-line">{words.eyebrow[lang]}</p>}
         <h3
           id="note-title"
           className="font-display mt-4 text-3xl leading-tight font-bold text-primary lg:text-[2.375rem]"
         >
-          {t.home.note.title}
+          {words.title?.[lang]}
         </h3>
         <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
-          {t.home.note.lead}
+          {words.body?.[lang]}
         </p>
 
         <fieldset className="mt-5 min-h-[6.5rem] border-0 p-0">
@@ -105,10 +122,12 @@ export function NoteTeaser() {
           </div>
         </fieldset>
 
-        <Link to={`/${lang}/build-your-box`} className="btn btn-primary mt-6">
-          {t.home.note.start}
-          <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-        </Link>
+        {cta && (
+          <Link to={`/${lang}/build-your-box`} className="btn btn-primary mt-6">
+            {cta}
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       <div className="note-stack">

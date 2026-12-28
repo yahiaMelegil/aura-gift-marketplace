@@ -1,5 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router'
+import type { Section } from '../../content/pageContent'
+import { usePageHidden } from '../../hooks/usePageContent'
 import { useInView } from '../../hooks/useInView'
 import { useI18n } from '../../i18n/context'
 import { SectionHeading } from '../brand/SectionHeading'
@@ -7,8 +9,10 @@ import { Magnetic } from '../motion/Magnetic'
 import { Reveal } from '../motion/Reveal'
 import { Spotlight } from '../motion/Spotlight'
 
-export function BrandPanel() {
-  const { lang, t } = useI18n()
+export function BrandPanel({ section }: { section: Section }) {
+  const { lang } = useI18n()
+  const contactHidden = usePageHidden('contact')
+  const cta = !contactHidden && section.cta?.[lang]
   const root = useRef<HTMLElement>(null)
   useInView(root)
 
@@ -27,17 +31,21 @@ export function BrandPanel() {
           <SectionHeading
             dark
             className="relative"
-            eyebrow={t.home.brandEyebrow}
-            title={t.home.brandTitle}
+            eyebrow={section.eyebrow?.[lang]}
+            title={section.title?.[lang]}
           />
-          <p className="relative mt-6 max-w-lg leading-relaxed text-sidebar-foreground/80">
-            {t.home.brandBody}
-          </p>
-          <Magnetic className="relative mt-10">
-            <Link to={`/${lang}/contact`} className="btn btn-gold">
-              {t.nav.contact}
-            </Link>
-          </Magnetic>
+          {section.body && (
+            <p className="relative mt-6 max-w-lg leading-relaxed text-sidebar-foreground/80">
+              {section.body[lang]}
+            </p>
+          )}
+          {cta && (
+            <Magnetic className="relative mt-10">
+              <Link to={`/${lang}/contact`} className="btn btn-gold">
+                {cta}
+              </Link>
+            </Magnetic>
+          )}
         </Spotlight>
       </Reveal>
     </section>

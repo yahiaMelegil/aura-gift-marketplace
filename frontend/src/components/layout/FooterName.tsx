@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n/context'
  */
 export function FooterName() {
   const { lang, t } = useI18n()
-  const { platformName, footerLead } = useSiteContent()
+  const { platformName, footerLead, heroTitle } = useSiteContent()
 
   return (
     <div className="footer-name">
@@ -29,7 +29,7 @@ export function FooterName() {
         {platformName.ar}
       </p>
       <p className="footer-slogan" lang={lang}>
-        <span>{t.hero.heading}</span>
+        <span>{heroTitle?.[lang] ?? t.hero.heading}</span>
       </p>
       <p className="footer-lead">{footerLead?.[lang] ?? t.footer.lead}</p>
     </div>

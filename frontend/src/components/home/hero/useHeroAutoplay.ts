@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react'
-import { HERO_OCCASIONS, type HeroOccasion } from '../../../data/heroOccasions'
+import type { HeroOccasion } from '../../../data/heroOccasions'
 
 /** Time each occasion stays, from the end of the previous move. */
 export const AUTOPLAY_MS = 3000
@@ -13,10 +13,12 @@ export const AUTOPLAY_MS = 3000
  */
 export function useHeroAutoplay({
   host,
+  order,
   selected,
   select,
   allowed,
 }: {
+  order: HeroOccasion[]
   host: RefObject<HTMLElement | null>
   selected: HeroOccasion
   select: (occasion: HeroOccasion) => void
@@ -65,12 +67,14 @@ export function useHeroAutoplay({
     if (!paused) setRound((n) => n + 1)
   }
 
+  // A string, so that reading the content again does not restart the wait.
+  const key = order.join(' ')
   useEffect(() => {
     if (!running) return
     const timer = window.setTimeout(() => {
-      const next = (HERO_OCCASIONS.indexOf(selected) + 1) % HERO_OCCASIONS.length
-      select(HERO_OCCASIONS[next])
+      const slugs = key.split(' ') as HeroOccasion[]
+      select(slugs[(slugs.indexOf(selected) + 1) % slugs.length])
     }, AUTOPLAY_MS)
     return () => window.clearTimeout(timer)
-  }, [running, selected, select, round])
+  }, [running, selected, select, round, key])
 }

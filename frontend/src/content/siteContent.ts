@@ -26,6 +26,10 @@ export interface SiteContent {
   /** Null: the line from the dictionary. */
   footerLead: Bi | null
   contact: SiteSettings
+  /** The tab titles of the shown pages. Null: not known, so every page is shown. */
+  pageTitles: Record<string, Bi> | null
+  /** The home hero's heading, which the footer repeats. Null: the dictionary's. */
+  heroTitle: Bi | null
   rates: Rates
   header: ContentLink[]
   footer: ContentLink[]
@@ -51,6 +55,8 @@ export function builtInContent(): SiteContent {
     platformName: { ar: 'أورا', en: 'AURA' },
     footerLead: null,
     contact: siteSettings,
+    pageTitles: null,
+    heroTitle: null,
     rates: DEFAULT_RATES,
     header: builtIn(['home', 'gift-boxes', 'build-your-box', 'about', 'contact']),
     footer: builtIn(['gift-boxes', 'build-your-box', 'about', 'contact']),
@@ -81,6 +87,14 @@ function links(value: unknown, fallback: ContentLink[]): ContentLink[] {
   })
 }
 
+function titles(value: unknown): Record<string, Bi> | null {
+  const entries = Object.entries(object(value)).flatMap(([key, title]) => {
+    const read = both(title)
+    return read ? [[key, read] as const] : []
+  })
+  return entries.length ? Object.fromEntries(entries) : null
+}
+
 /** Reads the `data` of GET /site field by field: anything odd keeps its built-in value. */
 export function readContent(data: unknown): SiteContent {
   const base = builtInContent()
@@ -101,6 +115,8 @@ export function readContent(data: unknown): SiteContent {
       fee: money(settings.default_delivery_fee_agorot, base.rates.fee),
       freeFrom: money(settings.free_delivery_threshold_agorot, base.rates.freeFrom),
     },
+    pageTitles: titles(site.page_titles),
+    heroTitle: both(site.hero_title),
     header: links(menus.header, base.header),
     footer: links(menus.footer, base.footer),
     logo: image(site.logo),

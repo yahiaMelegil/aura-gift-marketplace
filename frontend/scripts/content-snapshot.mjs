@@ -7,7 +7,7 @@
 import { gzipSync } from 'node:zlib'
 
 /** Raise it when the shape of the snapshot changes. The app has the same number (src/content/snapshot.ts). */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 export const SNAPSHOT_ID = 'aura-content'
 const TIMEOUT_MS = 10_000
 const BUDGET_KB = 12
@@ -24,12 +24,23 @@ const SHAPES = {
     Array.isArray(data.packagings) &&
     Array.isArray(data.items) &&
     Array.isArray(data.card_styles),
+  home: (data) => isObject(data) && Array.isArray(data.sections),
 }
 const ENDPOINTS = Object.keys(SHAPES)
+const PAGES = ['home', 'catalog', 'builder', 'about', 'contact']
+const isPage = (data) => isObject(data) && Array.isArray(data.sections)
+
+/** The pages /site says are shown. A hidden one answers 404, so it is not asked for. */
+function pagesOf(site) {
+  const titles = site?.page_titles
+  return PAGES.filter((name) => !isObject(titles) || name in titles).map((name) => `pages/${name}`)
+}
 
 function checkData(data) {
   for (const name of ENDPOINTS)
     if (!SHAPES[name](data?.[name])) throw new Error(`${name}: unexpected shape`)
+  for (const name of pagesOf(data.site))
+    if (!isPage(data[name])) throw new Error(`${name}: unexpected shape`)
 }
 
 async function get(fetcher, url, accept, timeoutMs) {
@@ -45,17 +56,16 @@ async function get(fetcher, url, accept, timeoutMs) {
 async function fromApi(apiUrl, fetcher, timeoutMs) {
   if (!apiUrl) throw new Error('no API address (VITE_API_URL)')
   const base = apiUrl.replace(/\/+$/, '')
-  const answers = await Promise.all(
-    ENDPOINTS.map(async (name) => {
-      try {
-        const response = await get(fetcher, `${base}/${name}`, 'application/json', timeoutMs)
-        return [name, (await response.json()).data]
-      } catch (error) {
-        throw new Error(`${name}: ${error.message}`, { cause: error })
-      }
-    }),
-  )
-  const data = Object.fromEntries(answers)
+  const answer = async (name) => {
+    try {
+      const response = await get(fetcher, `${base}/${name}`, 'application/json', timeoutMs)
+      return [name, (await response.json()).data]
+    } catch (error) {
+      throw new Error(`${name}: ${error.message}`, { cause: error })
+    }
+  }
+  const data = Object.fromEntries(await Promise.all(ENDPOINTS.map(answer)))
+  Object.assign(data, Object.fromEntries(await Promise.all(pagesOf(data.site).map(answer))))
   checkData(data)
   return { schema_version: SCHEMA_VERSION, generated_at: new Date().toISOString(), data }
 }

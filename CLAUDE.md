@@ -433,5 +433,14 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   edit only, and the server refuses reordering their items too (422). `{free_delivery}` is explained and previewed.
   Refusals show the server's Arabic reason in one dialog (older screens: Issue #154). The public site does not read
   this content yet. Stage 7d (Issue #156) is not done until the placeholder is filled in every text (Issue #155).
+- Public pages from the admin panel, stage 7d (Issues #156, #155): the home page and the catalog, builder, about and
+  contact headings read `GET /home` and `/pages/{key}` (`content/pageContent.ts`), built-in content first. An answer is
+  believed as it is: a null text is not drawn, a missing section is hidden, sections follow its order. Note cards share
+  the featured band only when they follow it. A hidden page (`page_titles` of `/site`) shows not found at its address
+  and its buttons go. `{free_delivery}` is filled once, in `useApiContent`, so it works in every API text. An uploaded
+  section picture is described (its alt, else the section's title) and the catalog one is not mirrored in English. The
+  build snapshot (`schema_version` 2) also carries `/home` and the shown pages. A new scene order does not move the
+  scene already shown; the next visit starts with the new first one. Legal pages have no design yet (Issue #158), and
+  section pictures have no description field yet (Issue #159).
 
 Phase 1 pages are complete.

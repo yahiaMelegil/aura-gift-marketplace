@@ -235,7 +235,7 @@ export const en: Dictionary = {
     marquee: [
       'Wrapped by hand',
       'Handwritten cards',
-      'Free shipping from 500 ₪',
+      'Free shipping from {free_delivery}',
       'Every detail chosen by AURA',
     ],
     stepsEyebrow: 'How a gift is made',

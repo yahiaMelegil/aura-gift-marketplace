@@ -31,6 +31,12 @@ const data: Snapshot['data'] = {
   products: [],
   occasions: [],
   builder: { packagings: [], items: [], card_styles: [] },
+  home: { sections: [] },
+  'pages/home': { sections: [] },
+  'pages/catalog': { sections: [] },
+  'pages/builder': { sections: [] },
+  'pages/about': { sections: [] },
+  'pages/contact': { sections: [] },
 }
 const snapshot = (patch: Partial<Snapshot> = {}): Snapshot => ({
   schema_version: SCHEMA_VERSION,
@@ -40,7 +46,7 @@ const snapshot = (patch: Partial<Snapshot> = {}): Snapshot => ({
 })
 
 const api = (url: string) =>
-  new Response(JSON.stringify({ data: data[url.split('/').pop() as keyof Snapshot['data']] }))
+  new Response(JSON.stringify({ data: data[url.slice(API.length + 1) as keyof Snapshot['data']] }))
 
 /** A server where the API and the published page behave as said. */
 const server = (answers: { api?: (url: string) => Response; page?: () => Response }) =>
@@ -61,6 +67,20 @@ describe('the chain: API, published snapshot, built-in content', () => {
     expect(taken).toMatchObject({ schema_version: SCHEMA_VERSION, data })
     expect(Date.parse(taken!.generated_at)).toBeGreaterThan(Date.parse('2026-06-01'))
     expect(log.join()).toContain(`generated_at ${taken!.generated_at}`)
+  })
+
+  it('does not ask for a hidden page', async () => {
+    const site = { settings: {}, page_titles: { home: {}, catalog: {}, builder: {}, contact: {} } }
+    const fetcher = server({
+      api: (url) =>
+        url.endsWith('/site') ? new Response(JSON.stringify({ data: site })) : api(url),
+    })
+
+    const { snapshot: taken } = await take(fetcher)
+
+    expect(fetcher.mock.calls.map(([url]) => url)).not.toContain(`${API}/pages/about`)
+    expect(taken!.data).toHaveProperty(['pages/contact'])
+    expect(taken!.data).not.toHaveProperty(['pages/about'])
   })
 
   it.each([

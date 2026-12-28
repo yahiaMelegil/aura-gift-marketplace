@@ -4,6 +4,7 @@ import { render } from '@testing-library/react'
 import { createMemoryRouter, useParams } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { Hero } from '../components/home/hero/Hero'
+import { builtInHome } from '../content/pageContent'
 import { I18nProvider } from '../i18n/I18nProvider'
 
 /**
@@ -14,7 +15,7 @@ function HeroAlone() {
   const { lang } = useParams()
   return (
     <I18nProvider lang={lang === 'ar' ? 'ar' : 'en'}>
-      <Hero />
+      <Hero section={builtInHome().sections[0]} />
     </I18nProvider>
   )
 }

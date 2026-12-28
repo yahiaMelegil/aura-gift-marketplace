@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
+import type { Section } from '../../content/pageContent'
 import { useAfterFirstRender } from '../../hooks/useAfterFirstRender'
 import { useProducts } from '../../hooks/useProducts'
 import { useI18n } from '../../i18n/context'
@@ -15,8 +16,16 @@ const PLACEMENT = [
   'sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-sm lg:col-span-3 lg:max-w-none',
 ]
 
-export function FeaturedBoxes() {
-  const { lang, t } = useI18n()
+export function FeaturedBoxes({
+  section,
+  withNotes,
+}: {
+  section: Section
+  /** The note cards follow this section, and share its band. */
+  withNotes: boolean
+}) {
+  const { lang } = useI18n()
+  const cta = section.cta?.[lang]
   // Below the fold: kept out of the first render, which draws the hero.
   const ready = useAfterFirstRender()
   const featured = useProducts()
@@ -28,16 +37,18 @@ export function FeaturedBoxes() {
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <Reveal>
           <SectionHeading
-            eyebrow={t.home.featuredEyebrow}
-            title={t.home.featuredTitle}
+            eyebrow={section.eyebrow?.[lang]}
+            title={section.title?.[lang]}
             action={
-              <Link
-                to={`/${lang}/gift-boxes`}
-                className="inline-flex min-h-11 items-center gap-3 border-b border-primary/60 font-medium text-primary transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-              >
-                {t.home.viewAll}
-                <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
-              </Link>
+              cta && (
+                <Link
+                  to={`/${lang}/gift-boxes`}
+                  className="inline-flex min-h-11 items-center gap-3 border-b border-primary/60 font-medium text-primary transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                >
+                  {cta}
+                  <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+                </Link>
+              )
             }
           />
         </Reveal>
@@ -56,9 +67,11 @@ export function FeaturedBoxes() {
                 />
               ))}
         </div>
-        <Reveal className="mt-20 md:mt-28">
-          <NoteTeaser />
-        </Reveal>
+        {withNotes && (
+          <Reveal className="mt-20 md:mt-28">
+            <NoteTeaser />
+          </Reveal>
+        )}
       </div>
     </section>
   )

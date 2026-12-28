@@ -154,6 +154,7 @@ export const SECTIONS: Record<string, SectionSpecification> = {
         label: labels.widePicture,
         min: [1440, 720],
         builtIn: '/images/catalog/hero/gift-boxes-hero.webp',
+        hint: notes.notMirrored,
       },
       {
         name: 'image_mobile',

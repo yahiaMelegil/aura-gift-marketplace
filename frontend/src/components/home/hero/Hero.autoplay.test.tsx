@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { queryClient } from '../../../app/queryClient'
 import { clearHeroImageCache } from '../../../lib/heroImages'
 import { renderHeroAt } from '../../../test/renderHero'
 import { ringDistance, TRAVEL } from './useCarousel'
@@ -168,6 +169,8 @@ describe('hero automatic switching', () => {
     const timers = vi.getTimerCount()
 
     cleanup()
+    // The content queries keep their own timers for dropping what they cached; they are not the hero's.
+    queryClient.clear()
     expect(vi.getTimerCount()).toBeLessThan(timers)
     // Nothing is left that could switch a hero that is no longer there.
     await wait(AUTOPLAY_MS * 3)

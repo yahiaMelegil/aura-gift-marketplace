@@ -1,24 +1,47 @@
-import { useDocumentTitle } from '../app/useDocumentTitle'
+import { NotFoundPage } from '../app/lazyPages'
+import { useDocumentHead } from '../app/useDocumentHead'
 import { Ribbon } from '../components/brand/Ribbon'
 import { ContactForm } from '../components/contact/ContactForm'
 import { ContactList } from '../components/layout/ContactList'
+import { usePageContent, usePageHidden } from '../hooks/usePageContent'
 import { useSiteSettings } from '../hooks/useSiteSettings'
 import { useI18n } from '../i18n/context'
+import { cn } from '../lib/cn'
 
 const ART = '/images/pages/contact'
 
 export function ContactPage() {
-  const { t } = useI18n()
+  return usePageHidden('contact') ? <NotFoundPage /> : <Contact />
+}
+
+function Contact() {
+  const { lang, t } = useI18n()
+  const page = usePageContent('contact')
+  const intro = page.sections.find((section) => section.key === 'intro')
+  const picture = intro?.image
   const hasDetails = Object.values(useSiteSettings()).some(Boolean)
-  useDocumentTitle(`${t.contact.pageTitle} | ${t.brand}`)
+  useDocumentHead('contact', t.contact.pageTitle)
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-5 pt-8 pb-16 md:px-10 lg:grid-cols-2 lg:pt-10">
+    <div
+      className={cn(
+        'mx-auto grid gap-8 px-5 pt-8 pb-16 md:px-10 lg:pt-10',
+        intro ? 'max-w-7xl lg:grid-cols-2' : 'max-w-3xl',
+      )}
+    >
       <div>
-        <h1 className="font-display text-4xl leading-tight font-bold text-primary sm:text-5xl lg:text-6xl">
-          {t.contact.title}
-        </h1>
-        <p className="mt-3 mb-6 text-lg leading-relaxed text-muted-foreground">{t.contact.lead}</p>
+        {page.title && (
+          <h1 className="font-display text-4xl leading-tight font-bold text-primary sm:text-5xl lg:text-6xl">
+            {page.title[lang]}
+          </h1>
+        )}
+        {page.lead ? (
+          <p className="mt-3 mb-6 text-lg leading-relaxed text-muted-foreground">
+            {page.lead[lang]}
+          </p>
+        ) : (
+          <div className="mb-6" />
+        )}
         <ContactForm />
         {/* Details come from the site settings; the card is hidden while they are empty. */}
         {hasDetails && (
@@ -30,18 +53,28 @@ export function ContactPage() {
         )}
       </div>
       {/* On large screens the picture follows the height of the form column. */}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-auto">
-        <img
-          src={`${ART}/envelope.webp`}
-          srcSet={`${ART}/envelope-560.webp 560w, ${ART}/envelope.webp 1120w`}
-          sizes="(min-width: 1024px) 46vw, 100vw"
-          width={1120}
-          height={1120}
-          alt={t.contact.envelopeAlt}
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      </div>
+      {intro && (
+        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-auto">
+          <img
+            src={picture?.url ?? `${ART}/envelope.webp`}
+            srcSet={
+              picture
+                ? picture.variants.map((size) => `${size.url} ${size.width}w`).join(', ')
+                : `${ART}/envelope-560.webp 560w, ${ART}/envelope.webp 1120w`
+            }
+            sizes="(min-width: 1024px) 46vw, 100vw"
+            width={1120}
+            height={1120}
+            alt={
+              picture
+                ? (picture.alt?.[lang] ?? intro.title?.[lang] ?? t.contact.title)
+                : t.contact.envelopeAlt
+            }
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
+      )}
     </div>
   )
 }

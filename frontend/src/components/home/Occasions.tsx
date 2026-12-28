@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
+import type { Section } from '../../content/pageContent'
 import type { Occasion } from '../../data/catalog'
 import { useOccasions } from '../../hooks/useOccasions'
 import { useI18n } from '../../i18n/context'
@@ -7,14 +8,14 @@ import { formatNumber } from '../../lib/format'
 import { SectionHeading } from '../brand/SectionHeading'
 import { Reveal } from '../motion/Reveal'
 
-export function Occasions() {
-  const { t } = useI18n()
+export function Occasions({ section }: { section: Section }) {
+  const { lang } = useI18n()
   const rows = useOccasions().filter((occasion) => occasion.showOnHome)
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
       <Reveal>
-        <SectionHeading title={t.home.occasionsTitle} lead={t.home.occasionsLead} />
+        <SectionHeading title={section.title?.[lang]} lead={section.body?.[lang]} />
       </Reveal>
       <OccasionList rows={rows} />
     </section>

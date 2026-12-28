@@ -1,10 +1,10 @@
-import { useDocumentTitle } from '../app/useDocumentTitle'
+import { useDocumentHead } from '../app/useDocumentHead'
 import { Builder } from '../components/builder/Builder'
 import { useI18n } from '../i18n/context'
 
 export function BuildPage() {
   const { t } = useI18n()
-  useDocumentTitle(`${t.build.pageTitle} | ${t.brand}`)
+  useDocumentHead('builder', t.build.pageTitle)
 
   return <Builder />
 }
