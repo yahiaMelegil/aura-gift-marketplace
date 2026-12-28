@@ -58,8 +58,6 @@ type Options = {
   /** The scene the carousel should rest on. */
   index: number
   count: number
-  /** Names the scenes in their order. A new order is not a move: the scene in front stays put. */
-  ring: string
   reduced: boolean
   /** Width of the stage in px. */
   getWidth: () => number
@@ -75,7 +73,7 @@ type Options = {
  * The loop writes straight to the elements (via `apply`), never to React state, and stops at rest.
  */
 export function useCarousel(options: Options) {
-  const { host, index, count, reduced, ring } = options
+  const { host, index, count, reduced } = options
   const latest = useRef(options)
   useLayoutEffect(() => {
     latest.current = options
@@ -118,18 +116,6 @@ export function useCarousel(options: Options) {
     last.current = 0
     frame.current = requestAnimationFrame(tick)
   }
-
-  const drawn = useRef(ring)
-  useLayoutEffect(() => {
-    if (drawn.current === ring) return
-    drawn.current = ring
-    stop()
-    pos.current = index
-    target.current = index
-    vel.current = 0
-    latest.current.apply(index, false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ring])
 
   // A new target only changes the goal: the position and its speed carry on, so nothing jumps.
   useLayoutEffect(() => {

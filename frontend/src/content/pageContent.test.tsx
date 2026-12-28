@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it } from 'vitest'
+import { queryClient } from '../app/queryClient'
 import { routes } from '../app/routes'
 import { fillPlaceholders, formatAmount } from '../lib/placeholders'
 import { builtInHome, readHome, readPage } from './pageContent'
@@ -89,6 +90,29 @@ describe('the home page from the admin panel', () => {
     const headings = await screen.findAllByRole('heading', { level: 2 })
     expect(headings.slice(0, 2).map((h) => h.textContent)).toEqual(['Second', 'First'])
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['a changed one', [section('hero', { title: bi('New') })], 'New'],
+    ['its removal', [], null],
+  ])('keeps the hero it drew when the answer brings %s', async (_, changed, next) => {
+    const marquee = (words: string) => section('marquee', { items: [phrase(words)] })
+    home([section('hero', { title: bi('Old') }), marquee('Before')])
+    const first = open('/en')
+    await screen.findByRole('heading', { level: 1, name: 'Old' })
+
+    const answer = { sections: [...changed, marquee('After')], hero_scenes: [], card_notes: [] }
+    act(() => void queryClient.setQueryData(['home'], answer))
+
+    // The rest of the page follows the answer at once.
+    await screen.findAllByText('After')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Old')
+
+    // The next time the page is opened it has the new content.
+    first.unmount()
+    open('/en')
+    await screen.findAllByText('After')
+    expect(screen.queryByRole('heading', { level: 1 })?.textContent ?? null).toBe(next)
   })
 
   it.each([

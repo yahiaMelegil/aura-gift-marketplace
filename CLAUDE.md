@@ -439,8 +439,10 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   the featured band only when they follow it. A hidden page (`page_titles` of `/site`) shows not found at its address
   and its buttons go. `{free_delivery}` is filled once, in `useApiContent`, so it works in every API text. An uploaded
   section picture is described (its alt, else the section's title) and the catalog one is not mirrored in English. The
-  build snapshot (`schema_version` 2) also carries `/home` and the shown pages. A new scene order does not move the
-  scene already shown; the next visit starts with the new first one. Legal pages have no design yet (Issue #158), and
+  build snapshot (`schema_version` 2) also carries `/home` and the shown pages. Legal pages have no design yet (Issue #158), and
   section pictures have no description field yet (Issue #159).
+- Held hero (Issue #160): the home hero keeps the content and place it was first drawn with while the page is open
+  (the rest of the page follows the answer at once); the next visit to the page has the new content. A hidden or newly
+  shown hero also applies then.
 
 Phase 1 pages are complete.
