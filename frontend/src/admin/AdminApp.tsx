@@ -13,6 +13,10 @@ import { ADMIN_MARKER } from './marker'
 import { BuilderListPage } from './pages/BuilderListPage'
 import { BuilderPage } from './pages/BuilderPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { PagePage } from './pages/PagePage'
+import { PagesPage } from './pages/PagesPage'
+import { SectionItemPage } from './pages/SectionItemPage'
+import { SectionPage } from './pages/SectionPage'
 import { LoginPage } from './pages/LoginPage'
 import { MenuLinkPage } from './pages/MenuLinkPage'
 import { MenusPage } from './pages/MenusPage'
@@ -24,6 +28,7 @@ import { ProductPage } from './pages/ProductPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { BUILDER_KINDS, builderRoles } from './resources/builder'
+import { contentRoles } from './resources/content'
 import { menuRoles } from './resources/menuLink'
 import { occasionRoles } from './resources/occasion'
 import { productListRoles, productRoles } from './resources/product'
@@ -157,6 +162,19 @@ export default function AdminApp() {
                       <Route path=":id" element={<BuilderPage key={kind} kind={kind} />} />
                     </Route>
                   ))}
+                  <Route
+                    element={
+                      <RequireRole role={contentRoles}>
+                        <Outlet />
+                      </RequireRole>
+                    }
+                  >
+                    <Route path="pages" element={<PagesPage />} />
+                    <Route path="pages/:id" element={<PagePage />} />
+                    <Route path="sections/:sectionId" element={<SectionPage />} />
+                    <Route path="sections/:sectionId/items/new" element={<SectionItemPage />} />
+                    <Route path="sections/:sectionId/items/:itemId" element={<SectionItemPage />} />
+                  </Route>
                   <Route
                     path="menus"
                     element={
