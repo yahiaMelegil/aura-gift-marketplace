@@ -1,5 +1,8 @@
 import {
   Candy,
+  FileText,
+  Images,
+  MessageSquareHeart,
   Gift,
   LayoutDashboard,
   ListOrdered,
@@ -35,6 +38,9 @@ export const NAV: NavItem[] = [
   { to: '/admin/packagings', label: t.nav.packagings, icon: Package, roles: ['admin'] },
   { to: '/admin/box-items', label: t.nav.boxItems, icon: Candy, roles: ['admin'] },
   { to: '/admin/card-styles', label: t.nav.cardStyles, icon: Mail, roles: ['admin'] },
+  { to: '/admin/pages', label: t.nav.pages, icon: FileText, roles: ['admin'] },
+  { to: '/admin/hero-scenes', label: t.nav.heroScenes, icon: Images, roles: ['admin'] },
+  { to: '/admin/card-notes', label: t.nav.cardNotes, icon: MessageSquareHeart, roles: ['admin'] },
   { to: '/admin/menus', label: t.nav.menus, icon: ListOrdered, roles: ['admin'] },
   { to: '/admin/settings', label: t.nav.settings, icon: Settings, roles: ['admin'] },
 ]

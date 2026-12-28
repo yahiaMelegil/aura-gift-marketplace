@@ -144,3 +144,78 @@ export interface CardStyle extends BuilderRecord {
 }
 
 export type BuilderOption = Packaging | BoxItem | CardStyle
+
+export type PageKey =
+  'home' | 'catalog' | 'builder' | 'about' | 'contact' | 'privacy' | 'terms' | 'returns'
+
+export type Media = Record<string, MediaImage[]>
+
+export interface PageBlock {
+  type: 'heading' | 'paragraph' | 'list'
+  text: Bilingual
+}
+
+export interface PageRecord {
+  id: number
+  key: PageKey
+  title: Bilingual
+  lead: Bilingual | null
+  blocks: PageBlock[]
+  seo_title: Bilingual | null
+  seo_description: Bilingual | null
+  is_visible: boolean
+  media: Media
+  created_at: string
+  updated_at: string
+}
+
+export interface SectionRecord {
+  id: number
+  page_key: PageKey
+  key: string
+  eyebrow: Bilingual | null
+  title: Bilingual | null
+  body: Bilingual | null
+  cta_label: Bilingual | null
+  is_visible: boolean
+  min_items: number
+  max_items: number
+  media: Media
+  created_at: string
+  updated_at: string
+}
+
+export interface SectionItem {
+  id: number
+  title: Bilingual | null
+  text: Bilingual | null
+  is_visible: boolean
+  image: MediaImage | null
+}
+
+export interface HeroScene {
+  id: number
+  slug: string
+  label: Bilingual
+  message: Bilingual
+  alt: Bilingual
+  occasion_id: number | null
+  card_x: number
+  card_y: number
+  card_rotate: number
+  tint_color: string
+  media: Media
+  created_at: string
+  updated_at: string
+}
+
+export interface CardNote {
+  id: number
+  occasion_id: number
+  recipient: Bilingual
+  body: Bilingual
+  sender: Bilingual
+  is_visible: boolean
+  created_at: string
+  updated_at: string
+}

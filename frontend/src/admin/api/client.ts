@@ -35,6 +35,9 @@ export class ApiError extends Error {
   }
 }
 
+/** A 409 with one of these is a rule of the content, with the server's own reason; any other is a stale form. */
+export const RULE_CODES = ['last_visible', 'fixed_items', 'item_limit']
+
 /** The backend address is an environment setting (VITE_API_URL), never written in the code. */
 export function apiBase(): string {
   const url = import.meta.env.VITE_API_URL as string | undefined

@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The items of a section, within its count: a fixed section keeps them all shown; the others keep at least
+ * The items of a section, within its count: a fixed section keeps them all shown, in place; the others keep at least
  * one shown and no more than their maximum.
  */
 class SectionItemController extends ContentController
@@ -109,8 +109,8 @@ class SectionItemController extends ContentController
     {
         Gate::authorize('update', SectionItem::class);
 
-        if (! $section->rules()->reorderable) {
-            throw new ContentRule('fixed_order');
+        if ($section->rules()->isFixed()) {
+            throw ValidationException::withMessages(['ids' => __('admin.fields.item_order_fixed')]);
         }
 
         DB::transaction(function () use ($request, $section): void {

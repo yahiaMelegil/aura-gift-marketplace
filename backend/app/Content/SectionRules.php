@@ -16,13 +16,12 @@ final class SectionRules
         public readonly array $itemFields = [],
         public readonly int $minItems = 0,
         public readonly int $maxItems = 0,
-        public readonly bool $reorderable = true,
         public readonly array $images = [],
         public readonly array $itemImages = [],
         public readonly bool $cropsItemImages = true,
     ) {}
 
-    /** A fixed count: the layout is drawn for exactly this many, so none is added, removed or hidden. */
+    /** A fixed count: the layout is drawn for exactly this many, so none is added, removed, hidden or moved. */
     public function isFixed(): bool
     {
         return $this->maxItems > 0 && $this->minItems === $this->maxItems;

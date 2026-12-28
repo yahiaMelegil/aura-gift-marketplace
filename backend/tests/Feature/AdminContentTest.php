@@ -90,6 +90,16 @@ it('saves a page as plain blocks and refuses a stale form', function () {
     expect(AuditLog::query()->where('action', 'page.updated')->count())->toBe(1);
 });
 
+it('answers a page without blocks with an empty list, as the contract says', function () {
+    $admin = signIn(adminUser());
+    $page = pageOf('privacy');
+    expect($page->blocks)->toBeNull();
+
+    $this->getJson("/api/v1/admin/pages/{$page->id}", $admin)->assertOk()->assertJsonPath('data.blocks', []);
+    $page->forceFill(['is_visible' => true])->save();
+    $this->getJson('/api/v1/pages/privacy')->assertOk()->assertJsonPath('data.blocks', []);
+});
+
 it('refuses hiding an item of a fixed section', function () {
     $admin = signIn(adminUser());
 
@@ -138,13 +148,13 @@ it('adds up to the maximum and never changes a fixed count or order', function (
         ->assertConflict()->assertJsonPath('code', 'fixed_items');
     $this->deleteJson("/api/v1/admin/sections/{$steps->id}/items/{$step->id}", [], $admin)->assertConflict()->assertJsonPath('code', 'fixed_items');
 
-    $values = sectionOf('about', 'values');
-    $this->putJson("/api/v1/admin/sections/{$values->id}/items/reorder", ['ids' => $values->items()->pluck('id')->reverse()->values()], $admin)
-        ->assertConflict()->assertJsonPath('code', 'fixed_order');
-    // The three steps do change places.
-    $ids = $steps->items()->orderByDesc('sort_order')->pluck('id')->all();
-    $this->putJson("/api/v1/admin/sections/{$steps->id}/items/reorder", ['ids' => $ids], $admin)->assertNoContent();
-    $this->getJson("/api/v1/admin/sections/{$steps->id}/items", $admin)->assertJsonPath('data.*.id', $ids);
+    // A fixed count also keeps its places: the steps, the values and the hero captions cannot be moved.
+    foreach ([$steps, sectionOf('about', 'values'), sectionOf('home', 'hero')] as $fixed) {
+        $order = $fixed->items()->orderBy('sort_order')->pluck('id')->all();
+        $this->putJson("/api/v1/admin/sections/{$fixed->id}/items/reorder", ['ids' => array_reverse($order)], $admin)
+            ->assertUnprocessable()->assertJsonValidationErrors('ids');
+        expect($fixed->items()->orderBy('sort_order')->pluck('id')->all())->toBe($order);
+    }
 
     // An item of another section is not reachable through this one.
     $this->deleteJson("{$url}/{$step->id}", [], $admin)->assertNotFound();
