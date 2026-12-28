@@ -70,3 +70,18 @@ puts them in a render of their own (4591 ms in the same test), as the old loadin
 **Comparing pixels.** Headless Chromium draws the Arabic home and empty cart pages on a phone in one of two ways,
 also between two captures of one build. A difference of 1.2–1.6% there needs repeated captures before it means
 anything.
+
+## Stage 7d (2026-12-28): home and pages from the API
+
+`verify7d` (local production build, five alternating Lighthouse runs, medians), `/ar`, before → after:
+
+| | score | LCP ms | TBT ms |
+|---|---|---|---|
+| home, phone | 44 → 46 | 8292 → 8628 | 1210 → 1015 |
+| home, desktop | 80 → 75 | 2156 → 2382 | 158 → 230 |
+| build, phone | 68 → 75 | 5397 → 5270 | 366 → 196 |
+| gift boxes, phone | 79 → 76 | 4705 → 4650 | 124 → 254 |
+
+Runs vary a lot (home desktop LCP 1412 to 2569 after). The home page on a phone probably got a little slower
+(about 0.3 s of LCP): the document grew by 4 kB gzip (the snapshot is 6.5 kB) and `/home` and `/pages/home` are two
+more requests after load. To be looked at with Issue #139.

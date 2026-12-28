@@ -267,8 +267,8 @@ rebuilds after a content change) and whenever it cannot tell.
 
 ### Content snapshot
 
-Every production build puts the public content (`/site`, `/products`, `/occasions`, `/builder`) into `index.html`, so
-the first paint already shows it (`frontend/scripts/content-snapshot.mjs`). Each step is used only when the one before
+Every production build puts the public content (`/site`, `/products`, `/occasions`, `/builder`, `/home` and the shown
+`/pages/{key}`) into `index.html`, so the first paint already shows it (`frontend/scripts/content-snapshot.mjs`). Each step is used only when the one before
 fails, and none of them fails the build:
 
 1. The API at `VITE_API_URL` (`SNAPSHOT_API_URL` overrides it for the build alone).
