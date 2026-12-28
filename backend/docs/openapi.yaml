@@ -2911,9 +2911,6 @@ paths:
         "404":
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
-        "409":
-          description: "The order is fixed in this section (code `fixed_order`)"
-          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -2921,7 +2918,7 @@ paths:
           description: "Role not allowed"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "422":
-          description: "Validation failed"
+          description: "Validation failed, or the section has a fixed count: its items cannot be moved (error on `ids`)"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/admin/sections/{section}/items/{id}/media/image":
     post:
