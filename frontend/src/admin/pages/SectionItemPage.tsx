@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useWatch } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router'
-import { formatMoney } from '../../lib/format'
+import { formatAmount } from '../../lib/placeholders'
 import { ApiError } from '../api/client'
 import { createItem, getSection, listItems, saveItem, uploadItemImage } from '../api/content'
 import { deleteMedia, getSettings } from '../api/settings'
@@ -85,7 +85,7 @@ function Preview() {
     queryFn: ({ signal }) => getSettings(signal),
   })
   if (!text?.includes('{free_delivery}') || !settings.data) return null
-  const amount = formatMoney(settings.data.free_delivery_threshold_agorot / 100, 'ar')
+  const amount = formatAmount(settings.data.free_delivery_threshold_agorot / 100)
 
   return (
     <p className="rounded-xl border border-border bg-card p-4 text-sm">

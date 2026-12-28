@@ -1,9 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { queryClient } from '../app/queryClient'
 import { snapshotOf, type SnapshotName } from '../content/snapshot'
+import { DEFAULT_RATES } from '../lib/cart'
+import { fillPlaceholders } from '../lib/placeholders'
 
 /* The builder's options must not land on `aura.builder.v1`: that key holds the buyer's draft. */
-const storeOf = (name: string) => `aura.${name === 'builder' ? 'builder-options' : name}.v1`
+const storeOf = (name: string) =>
+  `aura.${name === 'builder' ? 'builder-options' : name.replace('/', '-')}.v1`
 
 /** The API's address. A production build without one simply shows the built-in content. */
 function apiUrl(): string {
@@ -70,12 +74,12 @@ async function fetchContent(name: string, signal: AbortSignal): Promise<unknown>
   return data
 }
 
-function useContent(name: SnapshotName) {
+function useContent(name: SnapshotName, wanted = true) {
   return useQuery(
     {
       queryKey: [name],
       queryFn: ({ signal }) => fetchContent(name, signal),
-      enabled: apiUrl() !== '',
+      enabled: wanted && apiUrl() !== '',
       initialData: () => firstContent(name),
       // What is shown first is then checked at once.
       initialDataUpdatedAt: 0,
@@ -87,13 +91,28 @@ function useContent(name: SnapshotName) {
   )
 }
 
+/** The free delivery amount of /site's `data`, for the texts that name it. */
+function freeFrom(site: unknown): number {
+  const settings = (site as { settings?: Record<string, unknown> } | null | undefined)?.settings
+  const agorot = settings?.free_delivery_threshold_agorot
+  return Number.isInteger(agorot) && (agorot as number) >= 0
+    ? (agorot as number) / 100
+    : DEFAULT_RATES.freeFrom
+}
+
+/** `{free_delivery}` is filled here, once, so that no text of any answer is ever drawn with it. */
+function useFilled(data: unknown): unknown {
+  const amount = freeFrom(useContent('site').data)
+  return useMemo(() => fillPlaceholders(data, amount), [data, amount])
+}
+
 /**
  * The `data` of a public endpoint: the build's snapshot or what was remembered at once, then the answer.
  * Undefined only when there is neither.
  * The caller reads it and falls back to the built-in content.
  */
-export function useApiContent(name: SnapshotName): unknown {
-  return useContent(name).data
+export function useApiContent(name: SnapshotName, wanted = true): unknown {
+  return useFilled(useContent(name, wanted).data)
 }
 
 /**
@@ -102,5 +121,6 @@ export function useApiContent(name: SnapshotName): unknown {
  */
 export function useFreshContent(name: SnapshotName): unknown {
   const { data, dataUpdatedAt } = useContent(name)
-  return dataUpdatedAt > 0 ? data : undefined
+  const filled = useFilled(data)
+  return dataUpdatedAt > 0 ? filled : undefined
 }
