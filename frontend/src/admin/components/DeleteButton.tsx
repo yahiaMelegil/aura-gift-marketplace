@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { ApiError } from '../api/client'
+import { ApiError, RULE_CODES } from '../api/client'
 import { t } from '../i18n'
 import { ConfirmDialog } from './ConfirmDialog'
 import { useToast } from './toastContext'
@@ -13,6 +13,7 @@ export function DeleteButton({
   onDelete,
   locked = false,
   describedBy,
+  onRefused,
 }: {
   name: string
   text: string
@@ -21,6 +22,8 @@ export function DeleteButton({
   onDelete: () => Promise<unknown>
   locked?: boolean
   describedBy?: string
+  /** Shows the reason in the shared dialog instead of a passing notice. */
+  onRefused?: (error: ApiError) => void
 }) {
   const toast = useToast()
   const [asking, setAsking] = useState(false)
@@ -32,8 +35,11 @@ export function DeleteButton({
       toast.success(t.records.deleted(name))
     } catch (error) {
       if (!(error instanceof ApiError)) return toast.error(t.errors.server)
-      // The last one on show has its own reason, written by the server.
-      toast.error(error.status === 409 && error.code !== 'last_visible' ? conflict : error.message)
+      if (onRefused) return onRefused(error)
+      // A rule of the content has its own reason, written by the server.
+      toast.error(
+        error.status === 409 && !RULE_CODES.includes(error.code) ? conflict : error.message,
+      )
     }
   }
 

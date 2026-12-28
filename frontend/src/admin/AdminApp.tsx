@@ -6,6 +6,7 @@ import { Outlet, Route, Routes } from 'react-router'
 import './admin.css'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth, RequireRole } from './auth/guards'
+import { RefusalProvider } from './components/Refusal'
 import { ToastProvider } from './components/Toast'
 import { AdminLayout } from './layout/AdminLayout'
 import { ADMIN_MARKER } from './marker'
@@ -65,123 +66,125 @@ export default function AdminApp() {
       <QueryClientProvider client={queries}>
         <ToastProvider>
           <AuthProvider>
-            <Routes>
-              <Route path="login" element={<LoginPage />} />
-              <Route
-                element={
-                  <RequireAuth>
-                    <AdminLayout />
-                  </RequireAuth>
-                }
-              >
-                <Route index element={<DashboardPage />} />
+            <RefusalProvider>
+              <Routes>
+                <Route path="login" element={<LoginPage />} />
                 <Route
-                  path="products"
                   element={
-                    <RequireRole role={productListRoles}>
-                      <ProductsPage />
-                    </RequireRole>
+                    <RequireAuth>
+                      <AdminLayout />
+                    </RequireAuth>
                   }
-                />
-                <Route
-                  path="products/order"
-                  element={
-                    <RequireRole role={productRoles}>
-                      <OrderPage entity="products" />
-                    </RequireRole>
-                  }
-                />
-                <Route
-                  path="products/new"
-                  element={
-                    <RequireRole role={productRoles}>
-                      <ProductPage />
-                    </RequireRole>
-                  }
-                />
-                <Route
-                  path="products/:id"
-                  element={
-                    <RequireRole role={productRoles}>
-                      <ProductPage />
-                    </RequireRole>
-                  }
-                />
-                <Route
-                  path="occasions"
-                  element={
-                    <RequireRole role={occasionRoles}>
-                      <OccasionsPage />
-                    </RequireRole>
-                  }
-                />
-                <Route
-                  path="occasions/order"
-                  element={
-                    <RequireRole role={occasionRoles}>
-                      <OrderPage key="occasions" entity="occasions" />
-                    </RequireRole>
-                  }
-                />
-                <Route
-                  path="occasions/new"
-                  element={
-                    <RequireRole role={occasionRoles}>
-                      <OccasionPage />
-                    </RequireRole>
-                  }
-                />
-                <Route
-                  path="occasions/:id"
-                  element={
-                    <RequireRole role={occasionRoles}>
-                      <OccasionPage />
-                    </RequireRole>
-                  }
-                />
-                {BUILDER_KINDS.map((kind) => (
+                >
+                  <Route index element={<DashboardPage />} />
                   <Route
-                    key={kind}
-                    path={kind}
+                    path="products"
                     element={
-                      <RequireRole role={builderRoles}>
-                        <Outlet />
+                      <RequireRole role={productListRoles}>
+                        <ProductsPage />
                       </RequireRole>
                     }
-                  >
-                    <Route index element={<BuilderListPage key={kind} kind={kind} />} />
-                    <Route path="order" element={<OrderPage key={kind} entity={kind} />} />
-                    <Route path="new" element={<BuilderPage key={kind} kind={kind} />} />
-                    <Route path=":id" element={<BuilderPage key={kind} kind={kind} />} />
-                  </Route>
-                ))}
-                <Route
-                  path="menus"
-                  element={
-                    <RequireRole role={menuRoles}>
-                      <MenusPage />
-                    </RequireRole>
-                  }
-                />
-                <Route
-                  path="menus/:id"
-                  element={
-                    <RequireRole role={menuRoles}>
-                      <MenuLinkPage />
-                    </RequireRole>
-                  }
-                />
-                <Route
-                  path="settings"
-                  element={
-                    <RequireRole role={settingsRoles}>
-                      <SettingsPage />
-                    </RequireRole>
-                  }
-                />
-                <Route path="*" element={<NotFoundPage />} />
-              </Route>
-            </Routes>
+                  />
+                  <Route
+                    path="products/order"
+                    element={
+                      <RequireRole role={productRoles}>
+                        <OrderPage entity="products" />
+                      </RequireRole>
+                    }
+                  />
+                  <Route
+                    path="products/new"
+                    element={
+                      <RequireRole role={productRoles}>
+                        <ProductPage />
+                      </RequireRole>
+                    }
+                  />
+                  <Route
+                    path="products/:id"
+                    element={
+                      <RequireRole role={productRoles}>
+                        <ProductPage />
+                      </RequireRole>
+                    }
+                  />
+                  <Route
+                    path="occasions"
+                    element={
+                      <RequireRole role={occasionRoles}>
+                        <OccasionsPage />
+                      </RequireRole>
+                    }
+                  />
+                  <Route
+                    path="occasions/order"
+                    element={
+                      <RequireRole role={occasionRoles}>
+                        <OrderPage key="occasions" entity="occasions" />
+                      </RequireRole>
+                    }
+                  />
+                  <Route
+                    path="occasions/new"
+                    element={
+                      <RequireRole role={occasionRoles}>
+                        <OccasionPage />
+                      </RequireRole>
+                    }
+                  />
+                  <Route
+                    path="occasions/:id"
+                    element={
+                      <RequireRole role={occasionRoles}>
+                        <OccasionPage />
+                      </RequireRole>
+                    }
+                  />
+                  {BUILDER_KINDS.map((kind) => (
+                    <Route
+                      key={kind}
+                      path={kind}
+                      element={
+                        <RequireRole role={builderRoles}>
+                          <Outlet />
+                        </RequireRole>
+                      }
+                    >
+                      <Route index element={<BuilderListPage key={kind} kind={kind} />} />
+                      <Route path="order" element={<OrderPage key={kind} entity={kind} />} />
+                      <Route path="new" element={<BuilderPage key={kind} kind={kind} />} />
+                      <Route path=":id" element={<BuilderPage key={kind} kind={kind} />} />
+                    </Route>
+                  ))}
+                  <Route
+                    path="menus"
+                    element={
+                      <RequireRole role={menuRoles}>
+                        <MenusPage />
+                      </RequireRole>
+                    }
+                  />
+                  <Route
+                    path="menus/:id"
+                    element={
+                      <RequireRole role={menuRoles}>
+                        <MenuLinkPage />
+                      </RequireRole>
+                    }
+                  />
+                  <Route
+                    path="settings"
+                    element={
+                      <RequireRole role={settingsRoles}>
+                        <SettingsPage />
+                      </RequireRole>
+                    }
+                  />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
+              </Routes>
+            </RefusalProvider>
           </AuthProvider>
         </ToastProvider>
       </QueryClientProvider>

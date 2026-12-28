@@ -9,7 +9,7 @@ import {
 } from 'react-hook-form'
 import { useBlocker } from 'react-router'
 import type { z } from 'zod'
-import { ApiError } from '../api/client'
+import { ApiError, RULE_CODES } from '../api/client'
 import { t } from '../i18n'
 import { ConfirmDialog } from './ConfirmDialog'
 import { useToast } from './toastContext'
@@ -23,12 +23,15 @@ export function ResourceForm<T extends FieldValues>({
   defaultValues,
   onSave,
   children,
+  onRefused,
 }: {
   schema: z.ZodType<T, T>
   defaultValues: T
   /** Returns the values as the server stored them. */
   onSave: (values: T) => Promise<T>
   children: ReactNode
+  /** Also shows a refused save in the shared dialog. */
+  onRefused?: (error: ApiError) => void
 }) {
   const toast = useToast()
   const [failure, setFailure] = useState<string | null>(null)
@@ -61,9 +64,11 @@ export function ResourceForm<T extends FieldValues>({
       toast.success(t.form.saved)
     } catch (error) {
       if (!(error instanceof ApiError)) return setFailure(t.errors.server)
+      onRefused?.(error)
       // A 409 is a form someone else has saved, unless the server gives its own reason.
-      if (error.status === 409 && error.code !== 'last_visible') {
-        return setFailure(t.errors.conflict)
+      if (error.status === 409 && !RULE_CODES.includes(error.code)) {
+        // With the shared window, both places say the same thing.
+        return setFailure(onRefused ? t.refusal.stale : t.errors.conflict)
       }
       const fields = Object.entries(error.errors)
       fields.forEach(([name, messages], index) =>

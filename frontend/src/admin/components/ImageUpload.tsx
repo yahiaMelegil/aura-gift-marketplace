@@ -24,6 +24,7 @@ export function ImageUpload({
   typeError = t.upload.type,
   onUpload,
   onRemove,
+  onRefused,
 }: {
   label: string
   /** The accepted formats and the smallest size. */
@@ -38,6 +39,8 @@ export function ImageUpload({
   typeError?: string
   onUpload: (file: File, onProgress: (percent: number) => void) => Promise<unknown>
   onRemove: (image: MediaImage) => Promise<unknown>
+  /** Also shows a refused upload in the shared dialog. */
+  onRefused?: (error: ApiError) => void
 }) {
   const id = useId()
   const toast = useToast()
@@ -66,8 +69,10 @@ export function ImageUpload({
       await onUpload(file, setProgress)
       toast.success(t.upload.done(label))
     } catch (failure) {
-      if (failure instanceof ApiError) setError(failure.errors.file?.[0] ?? failure.message)
-      else setError(t.errors.server)
+      if (failure instanceof ApiError) {
+        setError(failure.errors.file?.[0] ?? failure.message)
+        onRefused?.(failure)
+      } else setError(t.errors.server)
     } finally {
       setPreview(null)
       setProgress(null)

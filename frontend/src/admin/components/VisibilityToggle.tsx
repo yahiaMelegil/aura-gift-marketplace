@@ -13,6 +13,7 @@ export function VisibilityToggle({
   name = t.common.visibilityOf(label),
   locked = false,
   describedBy,
+  onRefused,
 }: {
   visible: boolean
   /** What is being shown or hidden, for screen readers. */
@@ -24,6 +25,8 @@ export function VisibilityToggle({
   /** It cannot be changed now; `describedBy` points at the reason. */
   locked?: boolean
   describedBy?: string
+  /** Shows the reason in the shared dialog instead of a passing notice. */
+  onRefused?: (error: ApiError) => void
 }) {
   const toast = useToast()
   const [pending, setPending] = useState<boolean | null>(null)
@@ -34,7 +37,8 @@ export function VisibilityToggle({
     try {
       await onChange(!shown)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t.errors.server)
+      if (onRefused && error instanceof ApiError) onRefused(error)
+      else toast.error(error instanceof ApiError ? error.message : t.errors.server)
     } finally {
       setPending(null)
     }
