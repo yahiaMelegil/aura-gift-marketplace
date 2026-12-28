@@ -148,7 +148,6 @@ export function HeroScene({
     host: stage,
     index,
     count,
-    ring: order.join(' '),
     reduced,
     getWidth: () => size.current.stage,
     apply,

@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { useDocumentHead } from '../app/useDocumentHead'
 import { AtelierSection } from '../components/home/AtelierSection'
 import { BrandPanel } from '../components/home/BrandPanel'
@@ -14,9 +14,25 @@ import type { Section } from '../content/pageContent'
 import { useHomeContent } from '../hooks/usePageContent'
 import { useI18n } from '../i18n/context'
 
+/**
+ * The hero is not swapped under the visitor: what was drawn first, or its absence, stays until the
+ * page is opened again, so nothing jumps and the largest paint is not counted a second time.
+ */
+function useHeldHero(sections: Section[]): Section[] {
+  const [held] = useState(() => {
+    const at = sections.findIndex((section) => section.key === 'hero')
+    return { at, hero: sections[at] }
+  })
+  const others = sections.filter((section) => section.key !== 'hero')
+  if (!held.hero) return others
+  return [...others.slice(0, held.at), held.hero, ...others.slice(held.at)]
+}
+
 export function HomePage() {
   const { lang, t } = useI18n()
-  const { sections, notes } = useHomeContent()
+  const content = useHomeContent()
+  const { notes } = content
+  const sections = useHeldHero(content.sections)
   useDocumentHead('home', t.home.title, { brand: false })
 
   /** In the admin panel's order; a hidden section is not in the list. */
