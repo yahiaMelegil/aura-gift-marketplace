@@ -53,11 +53,7 @@ describe.skipIf(!seed)('the backend’s first content', () => {
       none,
       [t.hero.sides.curate, t.hero.sides.message].map((text) => [none, text]),
     ])
-    expect(
-      section('home', 'marquee').items.map((item) =>
-        item.text[lang].replace('{free_delivery}', '500 ₪'),
-      ),
-    ).toEqual(t.home.marquee)
+    expect(section('home', 'marquee').items.map((item) => item.text[lang])).toEqual(t.home.marquee)
     expect(words('home', 'steps')).toEqual([
       t.home.stepsEyebrow,
       t.home.stepsTitle,

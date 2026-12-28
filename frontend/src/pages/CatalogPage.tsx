@@ -1,4 +1,4 @@
-import { useDocumentTitle } from '../app/useDocumentTitle'
+import { useDocumentHead } from '../app/useDocumentHead'
 import { CatalogGrid } from '../components/catalog/CatalogGrid'
 import { CatalogHero } from '../components/catalog/CatalogHero'
 import { useAfterFirstRender } from '../hooks/useAfterFirstRender'
@@ -12,7 +12,7 @@ export function CatalogPage() {
   const occasions = useOccasions()
   // The hero is drawn first, the cards in a render of their own.
   const ready = useAfterFirstRender()
-  useDocumentTitle(`${t.catalog.title} | ${t.brand}`)
+  useDocumentHead('catalog', t.catalog.title)
 
   return (
     <>

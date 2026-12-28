@@ -15,7 +15,7 @@ export function SectionHeading({
   className,
 }: {
   eyebrow?: string
-  title: string
+  title?: string
   lead?: string
   action?: ReactNode
   dark?: boolean
@@ -27,15 +27,17 @@ export function SectionHeading({
         {eyebrow && (
           <p className={cn('eyebrow eyebrow-line', dark && '!text-secondary')}>{eyebrow}</p>
         )}
-        <h2
-          className={cn(
-            'font-display text-3xl leading-tight font-bold md:text-5xl',
-            eyebrow && 'mt-4',
-            dark ? 'text-sidebar-foreground' : 'text-primary',
-          )}
-        >
-          {title}
-        </h2>
+        {title && (
+          <h2
+            className={cn(
+              'font-display text-3xl leading-tight font-bold md:text-5xl',
+              eyebrow && 'mt-4',
+              dark ? 'text-sidebar-foreground' : 'text-primary',
+            )}
+          >
+            {title}
+          </h2>
+        )}
         {lead && (
           <p
             className={cn(

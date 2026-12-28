@@ -1,4 +1,5 @@
-import { HERO_OCCASIONS, heroIcon, type HeroOccasion } from '../../../data/heroOccasions'
+import type { Scene } from '../../../content/pageContent'
+import { heroIcon, type HeroOccasion } from '../../../data/heroOccasions'
 import { useI18n } from '../../../i18n/context'
 import { delay } from '../../../lib/delay'
 
@@ -8,23 +9,26 @@ import { delay } from '../../../lib/delay'
  * click area.
  */
 export function OccasionPicker({
+  scenes,
   selected,
   onSelect,
   onIntent,
 }: {
+  scenes: Scene[]
   selected: HeroOccasion
   onSelect: (occasion: HeroOccasion) => void
   /** Called on hover, focus or press, so the picture can load before the choice is made. */
   onIntent: (occasion: HeroOccasion) => void
 }) {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
 
   return (
     <fieldset className="hero-picker">
       <legend className="sr-only">{t.hero.occasionLegend}</legend>
       <div className="hero-tags">
-        {HERO_OCCASIONS.map((occasion, index) => {
-          const label = t.hero.occasions[occasion].label
+        {scenes.map((scene, index) => {
+          const occasion = scene.slug
+          const label = scene.label[lang]
           return (
             <label
               key={occasion}
@@ -49,7 +53,7 @@ export function OccasionPicker({
                 <span className="hero-tag-body">
                   <img
                     className="hero-tag-icon"
-                    src={heroIcon(occasion)}
+                    src={scene.icon?.url ?? heroIcon(occasion)}
                     alt=""
                     aria-hidden="true"
                     width={96}

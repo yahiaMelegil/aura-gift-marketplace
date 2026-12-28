@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, RotateCcw, ShoppingBag } from 'lucide-rea
 import { Link } from 'react-router'
 import { useAfterFirstRender } from '../../hooks/useAfterFirstRender'
 import { useBuilder } from '../../hooks/useBuilder'
+import { usePageContent } from '../../hooks/usePageContent'
 import { useI18n } from '../../i18n/context'
 import { canOpenStep, STEP_COUNT } from '../../lib/builder'
 import { cn } from '../../lib/cn'
@@ -22,6 +23,7 @@ const STEPS = [PackagingStep, ItemsStep, CardStep, ReviewStep]
 export function Builder() {
   const { lang, t } = useI18n()
   const builder = useBuilder()
+  const page = usePageContent('builder')
   const { catalog, draft, dropped, failed, full, remaining, setStep, addBox, reset } = builder
   // The title and the steps are drawn first, the pictured choices in a render of their own.
   const ready = useAfterFirstRender()
@@ -45,9 +47,12 @@ export function Builder() {
 
   return (
     <div className="mx-auto max-w-7xl px-5 pt-8 pb-14 md:px-10 md:pt-10">
-      <h1 className="font-display text-4xl leading-tight font-bold text-primary sm:text-5xl md:text-6xl">
-        {t.build.title}
-      </h1>
+      {page.title && (
+        <h1 className="font-display text-4xl leading-tight font-bold text-primary sm:text-5xl md:text-6xl">
+          {page.title[lang]}
+        </h1>
+      )}
+      {page.lead && <p className="mt-3 text-lg leading-relaxed">{page.lead[lang]}</p>}
       <div className="mt-6 md:mt-8">
         <StepList builder={builder} />
       </div>

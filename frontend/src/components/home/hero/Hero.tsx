@@ -1,24 +1,34 @@
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { HERO_OCCASIONS } from '../../../data/heroOccasions'
+import type { Section } from '../../../content/pageContent'
+import type { HeroOccasion } from '../../../data/heroOccasions'
 import { FINE_POINTER, REDUCED_MOTION, useMediaQuery } from '../../../hooks/useMediaQuery'
 import { useI18n } from '../../../i18n/context'
 import { delay } from '../../../lib/delay'
+import { heroImage } from '../../../lib/heroImages'
+import { useHomeContent } from '../../../hooks/usePageContent'
 import { BrowseLink } from './BrowseLink'
 import { HeroScene } from './HeroScene'
 import { HeroSides } from './HeroSides'
 import { OccasionPicker } from './OccasionPicker'
 import { useHeroAutoplay } from './useHeroAutoplay'
 import { useHeroScene } from './useHeroScene'
+import { tintStyle } from './tint'
 
 /**
  * Home hero: a carousel of gift scenes, one per occasion. The endless motion (float, sheen) is
  * paused whenever the hero is off screen or the tab is hidden.
  */
-export function Hero() {
+export function Hero({ section: content }: { section: Section }) {
   const { lang, t } = useI18n()
-  const scene = useHeroScene()
+  const { scenes } = useHomeContent()
+  const order = scenes.map((each) => each.slug)
+  const artOf = (occasion: HeroOccasion) =>
+    heroImage(occasion, scenes.find((each) => each.slug === occasion)?.art)
+  const scene = useHeroScene(order[0], artOf)
+  const title = content.title?.[lang]
+  const body = content.body?.[lang]
   const reduced = useMediaQuery(REDUCED_MOTION)
   const finePointer = useMediaQuery(FINE_POINTER)
   const section = useRef<HTMLElement>(null)
@@ -26,6 +36,7 @@ export function Hero() {
   const [inView, setInView] = useState(true)
   useHeroAutoplay({
     host: section,
+    order,
     selected: scene.selected,
     select: scene.select,
     allowed: scene.ready && !reduced && inView,
@@ -61,27 +72,37 @@ export function Hero() {
       data-ready={scene.ready}
       data-live="true"
       data-draggable={!reduced}
-      aria-labelledby="hero-heading"
+      aria-labelledby={title ? 'hero-heading' : undefined}
       style={{ '--wait': `${Math.round(scene.wait)}ms` } as CSSProperties}
     >
       <div className="hero-bg pointer-events-none absolute inset-0" aria-hidden="true">
-        {HERO_OCCASIONS.map((occasion) => (
-          <span key={occasion} className="hero-tint" data-occasion={occasion} />
+        {scenes.map((each) => (
+          <span
+            key={each.slug}
+            className="hero-tint"
+            data-occasion={each.slug}
+            style={tintStyle(each.tint)}
+          />
         ))}
       </div>
       <div className="hero-frame">
         <div className="hero-head">
-          <h1 id="hero-heading" className="font-display hero-title text-primary">
-            <span className="mask-line">
-              <span style={delay(150)}>{t.hero.heading}</span>
-            </span>
-          </h1>
-          <p className="hero-fade hero-lead text-foreground/80" style={delay(450)}>
-            {t.hero.description}
-          </p>
+          {title && (
+            <h1 id="hero-heading" className="font-display hero-title text-primary">
+              <span className="mask-line">
+                <span style={delay(150)}>{title}</span>
+              </span>
+            </h1>
+          )}
+          {body && (
+            <p className="hero-fade hero-lead text-foreground/80" style={delay(450)}>
+              {body}
+            </p>
+          )}
         </div>
 
         <HeroScene
+          scenes={scenes}
           scene={scene}
           stage={section}
           tiltable={finePointer && !reduced}
@@ -89,6 +110,7 @@ export function Hero() {
         />
 
         <OccasionPicker
+          scenes={scenes}
           selected={scene.selected}
           onSelect={scene.select}
           onIntent={scene.prefetch}
@@ -106,7 +128,7 @@ export function Hero() {
           <BrowseLink delayMs={1500} />
         </div>
 
-        <HeroSides />
+        <HeroSides items={content.items} />
       </div>
     </section>
   )

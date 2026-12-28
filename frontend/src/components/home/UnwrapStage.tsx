@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { Section } from '../../content/pageContent'
 import { useInView } from '../../hooks/useInView'
 import { useI18n } from '../../i18n/context'
 import { cn } from '../../lib/cn'
@@ -8,8 +9,8 @@ import { Reveal } from '../motion/Reveal'
 import { BoxScene } from './BoxScene'
 
 /** The three-step story, told by a box that is assembled as you scroll. */
-export function UnwrapStage() {
-  const { lang, t } = useI18n()
+export function UnwrapStage({ section }: { section: Section }) {
+  const { lang } = useI18n()
   const [step, setStep] = useState(0)
   const root = useRef<HTMLElement>(null)
   useInView(root)
@@ -33,7 +34,7 @@ export function UnwrapStage() {
   return (
     <section ref={root} className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
       <Reveal>
-        <SectionHeading eyebrow={t.home.stepsEyebrow} title={t.home.stepsTitle} />
+        <SectionHeading eyebrow={section.eyebrow?.[lang]} title={section.title?.[lang]} />
       </Reveal>
       <div className="mt-10 grid gap-x-20 md:mt-16 md:grid-cols-2">
         <div className="sticky top-16 z-10 -mx-5 bg-background/90 px-5 py-3 backdrop-blur-md md:top-24 md:order-2 md:mx-0 md:self-start md:bg-transparent md:p-0 md:backdrop-blur-none">
@@ -47,9 +48,9 @@ export function UnwrapStage() {
             aria-hidden="true"
           />
           <ol>
-            {t.home.steps.map((item, index) => (
+            {section.items.map((item, index) => (
               <li
-                key={item.title}
+                key={index}
                 ref={(element) => {
                   items.current[index] = element
                 }}
@@ -67,10 +68,10 @@ export function UnwrapStage() {
                     {formatNumber(index + 1, lang, 2)}
                   </span>
                   <h3 className="font-display mt-6 text-3xl font-bold text-primary md:text-4xl">
-                    {item.title}
+                    {item.title?.[lang]}
                   </h3>
                   <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
-                    {item.text}
+                    {item.text?.[lang]}
                   </p>
                 </div>
               </li>

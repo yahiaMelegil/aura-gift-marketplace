@@ -1,10 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  DEFAULT_HERO_OCCASION,
-  isHeroOccasion,
-  type HeroOccasion,
-} from '../../../data/heroOccasions'
-import { preloadHeroImage } from '../../../lib/heroImages'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { isHeroOccasion, type HeroOccasion } from '../../../data/heroOccasions'
+import { preloadHeroImage, type HeroArtFiles } from '../../../lib/heroImages'
 
 const STORAGE_KEY = 'aura.hero.occasion'
 /** Longer than the slowest picture's own timeout, so the scene never waits for ever. */
@@ -12,12 +8,12 @@ const READY_TIMEOUT_MS = 5000
 /** After the curtain, long enough for the scene in front to be painted. */
 const REST_DELAY_MS = 300
 
-function readStored(): HeroOccasion {
+function readStored(fallback: HeroOccasion): HeroOccasion {
   try {
     const stored = sessionStorage.getItem(STORAGE_KEY)
-    return isHeroOccasion(stored) ? stored : DEFAULT_HERO_OCCASION
+    return isHeroOccasion(stored) ? stored : fallback
   } catch {
-    return DEFAULT_HERO_OCCASION
+    return fallback
   }
 }
 
@@ -34,8 +30,16 @@ function curtainWait() {
  * - The choice is highlighted at once; `stage` (what the carousel moves to) follows when that
  *   picture is decoded, and the newest choice always wins.
  */
-export function useHeroScene() {
-  const [selected, setSelected] = useState(readStored)
+export function useHeroScene(
+  /** The first scene of the admin panel's order is the default. */
+  initial: HeroOccasion,
+  artOf: (occasion: HeroOccasion) => HeroArtFiles,
+) {
+  const [selected, setSelected] = useState(() => readStored(initial))
+  const art = useRef(artOf)
+  useLayoutEffect(() => {
+    art.current = artOf
+  })
   const [stage, setStage] = useState<HeroOccasion>(selected)
   const [ready, setReady] = useState(false)
   const [wait, setWait] = useState(0)
@@ -54,7 +58,7 @@ export function useHeroScene() {
   useEffect(() => {
     let current = true
     // The scene in front is all the first paint needs; the others follow (see HeroScene).
-    void preloadHeroImage(first.current).then(() => current && markReady())
+    void preloadHeroImage(art.current(first.current)).then(() => current && markReady())
     const timer = window.setTimeout(markReady, READY_TIMEOUT_MS)
     return () => {
       current = false
@@ -76,12 +80,17 @@ export function useHeroScene() {
       // The choice just is not remembered.
     }
     const turn = ++newest.current
-    void preloadHeroImage(occasion).then(() => {
+    void preloadHeroImage(art.current(occasion)).then(() => {
       if (turn === newest.current) setStage(occasion)
     })
   }, [])
 
-  return { selected, stage, ready, rest, wait, select, prefetch: preloadHeroImage }
+  const prefetch = useCallback(
+    (occasion: HeroOccasion) => void preloadHeroImage(art.current(occasion)),
+    [],
+  )
+
+  return { selected, stage, ready, rest, wait, select, prefetch }
 }
 
 export type HeroScene = ReturnType<typeof useHeroScene>
