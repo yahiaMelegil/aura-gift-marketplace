@@ -428,5 +428,10 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   `src/content/seed.test.ts`. `/site` gained `hero_title` and real `page_titles`, and drops links to hidden pages. The
   public site does not read `/home` or pages yet: 7d must hide buttons that lead to a hidden page, fill
   `{free_delivery}`, and fall back to its own footer title when `hero_title` is null.
+- Admin content screens, stage 7c (Issue #153): `/admin/pages` (hiding for the five pages only, a block editor for the
+  legal ones), sections and their items, `/admin/hero-scenes` and `/admin/card-notes`. Sections with a fixed count are
+  edit only, and the server refuses reordering their items too (422). `{free_delivery}` is explained and previewed.
+  Refusals show the server's Arabic reason in one dialog (older screens: Issue #154). The public site does not read
+  this content yet. Stage 7d (Issue #156) is not done until the placeholder is filled in every text (Issue #155).
 
 Phase 1 pages are complete.
