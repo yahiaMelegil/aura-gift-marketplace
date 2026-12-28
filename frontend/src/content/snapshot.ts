@@ -4,10 +4,11 @@
  */
 import { object, text } from './read'
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 export const SNAPSHOT_ID = 'aura-content'
 
-export type SnapshotName = 'site' | 'products' | 'occasions' | 'builder'
+export type SnapshotName =
+  'site' | 'products' | 'occasions' | 'builder' | 'home' | `pages/${string}`
 
 /** One endpoint's `data` and when it was taken; undefined when the page carries no usable snapshot. */
 export function snapshotOf(name: SnapshotName): { data: unknown; takenAt: number } | undefined {

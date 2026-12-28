@@ -8,6 +8,9 @@ export interface Snapshot {
     products: unknown[]
     occasions: unknown[]
     builder: Record<string, unknown>
+    home: Record<string, unknown>
+    /** Every shown page: `pages/about` and the rest. */
+    [page: `pages/${string}`]: Record<string, unknown> | undefined
   }
 }
 type Fetcher = (url: string, init?: RequestInit) => Promise<Response>
