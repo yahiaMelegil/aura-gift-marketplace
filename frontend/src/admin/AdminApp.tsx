@@ -13,6 +13,9 @@ import { ADMIN_MARKER } from './marker'
 import { BuilderListPage } from './pages/BuilderListPage'
 import { BuilderPage } from './pages/BuilderPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { CardNotePage } from './pages/CardNotePage'
+import { CardNotesOrderPage } from './pages/CardNotesOrderPage'
+import { CardNotesPage } from './pages/CardNotesPage'
 import { HeroScenePage } from './pages/HeroScenePage'
 import { HeroScenesPage } from './pages/HeroScenesPage'
 import { PagePage } from './pages/PagePage'
@@ -178,6 +181,10 @@ export default function AdminApp() {
                     <Route path="sections/:sectionId/items/:itemId" element={<SectionItemPage />} />
                     <Route path="hero-scenes" element={<HeroScenesPage />} />
                     <Route path="hero-scenes/:id" element={<HeroScenePage />} />
+                    <Route path="card-notes" element={<CardNotesPage />} />
+                    <Route path="card-notes/order" element={<CardNotesOrderPage />} />
+                    <Route path="card-notes/new" element={<CardNotePage />} />
+                    <Route path="card-notes/:id" element={<CardNotePage />} />
                   </Route>
                   <Route
                     path="menus"
