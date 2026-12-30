@@ -448,5 +448,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   call them yet. Saved ready-made boxes keep their old price until stage 8c (Issue #165).
 - Guest orders and admin order endpoints, stage 8a-2 (Issue #164, backend only): see `backend/CLAUDE.md`. No screen
   uses them yet: the panel is stage 8b, the checkout 8c.
+- Order rate limits (Issue #168, owner's decision): typing mistakes no longer use up the 10 attempts; 3 orders per
+  phone and 10 per address in 10 minutes, 60 requests of any kind.
 
 Phase 1 pages are complete.
