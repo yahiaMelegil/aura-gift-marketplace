@@ -219,3 +219,19 @@ export interface CardNote {
   created_at: string
   updated_at: string
 }
+
+export interface DeliveryArea {
+  id: number
+  name: Bilingual
+  fee_agorot: number
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface DeliveryAreaInput {
+  name: Bilingual
+  fee_agorot: number
+  is_active: boolean
+  updated_at?: string
+}

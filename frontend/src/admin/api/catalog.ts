@@ -2,7 +2,7 @@ import type { BuilderEntity } from './builder'
 import { request, requestPage, upload } from './client'
 import type { MediaImage, Occasion, OccasionInput, Product, ProductInput } from './types'
 
-export type Entity = 'occasions' | 'products' | BuilderEntity
+export type Entity = 'occasions' | 'products' | 'delivery-areas' | BuilderEntity
 
 export interface ListQuery {
   page: number

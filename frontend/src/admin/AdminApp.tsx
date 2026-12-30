@@ -10,6 +10,8 @@ import { RefusalProvider } from './components/Refusal'
 import { ToastProvider } from './components/Toast'
 import { AdminLayout } from './layout/AdminLayout'
 import { ADMIN_MARKER } from './marker'
+import { AreaPage } from './pages/AreaPage'
+import { AreasPage } from './pages/AreasPage'
 import { BuilderListPage } from './pages/BuilderListPage'
 import { BuilderPage } from './pages/BuilderPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -35,6 +37,7 @@ import { SettingsPage } from './pages/SettingsPage'
 import { BUILDER_KINDS, builderRoles } from './resources/builder'
 import { contentRoles } from './resources/content'
 import { menuRoles } from './resources/menuLink'
+import { areaRoles } from './resources/deliveryArea'
 import { occasionRoles } from './resources/occasion'
 import { productListRoles, productRoles } from './resources/product'
 import { settingsRoles } from './resources/settings'
@@ -185,6 +188,21 @@ export default function AdminApp() {
                     <Route path="card-notes/order" element={<CardNotesOrderPage />} />
                     <Route path="card-notes/new" element={<CardNotePage />} />
                     <Route path="card-notes/:id" element={<CardNotePage />} />
+                  </Route>
+                  <Route
+                    element={
+                      <RequireRole role={areaRoles}>
+                        <Outlet />
+                      </RequireRole>
+                    }
+                  >
+                    <Route path="delivery-areas" element={<AreasPage />} />
+                    <Route
+                      path="delivery-areas/order"
+                      element={<OrderPage key="delivery-areas" entity="delivery-areas" />}
+                    />
+                    <Route path="delivery-areas/new" element={<AreaPage />} />
+                    <Route path="delivery-areas/:id" element={<AreaPage />} />
                   </Route>
                   <Route
                     path="menus"
