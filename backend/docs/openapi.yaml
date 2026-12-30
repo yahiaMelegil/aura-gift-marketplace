@@ -221,6 +221,9 @@ paths:
     post:
       tags: ["public"]
       summary: "Place a guest order, cash on delivery"
+      description: >-
+        Per address in 10 minutes: 10 attempts, of which at most 5 may make an order. Messages follow Accept-Language.
+        The year of the number, the delivery date and the panel's filters follow Asia/Hebron.
       operationId: "postOrders"
       security: []
       parameters:
@@ -250,8 +253,13 @@ paths:
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/OrderReceipt"}}
         "409":
-          description: "The total changed"
-          content: {"application/json": {"schema": {"$ref": "#/components/schemas/PriceChanged"}}}
+          description: "The total is not the expected one (price_changed, with the new quote), or the key was used for a different body (idempotency_conflict)"
+          content:
+            "application/json":
+              schema:
+                anyOf:
+                  - {"$ref": "#/components/schemas/PriceChanged"}
+                  - {"$ref": "#/components/schemas/Error"}
         "429":
           description: "Too many requests"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -3182,7 +3190,7 @@ paths:
   "/admin/orders/{id}/status":
     patch:
       tags: ["admin orders"]
-      summary: "Move to the next status or cancel. Going back one step is admin only and needs a note (422 without it, 403 for staff)"
+      summary: "Move to the next status or cancel. Going back one step, or reopening a cancelled order to where it was, is admin only and needs a note (422 without it, 403 for staff)"
       operationId: "patchAdminOrdersByIdStatus"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       requestBody:
@@ -3191,8 +3199,12 @@ paths:
           "application/json":
             schema:
               type: "object"
-              required: ["status"]
+              required: ["from", "status"]
               properties:
+                from:
+                  type: "string"
+                  description: "The status the screen showed (409 stale_status when it is no longer that)"
+                  enum: ["new", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]
                 status:
                   type: "string"
                   enum: ["new", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"]
@@ -3209,13 +3221,50 @@ paths:
                 required: ["data"]
                 properties: {"data": {"$ref": "#/components/schemas/AdminOrder"}}
         "409":
-          description: "Transition not allowed"
+          description: "stale_status or transition_not_allowed"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "403":
           description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/orders/{id}/notes":
+    post:
+      tags: ["admin orders"]
+      summary: "Add an internal note to the history"
+      operationId: "postAdminOrdersByIdNotes"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              required: ["note"]
+              properties: {"note": {"type": "string", "maxLength": 500}}
+      security: [{"bearer": []}]
+      x-roles: ["admin", "staff"]
+      responses:
+        "201":
+          description: "Added: a history entry whose from and to are the current status"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminOrder"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "404":
+          description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "422":
           description: "Validation failed"
@@ -3869,14 +3918,15 @@ components:
           maxItems: 30
         area_id: {"type": "integer"}
         customer_name: {"type": "string", "maxLength": 120}
-        phone: {"type": "string", "maxLength": 30}
+        phone: {"type": "string", "description": "9 to 15 digits with an optional +. Spaces, dashes and Arabic digits are accepted and normalised"}
         recipient_name: {"type": "string", "maxLength": 120}
-        recipient_phone: {"type": "string", "maxLength": 30}
-        preferred_delivery_date: {"type": "string", "format": "date", "description": "A wish, not guaranteed"}
+        recipient_phone: {"type": "string", "description": "As phone"}
+        preferred_delivery_date: {"type": "string", "format": "date", "description": "A wish, not guaranteed: today to 90 days ahead"}
         address: {"type": "string", "maxLength": 500}
         notes: {"type": "string", "maxLength": 500}
         lang: {"type": "string", "enum": ["ar", "en"]}
         expected_total_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+        website: {"type": "string", "maxLength": 0, "description": "A hidden field that stays empty (honeypot)"}
     OrderReceipt:
       type: "object"
       required: ["number", "status", "quote"]
@@ -4319,7 +4369,7 @@ components:
         area_name: {"$ref": "#/components/schemas/Bi"}
         total_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
         created_at: {"type": "string", "format": "date-time"}
-        notification_status: {"type": "string", "enum": ["pending", "sent", "failed"]}
+        notification_status: {"type": ["string", "null"], "enum": ["pending", "sent", "failed", null], "description": "Null until notifications exist (stage 9)"}
     AdminOrder:
       allOf:
         - {"$ref": "#/components/schemas/OrderSummary"}
@@ -4355,23 +4405,29 @@ components:
                   - {"$ref": "#/components/schemas/QuoteLine"}
                   -
                     type: "object"
-                    required: ["items", "card"]
+                    required: ["thumbnail", "packaging_price_agorot", "contents", "items", "card"]
                     properties:
+                      thumbnail: {"type": ["string", "null"], "description": "The order's own copy; null when nothing was uploaded"}
+                      packaging_price_agorot: {"type": ["integer", "null"], "description": "Custom box only"}
+                      contents: {"type": "array", "description": "What a ready-made box listed", "items": {"$ref": "#/components/schemas/Bi"}}
                       items:
                         type: "array"
                         items:
                           type: "object"
-                          required: ["name", "unit_price_agorot", "slots", "qty"]
+                          required: ["name", "unit_price_agorot", "slots", "qty", "thumbnail"]
                           properties:
+                            thumbnail: {"type": ["string", "null"]}
                             name: {"$ref": "#/components/schemas/Bi"}
                             unit_price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
                             slots: {"type": "integer"}
                             qty: {"type": "integer"}
                       card:
                         type: ["object", "null"]
-                        required: ["style", "to", "from", "message"]
+                        required: ["style", "price_agorot", "thumbnail", "to", "from", "message"]
                         properties:
                           style: {"$ref": "#/components/schemas/Bi"}
+                          price_agorot: {"type": "integer", "minimum": 0}
+                          thumbnail: {"type": ["string", "null"]}
                           to: {"type": "string"}
                           from: {"type": "string"}
                           message: {"type": "string"}

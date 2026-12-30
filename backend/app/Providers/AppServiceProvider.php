@@ -35,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
         // Pricing a cart, per address. Each attempt counts.
         RateLimiter::for('quotes', fn (Request $request) => Limit::perMinute(30)->by('quotes|'.$request->ip()));
 
+        // Every attempt at ordering counts here; PlaceOrder counts the orders actually made, which are fewer.
+        RateLimiter::for('orders', fn (Request $request) => Limit::perMinutes(10, config('orders.attempts_per_ten_minutes'))->by('orders|'.$request->ip()));
+
         RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(config('admin.login_attempts_per_minute'))
             ->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
 
