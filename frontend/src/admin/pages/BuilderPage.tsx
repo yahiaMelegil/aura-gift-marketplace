@@ -126,7 +126,7 @@ function BuilderForm({ kind, stored }: { kind: BuilderEntity; stored?: BuilderOp
         }}
       >
         <div className="space-y-6">
-          <ResourceFields sections={resource.sections} />
+          <ResourceFields sections={resource.sections} existing={!!stored} />
           {kind === 'card-styles' && (
             <CardWritingPreview
               picture={preview ?? (stored && resource.collections[0].builtIn(stored.slug))}

@@ -79,7 +79,14 @@ export const basicSections: SectionSpec[] = [
       { type: 'bilingual', name: 'name', label: t.records.name },
       { type: 'bilingual', name: 'description', label: t.products.description, multiline: true },
       { type: 'money', name: 'price_agorot', label: t.products.price },
-      { type: 'text', name: 'slug', label: t.records.slug, ltr: true, hint: t.records.slugHint },
+      {
+        type: 'text',
+        name: 'slug',
+        label: t.records.slug,
+        ltr: true,
+        setOnce: true,
+        hint: t.records.slugHint,
+      },
       {
         type: 'bilingual',
         name: 'badge',

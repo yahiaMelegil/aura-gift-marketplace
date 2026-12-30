@@ -116,7 +116,7 @@ function ProductForm({ stored, occasions }: { stored?: Product; occasions: Occas
         }}
       >
         <div className="space-y-6">
-          <ResourceFields sections={basicSections} />
+          <ResourceFields sections={basicSections} existing={!!stored} />
           <OccasionChecks occasions={occasions} />
           <ContentsFields />
           <ResourceFields sections={stateSections(!!stored?.featured_position)} />

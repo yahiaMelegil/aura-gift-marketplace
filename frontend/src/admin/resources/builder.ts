@@ -76,7 +76,14 @@ const own = (ids: string[], url: (id: string) => string) => (slug: string) =>
 const names: SectionSpec['fields'] = [
   { type: 'bilingual', name: 'name', label: t.records.name },
   { type: 'money', name: 'price_agorot', label: t.builder.price },
-  { type: 'text', name: 'slug', label: t.records.slug, ltr: true, hint: t.records.slugHint },
+  {
+    type: 'text',
+    name: 'slug',
+    label: t.records.slug,
+    ltr: true,
+    setOnce: true,
+    hint: t.records.slugHint,
+  },
 ]
 const visible: SectionSpec['fields'][number] = {
   type: 'checkbox',

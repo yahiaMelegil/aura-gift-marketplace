@@ -72,7 +72,7 @@ function OccasionForm({ stored }: { stored?: Occasion }) {
           return occasionValues(saved)
         }}
       >
-        <ResourceFields sections={occasionSections} />
+        <ResourceFields sections={occasionSections} existing={!!stored} />
       </ResourceForm>
     </>
   )
