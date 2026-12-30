@@ -235,3 +235,69 @@ export interface DeliveryAreaInput {
   is_active: boolean
   updated_at?: string
 }
+
+export type OrderStatus =
+  'new' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled'
+
+export interface OrderSummary {
+  id: number
+  number: string
+  status: OrderStatus
+  customer_name: string
+  phone: string
+  area_name: Bilingual
+  total_agorot: number
+  created_at: string
+}
+
+export interface OrderItem {
+  name: Bilingual
+  unit_price_agorot: number
+  slots: number
+  qty: number
+  thumbnail: string | null
+}
+
+export interface OrderCard {
+  style: Bilingual
+  price_agorot: number
+  thumbnail: string | null
+  to: string
+  from: string
+  message: string
+}
+
+export interface OrderLine {
+  type: 'product' | 'custom_box'
+  name: Bilingual
+  unit_price_agorot: number
+  qty: number
+  line_total_agorot: number
+  thumbnail: string | null
+  packaging_price_agorot: number | null
+  contents: Bilingual[]
+  items: OrderItem[]
+  card: OrderCard | null
+}
+
+export interface OrderEntry {
+  from: OrderStatus | null
+  to: OrderStatus
+  user: string | null
+  note: string | null
+  at: string
+}
+
+export interface Order extends OrderSummary {
+  recipient_name: string
+  recipient_phone: string
+  preferred_delivery_date: string | null
+  address: string
+  notes: string | null
+  lang: 'ar' | 'en'
+  subtotal_agorot: number
+  delivery_fee_agorot: number
+  payment_method: 'cod'
+  lines: OrderLine[]
+  history: OrderEntry[]
+}

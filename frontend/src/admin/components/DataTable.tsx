@@ -19,6 +19,7 @@ export function DataTable<T>({
   loading = false,
   error,
   onRetry,
+  emptyText = t.table.empty,
 }: {
   caption: string
   columns: Column<T>[]
@@ -28,9 +29,10 @@ export function DataTable<T>({
   loading?: boolean
   error?: string
   onRetry?: () => void
+  emptyText?: string
 }) {
   const { page, search, setPage, setSearch } = useTableParams()
-  const state = error ? null : loading ? t.loading : rows.length === 0 ? t.table.empty : null
+  const state = error ? null : loading ? t.loading : rows.length === 0 ? emptyText : null
 
   return (
     <div>

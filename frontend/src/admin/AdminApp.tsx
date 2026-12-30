@@ -12,6 +12,8 @@ import { AdminLayout } from './layout/AdminLayout'
 import { ADMIN_MARKER } from './marker'
 import { AreaPage } from './pages/AreaPage'
 import { AreasPage } from './pages/AreasPage'
+import { OrderDetailsPage } from './pages/OrderDetailsPage'
+import { OrdersPage } from './pages/OrdersPage'
 import { BuilderListPage } from './pages/BuilderListPage'
 import { BuilderPage } from './pages/BuilderPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -38,6 +40,7 @@ import { BUILDER_KINDS, builderRoles } from './resources/builder'
 import { contentRoles } from './resources/content'
 import { menuRoles } from './resources/menuLink'
 import { areaRoles } from './resources/deliveryArea'
+import { orderRoles } from './resources/order'
 import { occasionRoles } from './resources/occasion'
 import { productListRoles, productRoles } from './resources/product'
 import { settingsRoles } from './resources/settings'
@@ -188,6 +191,16 @@ export default function AdminApp() {
                     <Route path="card-notes/order" element={<CardNotesOrderPage />} />
                     <Route path="card-notes/new" element={<CardNotePage />} />
                     <Route path="card-notes/:id" element={<CardNotePage />} />
+                  </Route>
+                  <Route
+                    element={
+                      <RequireRole role={orderRoles}>
+                        <Outlet />
+                      </RequireRole>
+                    }
+                  >
+                    <Route path="orders" element={<OrdersPage />} />
+                    <Route path="orders/:id" element={<OrderDetailsPage />} />
                   </Route>
                   <Route
                     element={

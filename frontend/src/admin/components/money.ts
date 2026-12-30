@@ -5,7 +5,7 @@
 const ARABIC_DIGITS = /[٠-٩۰-۹]/g
 
 /** Arabic keyboards type their own digits and decimal mark. */
-function latin(text: string): string {
+export function latinDigits(text: string): string {
   return text
     .replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) & 0xf))
     .replace(/٫/g, '.')
@@ -14,7 +14,7 @@ function latin(text: string): string {
 
 /** Agorot, or NaN when the text is not an amount with at most two decimals. */
 export function parseShekels(text: string): number {
-  const match = /^(\d{1,7})(?:\.(\d{0,2}))?$/.exec(latin(text))
+  const match = /^(\d{1,7})(?:\.(\d{0,2}))?$/.exec(latinDigits(text))
   if (!match) return Number.NaN
   return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'))
 }
