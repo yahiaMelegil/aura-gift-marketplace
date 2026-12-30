@@ -32,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
         // Public content, per address. Cached by the browser for a minute, so a visitor stays far below this.
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(120)->by('public|'.$request->ip()));
 
+        // Pricing a cart, per address. Each attempt counts.
+        RateLimiter::for('quotes', fn (Request $request) => Limit::perMinute(30)->by('quotes|'.$request->ip()));
+
         RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(config('admin.login_attempts_per_minute'))
             ->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
 

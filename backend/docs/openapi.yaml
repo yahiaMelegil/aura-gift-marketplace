@@ -193,6 +193,7 @@ paths:
     post:
       tags: ["public"]
       summary: "Price a cart on the server"
+      description: "Saves nothing. 30 a minute per address. Messages follow Accept-Language (ar, en). The fee is 0 from the free delivery threshold, else the area's, else null (total = subtotal)."
       operationId: "postQuotes"
       security: []
       requestBody:
@@ -210,9 +211,12 @@ paths:
         "429":
           description: "Too many requests"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
-        "422":
-          description: "Validation failed"
+        "413":
+          description: "The body is over 32 KB"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed, or something chosen is no longer offered"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/CartError"}}}
   "/orders":
     post:
       tags: ["public"]
@@ -251,9 +255,12 @@ paths:
         "429":
           description: "Too many requests"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
-        "422":
-          description: "Validation failed"
+        "413":
+          description: "The body is over 32 KB"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed, or something chosen is no longer offered"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/CartError"}}}
   "/contact-messages":
     post:
       tags: ["public"]
@@ -2722,7 +2729,7 @@ paths:
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "409":
-          description: "Changed by someone else"
+          description: "Changed by someone else, or switching off the last active area (last_visible)"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
@@ -2746,13 +2753,48 @@ paths:
           description: "Not found"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "409":
-          description: "Still in use"
+          description: "The last active area (last_visible)"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "403":
           description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+  "/admin/delivery-areas/{id}/visibility":
+    patch:
+      tags: ["admin delivery-areas"]
+      summary: "Switch an area on or off (is_visible sets is_active)"
+      operationId: "patchAdminDeliveryAreasByIdVisibility"
+      parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
+      requestBody:
+        required: true
+        content: {"application/json": {"schema": {"$ref": "#/components/schemas/Visibility"}}}
+      security: [{"bearer": []}]
+      x-roles: ["admin"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/AdminDeliveryAreas"}}
+        "401":
+          description: "Not signed in"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "403":
+          description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "The last active area (last_visible)"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "422":
+          description: "Validation failed"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/admin/delivery-areas/reorder":
     put:
@@ -3467,14 +3509,15 @@ components:
         last_page: {"type": "integer"}
     Settings:
       type: "object"
-      required: ["phone", "email", "instagram", "whatsapp", "free_delivery_threshold_agorot", "default_delivery_fee_agorot"]
+      required: ["phone", "email", "instagram", "whatsapp", "free_delivery_threshold_agorot", "default_delivery_fee_agorot", "delivery_fee_from_agorot"]
       properties:
         phone: {"type": "string"}
         email: {"type": "string"}
         instagram: {"type": "string"}
         whatsapp: {"type": "string"}
         free_delivery_threshold_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
-        default_delivery_fee_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot. The fee until delivery areas exist"}
+        default_delivery_fee_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot. Leaves the public answer in stage 8c"}
+        delivery_fee_from_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot. The lowest fee of the active delivery areas"}
     MenuLink:
       type: "object"
       required: ["route_key", "label"]
@@ -3721,29 +3764,34 @@ components:
       properties: {"id": {"type": "integer"}, "label": {"$ref": "#/components/schemas/Bi"}}
     ProductLineInput:
       type: "object"
-      required: ["type", "product_id", "qty"]
+      required: ["type", "product", "qty"]
       properties:
         type: {"type": "string", "enum": ["product"]}
-        product_id: {"type": "integer"}
+        product: {"type": "string", "maxLength": 60, "description": "The box's slug"}
         qty: {"type": "integer", "minimum": 1, "maximum": 99}
     BoxLineInput:
       type: "object"
-      required: ["type", "qty", "packaging_id", "items", "card"]
+      required: ["type", "qty", "packaging", "items", "card"]
       properties:
         type: {"type": "string", "enum": ["custom_box"]}
         qty: {"type": "integer", "minimum": 1, "maximum": 99}
-        packaging_id: {"type": "integer"}
+        packaging: {"type": "string", "maxLength": 60, "description": "Slug"}
         items:
           type: "array"
+          description: "Each piece once, with its quantity"
+          minItems: 1
+          maxItems: 30
           items:
             type: "object"
-            required: ["box_item_id", "qty"]
-            properties: {"box_item_id": {"type": "integer"}, "qty": {"type": "integer", "minimum": 1}}
+            required: ["item", "qty"]
+            properties:
+              item: {"type": "string", "maxLength": 60, "description": "Slug"}
+              qty: {"type": "integer", "minimum": 1, "maximum": 99}
         card:
           type: "object"
-          required: ["style_id"]
+          required: ["style"]
           properties:
-            style_id: {"type": "integer"}
+            style: {"type": "string", "maxLength": 60, "description": "Slug"}
             to: {"type": "string", "maxLength": 40}
             from: {"type": "string", "maxLength": 40}
             message: {"type": "string", "maxLength": 240}
@@ -3770,6 +3818,29 @@ components:
         unit_price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
         qty: {"type": "integer"}
         line_total_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
+    Problem:
+      type: "object"
+      description: >-
+        One thing that is no longer offered as chosen. `line` is the index in `lines` (null for the area) and `field`
+        the path of the value, the same key as in `errors`. Reasons: product_gone (hidden or deleted),
+        product_unavailable (sold out), packaging_gone, card_style_gone, item_gone (hidden or deleted),
+        item_unavailable (sold out), capacity (the pieces do not fill the packaging exactly; reported only when every
+        piece is known), area_gone (switched off or deleted).
+      required: ["line", "field", "reason"]
+      properties:
+        line: {"type": ["integer", "null"], "minimum": 0}
+        field: {"type": "string"}
+        reason:
+          type: "string"
+          enum: ["product_gone", "product_unavailable", "packaging_gone", "card_style_gone", "item_gone", "item_unavailable", "capacity", "area_gone"]
+    CartError:
+      description: "A badly formed request has `errors` only; a choice that is no longer offered also has `problems`"
+      allOf:
+        - {"$ref": "#/components/schemas/Error"}
+        -
+          type: "object"
+          properties:
+            problems: {"type": "array", "items": {"$ref": "#/components/schemas/Problem"}}
     Quote:
       type: "object"
       required: ["lines", "subtotal_agorot", "delivery_fee_agorot", "total_agorot"]
@@ -3883,7 +3954,7 @@ components:
       type: "object"
       required: ["slug", "name", "description", "price_agorot", "is_available", "is_visible"]
       properties:
-        slug: {"type": "string", "maxLength": 60}
+        slug: {"type": "string", "maxLength": 60, "description": "Set once (422 on change). A deleted record keeps it"}
         name: {"$ref": "#/components/schemas/Bi"}
         description: {"$ref": "#/components/schemas/Bi"}
         price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
@@ -3912,7 +3983,7 @@ components:
       type: "object"
       required: ["slug", "name", "price_agorot", "slots", "is_available", "is_visible"]
       properties:
-        slug: {"type": "string", "maxLength": 60}
+        slug: {"type": "string", "maxLength": 60, "description": "Set once (422 on change). A deleted record keeps it"}
         name: {"$ref": "#/components/schemas/Bi"}
         kind: {"oneOf": [{"$ref": "#/components/schemas/Bi"}, {"type": "null"}]}
         price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
@@ -3937,7 +4008,7 @@ components:
       type: "object"
       required: ["slug", "name", "description", "price_agorot", "capacity", "is_visible"]
       properties:
-        slug: {"type": "string", "maxLength": 60}
+        slug: {"type": "string", "maxLength": 60, "description": "Set once (422 on change). A deleted record keeps it"}
         name: {"$ref": "#/components/schemas/Bi"}
         description: {"$ref": "#/components/schemas/Bi"}
         price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
@@ -3961,7 +4032,7 @@ components:
       type: "object"
       required: ["slug", "name", "price_agorot", "bg_color", "ink_color", "text_area", "is_visible"]
       properties:
-        slug: {"type": "string", "maxLength": 60}
+        slug: {"type": "string", "maxLength": 60, "description": "Set once (422 on change). A deleted record keeps it"}
         name: {"$ref": "#/components/schemas/Bi"}
         price_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
         bg_color: {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}

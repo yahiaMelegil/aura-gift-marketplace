@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BoxItemController;
 use App\Http\Controllers\Admin\CardNoteController;
 use App\Http\Controllers\Admin\CardStyleController;
+use App\Http\Controllers\Admin\DeliveryAreaController as AdminDeliveryAreaController;
 use App\Http\Controllers\Admin\HeroSceneController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuLinkController;
@@ -16,10 +17,13 @@ use App\Http\Controllers\Admin\SectionItemController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\BuilderController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\DeliveryAreaController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\PublicContentCache;
+use App\Http\Middleware\PublicWrite;
 use Illuminate\Support\Facades\Route;
 
 // Everything here is served under /api/v1 (see bootstrap/app.php).
@@ -33,7 +37,10 @@ Route::middleware(['throttle:public', PublicContentCache::class])->group(functio
     Route::get('/builder', BuilderController::class);
     Route::get('/home', [HomeController::class, 'home']);
     Route::get('/pages/{key}', [HomeController::class, 'page']);
+    Route::get('/delivery-areas', DeliveryAreaController::class);
 });
+
+Route::post('/quotes', QuoteController::class)->middleware(['throttle:quotes', PublicWrite::class]);
 
 Route::prefix('admin')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:admin-login');
@@ -55,6 +62,14 @@ Route::prefix('admin')->group(function () {
         Route::put('/menu-links/{menuLink}', [MenuLinkController::class, 'update']);
         Route::delete('/menu-links/{menuLink}', [MenuLinkController::class, 'destroy']);
         Route::patch('/menu-links/{menuLink}/visibility', [MenuLinkController::class, 'visibility']);
+
+        Route::get('/delivery-areas', [AdminDeliveryAreaController::class, 'index']);
+        Route::post('/delivery-areas', [AdminDeliveryAreaController::class, 'store']);
+        Route::put('/delivery-areas/reorder', [AdminDeliveryAreaController::class, 'reorder']);
+        Route::get('/delivery-areas/{id}', [AdminDeliveryAreaController::class, 'show'])->whereNumber('id');
+        Route::put('/delivery-areas/{id}', [AdminDeliveryAreaController::class, 'update'])->whereNumber('id');
+        Route::delete('/delivery-areas/{id}', [AdminDeliveryAreaController::class, 'destroy'])->whereNumber('id');
+        Route::patch('/delivery-areas/{id}/visibility', [AdminDeliveryAreaController::class, 'visibility'])->whereNumber('id');
 
         Route::get('/card-notes', [CardNoteController::class, 'index']);
         Route::post('/card-notes', [CardNoteController::class, 'store']);

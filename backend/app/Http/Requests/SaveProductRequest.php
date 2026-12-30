@@ -29,7 +29,8 @@ class SaveProductRequest extends FormRequest
         $product = $this->route('product');
 
         return [
-            'slug' => ['required', 'string', 'max:60', new Slug, Rule::unique('products', 'slug')->ignore($product instanceof Product ? $product->id : null)],
+            // Set once: carts and orders name the box by it. A deleted record keeps its slug.
+            'slug' => ['required', 'string', 'max:60', new Slug, $product instanceof Product ? Rule::in([$product->slug]) : Rule::unique('products', 'slug')],
             'name' => ['required', 'array:ar,en'],
             'name.ar' => ['required', 'string', 'max:80'],
             'name.en' => ['required', 'string', 'max:80'],
@@ -59,7 +60,7 @@ class SaveProductRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['slug.unique' => __('admin.fields.slug_taken')];
+        return ['slug.unique' => __('admin.fields.slug_taken'), 'slug.in' => __('admin.fields.slug_locked')];
     }
 
     /** @return array<string, mixed> */

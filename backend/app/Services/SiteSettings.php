@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DeliveryArea;
 use App\Models\Setting;
 
 /**
@@ -15,10 +16,23 @@ final class SiteSettings
         'free_delivery_threshold_agorot', 'default_delivery_fee_agorot', 'order_notification_phone',
     ];
 
-    /** What anyone may read at /settings. The delivery fee is the default one until delivery areas exist (stage 8). */
+    /** What anyone may read at /settings. The site stops reading the default fee in stage 8c. */
     public const CONTACT = [
         'phone', 'email', 'instagram', 'whatsapp', 'free_delivery_threshold_agorot', 'default_delivery_fee_agorot',
     ];
+
+    /**
+     * What /settings and /site answer: the contact settings and the lowest fee of the active areas.
+     *
+     * @return array<string, mixed>
+     */
+    public static function public(): array
+    {
+        $values = self::only(self::CONTACT);
+        $from = DeliveryArea::query()->where('is_active', true)->min('fee_agorot');
+
+        return [...$values, 'delivery_fee_from_agorot' => (int) ($from ?? $values['default_delivery_fee_agorot'])];
+    }
 
     /**
      * @param  list<string>  $keys

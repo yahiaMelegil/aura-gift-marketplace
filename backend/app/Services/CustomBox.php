@@ -5,56 +5,65 @@ namespace App\Services;
 use App\Models\BoxItem;
 use App\Models\CardStyle;
 use App\Models\Packaging;
-use Illuminate\Validation\ValidationException;
 
 /**
  * The server's rule for a custom box: everything chosen is offered, the pieces fill the packaging exactly
  * (sum of slots × quantity = capacity), and the price is computed here, never taken from the client.
- * Quotes and orders use it.
+ * Quotes and orders use it. Options are named by their slugs.
  */
 final class CustomBox
 {
     /**
-     * @param  list<array{id: int, qty: int}>  $lines
-     * @return array{packaging: Packaging, card_style: CardStyle, items: list<array{item: BoxItem, qty: int}>, unit_price_agorot: int}
+     * Everything wrong with the box is reported at once. The capacity is checked only when every piece is known.
+     *
+     * @param  list<array{item: string, qty: int}>  $lines
+     * @return array{problems: list<array{field: string, reason: string, values: array<string, int>}>, box: array{packaging: Packaging, card_style: CardStyle, items: list<array{item: BoxItem, qty: int}>, unit_price_agorot: int}|null}
      */
-    public static function price(int $packagingId, array $lines, int $cardStyleId): array
+    public static function check(string $packagingSlug, array $lines, string $cardStyleSlug): array
     {
-        $packaging = Packaging::query()->where('is_visible', true)->find($packagingId)
-            ?? self::refuse('packaging_id', 'packaging_gone');
-        $style = CardStyle::query()->where('is_visible', true)->find($cardStyleId)
-            ?? self::refuse('card_style_id', 'card_style_gone');
+        $packaging = Packaging::query()->where('is_visible', true)->where('slug', $packagingSlug)->first();
+        $style = CardStyle::query()->where('is_visible', true)->where('slug', $cardStyleSlug)->first();
+        $known = BoxItem::query()->where('is_visible', true)->whereIn('slug', array_column($lines, 'item'))->get()->keyBy('slug');
 
-        $offered = BoxItem::query()->where('is_visible', true)->where('is_available', true)
-            ->findMany(array_column($lines, 'id'))->keyBy('id');
+        $problems = [];
+        $problem = function (string $field, string $reason, array $values = []) use (&$problems): void {
+            $problems[] = ['field' => $field, 'reason' => $reason, 'values' => $values];
+        };
+
+        if (! $packaging) {
+            $problem('packaging', 'packaging_gone');
+        }
+
         $items = [];
         $slots = 0;
-        $total = $packaging->price_agorot + $style->price_agorot;
+        $total = 0;
 
-        foreach ($lines as $index => ['id' => $id, 'qty' => $qty]) {
-            $item = $offered->get($id) ?? self::refuse("items.{$index}.id", 'item_gone');
+        foreach ($lines as $index => ['item' => $slug, 'qty' => $qty]) {
+            $item = $known->get($slug);
 
-            if ($qty < 1 || $qty > 99) {
-                self::refuse("items.{$index}.qty", 'quantity');
+            if (! $item) {
+                $problem("items.{$index}.item", 'item_gone');
+            } elseif (! $item->is_available) {
+                $problem("items.{$index}.item", 'item_unavailable');
+            } else {
+                $items[] = ['item' => $item, 'qty' => $qty];
+                $slots += $item->slots * $qty;
+                $total += $item->price_agorot * $qty;
             }
-
-            $items[] = ['item' => $item, 'qty' => $qty];
-            $slots += $item->slots * $qty;
-            $total += $item->price_agorot * $qty;
         }
 
-        if ($slots !== $packaging->capacity) {
-            self::refuse('items', 'capacity', ['slots' => $slots, 'capacity' => $packaging->capacity]);
+        if ($packaging && count($items) === count($lines) && $slots !== $packaging->capacity) {
+            $problem('items', 'capacity', ['slots' => $slots, 'capacity' => $packaging->capacity]);
         }
 
-        return ['packaging' => $packaging, 'card_style' => $style, 'items' => $items, 'unit_price_agorot' => $total];
-    }
+        if (! $style) {
+            $problem('card.style', 'card_style_gone');
+        }
 
-    /**
-     * @param  array<string, int>  $values
-     */
-    private static function refuse(string $field, string $message, array $values = []): never
-    {
-        throw ValidationException::withMessages([$field => __('builder.'.$message, $values)]);
+        $box = $problems === [] && $packaging && $style
+            ? ['packaging' => $packaging, 'card_style' => $style, 'items' => $items, 'unit_price_agorot' => $packaging->price_agorot + $style->price_agorot + $total]
+            : null;
+
+        return ['problems' => $problems, 'box' => $box];
     }
 }
