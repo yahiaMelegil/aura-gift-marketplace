@@ -3987,7 +3987,7 @@ components:
       type: "object"
       required: ["slug", "name", "is_visible"]
       properties:
-        slug: {"type": "string", "maxLength": 60}
+        slug: {"type": "string", "maxLength": 60, "description": "Set once (422 on change). A deleted record keeps it"}
         name: {"$ref": "#/components/schemas/Bi"}
         is_visible: {"type": "boolean"}
         show_on_home: {"type": "boolean", "description": "Kept when not sent; true for a new occasion"}

@@ -2,14 +2,16 @@
 
 use App\Models\BoxItem;
 use App\Models\CardStyle;
+use App\Models\Occasion;
 use App\Models\Packaging;
 use App\Models\Product;
 
-dataset('named by carts', [
+dataset('named things', [
     'ready-made boxes' => ['products', Product::class],
     'packagings' => ['packagings', Packaging::class],
     'box items' => ['box-items', BoxItem::class],
     'card styles' => ['card-styles', CardStyle::class],
+    'occasions' => ['occasions', Occasion::class],
 ]);
 
 /** A form valid for every kind: each reads its own fields. */
@@ -31,7 +33,7 @@ it('keeps the slug it was created with', function (string $kind, string $model) 
     $this->withHeaders($auth)->putJson("/api/v1/admin/{$kind}/{$record->id}", namedBody($record->slug))->assertOk();
 
     expect($record->fresh()->slug)->toBe($record->slug);
-})->with('named by carts');
+})->with('named things');
 
 it('never gives a deleted record\'s slug to another', function (string $kind, string $model) {
     $auth = signIn(adminUser());
@@ -41,4 +43,4 @@ it('never gives a deleted record\'s slug to another', function (string $kind, st
     $this->withHeaders($auth)->postJson("/api/v1/admin/{$kind}", namedBody('once-only'))
         ->assertUnprocessable()->assertJsonValidationErrors('slug');
     $this->withHeaders($auth)->postJson("/api/v1/admin/{$kind}", namedBody('Once-Only'))->assertJsonValidationErrors('slug');
-})->with('named by carts');
+})->with('named things');

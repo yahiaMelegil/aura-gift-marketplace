@@ -142,3 +142,4 @@ keep a fixed count: admin edits content, never the count (validate it).
   Numbers come from `order_sequences` (year of Asia/Hebron, `config/orders.php`). Admin: list, show, status (`from`
   must match; back or reopen is admin only with a note), notes. `OrderPlaced` fires after the save;
   `notification_status` is null until stage 9.
+- Occasion slugs are set once like the other slugs carts name (Issue of stage 8b): a change is 422.
