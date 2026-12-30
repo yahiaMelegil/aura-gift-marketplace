@@ -137,7 +137,7 @@ keep a fixed count: admin edits content, never the count (validate it).
 - Orders, stage 8a-2 (Issue #164): `POST /orders` (required `Idempotency-Key`; the body's fingerprint is kept, so
   another body under the same key is 409 `idempotency_conflict`; a different total is 409 `price_changed`; limits
   in `config/orders.php`, (Issue #168): 60 requests,
-  10 valid attempts and 10 orders per address, 3 orders per orderer phone, in 10 minutes; honeypot `website`; texts cleaned by `Support/PlainText`).
+  20 valid attempts and 10 orders per address, 3 orders per orderer phone, in 10 minutes; honeypot `website`; texts cleaned by `Support/PlainText`).
   Orders freeze names, prices, fee and area, and keep their own small pictures in `media/orders/` named by content.
   Numbers come from `order_sequences` (year of Asia/Hebron, `config/orders.php`). Admin: list, show, status (`from`
   must match; back or reopen is admin only with a note), notes. `OrderPlaced` fires after the save;

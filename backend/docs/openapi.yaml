@@ -222,7 +222,7 @@ paths:
       tags: ["public"]
       summary: "Place a guest order, cash on delivery"
       description: >-
-        Limits in 10 minutes, each answering 429 with Retry-After: 60 requests of any kind per address; 10 requests
+        Limits in 10 minutes, each answering 429 with Retry-After: 60 requests of any kind per address; 20 requests
         that pass form validation per address; 10 orders made per address; 3 orders made per orderer phone (0599,
         +970599 and 00972599 are one phone). Messages follow Accept-Language, Arabic by default.
         The year of the number, the delivery date and the panel's filters follow Asia/Hebron.
