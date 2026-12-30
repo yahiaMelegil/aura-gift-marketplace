@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Printer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { formatDateTime, formatDay, formatMoney, formatNumber } from '../../lib/format'
@@ -80,6 +80,10 @@ function Details({ order }: { order: Order }) {
           <p className="mt-1 text-muted-foreground">{formatDateTime(order.created_at, 'ar')}</p>
         </div>
         <OrderStatusBadge status={order.status} />
+        <Link to={`/admin/orders/${order.id}/invoice`} className="admin-btn admin-btn-quiet">
+          <Printer aria-hidden className="size-4" />
+          {words.invoice}
+        </Link>
       </div>
 
       <div className="space-y-6">

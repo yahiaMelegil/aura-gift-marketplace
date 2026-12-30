@@ -252,6 +252,34 @@ describe('one order', () => {
       expect(sent).toEqual([['POST /admin/orders/7/notes', { note: 'يتصل مساءً' }]]),
     )
   })
+
+  it('prints an invoice without the internal notes', async () => {
+    const print = vi.fn()
+    vi.stubGlobal('print', print)
+    const user = open('/admin/orders/7/invoice')
+
+    const invoice = await screen.findByRole('article')
+    expect(invoice).toHaveTextContent('الدفع عند الاستلام')
+    expect(invoice).not.toHaveTextContent('اتصلت بالزبون')
+    expect(invoice).not.toHaveTextContent('ريم')
+    expect(within(invoice).getByRole('img', { name: 'أورا' })).toHaveAttribute(
+      'src',
+      '/brand/aura-logo-480.webp',
+    )
+    await user.click(screen.getByRole('button', { name: 'طباعة' }))
+    expect(print).toHaveBeenCalled()
+  })
+
+  it('prints a delivery slip without any price, note or staff name', async () => {
+    const user = open('/admin/orders/7/invoice')
+    await user.click(await screen.findByRole('button', { name: 'إيصال تسليم' }))
+
+    const slip = screen.getByRole('article')
+    expect(within(slip).getByRole('heading', { name: 'إيصال تسليم' })).toBeVisible()
+    expect(slip.textContent).not.toMatch(/₪|المجموع|الإجمالي|سعر الوحدة|الدفع عند الاستلام/)
+    expect(slip).not.toHaveTextContent('اتصلت بالزبون')
+    expect(slip).not.toHaveTextContent('ريم')
+  })
 })
 
 describe('what can be done with an order', () => {

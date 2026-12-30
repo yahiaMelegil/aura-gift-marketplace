@@ -12,6 +12,7 @@ import { AdminLayout } from './layout/AdminLayout'
 import { ADMIN_MARKER } from './marker'
 import { AreaPage } from './pages/AreaPage'
 import { AreasPage } from './pages/AreasPage'
+import { InvoicePage } from './pages/InvoicePage'
 import { OrderDetailsPage } from './pages/OrderDetailsPage'
 import { OrdersPage } from './pages/OrdersPage'
 import { BuilderListPage } from './pages/BuilderListPage'
@@ -201,6 +202,7 @@ export default function AdminApp() {
                   >
                     <Route path="orders" element={<OrdersPage />} />
                     <Route path="orders/:id" element={<OrderDetailsPage />} />
+                    <Route path="orders/:id/invoice" element={<InvoicePage />} />
                   </Route>
                   <Route
                     element={
