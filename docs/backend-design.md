@@ -105,7 +105,7 @@
 
 | الجدول | الأعمدة | فهارس وعلاقات |
 |---|---|---|
-| `delivery_areas` SD | name `T`، fee_agorot، is_active، sort | (is_active, sort) |
+| `delivery_areas` SD | name `T`، fee_agorot، is_active، sort | (is_active, sort). آخر منطقة فعّالة لا تُطفأ ولا تُحذف (409 `last_visible`) |
 | `orders` | number varchar(20)، idempotency_key char(36)، status enum، customer_name، phone varchar(30)، recipient_name، recipient_phone varchar(30)، preferred_delivery_date date null (رغبة غير مضمونة)، area_id FK، area_name `T` (لقطة)، address varchar(500)، notes varchar(500) null، lang char(2)، subtotal_agorot، delivery_fee_agorot، total_agorot، payment_method enum(cod) | unique(number)، unique(idempotency_key)، (status, created_at)، (phone) |
 | `order_lines` | order_id FK، type enum(product, custom_box)، product_id FK null، packaging_id FK null، card_style_id FK null، name `T`، unit_price_agorot، qty tinyint، line_total_agorot، snapshot JSON (التغليف والبطاقة بأسعارهما وصورة مصغّرة)، card_to، card_from، card_message | (order_id) |
 | `order_line_items` | order_line_id FK، box_item_id FK null، name `T`، unit_price_agorot، slots، qty | (order_line_id) |
@@ -169,7 +169,7 @@
 
 **شكل الخطأ** (كل الـAPI): `{ "message": "...", "code": "capacity_mismatch", "errors": { "lines.0.items": ["..."] } }` بلغة `Accept-Language`.
 
-**تحديد المعدل** (قيم أولية لكل IP): quotes ‏30 بالدقيقة، orders ‏5 كل 10 دقائق، contact ‏3 كل 10 دقائق، login ‏5 بالدقيقة لكل (بريد + IP). مع حقل مصيدة (honeypot) بالنموذجين.
+**تحديد المعدل** (قيم أولية لكل IP): quotes ‏30 بالدقيقة، orders ‏10 محاولات كل 10 دقائق منها 5 طلبات ناجحة، contact ‏3 كل 10 دقائق، login ‏5 بالدقيقة لكل (بريد + IP). مع حقل مصيدة (honeypot) بالنموذجين.
 
 ---
 
@@ -229,21 +229,25 @@
 
 **التسعير (الخادم فقط):**
 
-1. يقبل من العميل معرّفات وكميات ونصوص البطاقة فقط، ولا يقبل أي سعر.
-2. كل معرّف يجب أن يكون ظاهراً ومتوفراً، وإلا 422 مع تحديد السطر.
-3. صندوق مخصص: `التغليف + Σ(سعر القطعة × الكمية) + سعر البطاقة`، بعد فحص السعة.
-4. الحدود: ‏qty ‏1..99، حتى 30 سطراً، الأسماء ≤ 40، الرسالة ≤ 240.
+1. يقبل من العميل أسماء (`slug`) وكميات ونصوص البطاقة فقط، ولا يقرأ أي سعر. المنطقة بـ`id`.
+2. كل اسم يجب أن يكون ظاهراً ومتوفراً، وإلا 422 مع `problems: [{line, field, reason}]` لكل المشاكل معاً.
+3. صندوق مخصص: `التغليف + Σ(سعر القطعة × الكمية) + سعر البطاقة`، بعد فحص السعة. كل قطعة تُرسل مرة واحدة.
+4. الحدود: ‏qty ‏1..99، حتى 30 سطراً، الأسماء ≤ 40، الرسالة ≤ 240، وحجم الطلب ≤ 32KB (413).
 5. `subtotal = Σ(unit × qty)`.
-6. التوصيل: 0 إذا `subtotal ≥ free_delivery_threshold`، وإلا سعر المنطقة. بدون منطقة بعد: يرجع `delivery_fee_agorot: null`.
+6. التوصيل: 0 إذا `subtotal ≥ free_delivery_threshold`، وإلا سعر المنطقة. بدون منطقة بعد: يرجع `delivery_fee_agorot: null` والمجموع بدون توصيل.
 7. `total = subtotal + delivery`.
+
+**الـ`slug` ثابت** (قرار المالك 2026-12-30): يُحدَّد عند الإنشاء للصناديق والتغليف والقطع وتصاميم البطاقة، وتغييره 422. المحذوف (حذف ناعم) يبقى له اسمه ولا يُعاد استعماله. لذلك لا حاجة لـ`aura.cart.v2`.
+
+**رسوم التوصيل على الموقع:** ‏`/settings` و`/site` يرجّعان `delivery_fee_from_agorot` (أقل منطقة فعّالة). الفوتر والسلة يستعملانه بـ8ج، ووقتها يخرج `default_delivery_fee_agorot` من الرد العام ويبقى تعبئة أولية للمنطقة الجديدة باللوحة.
 
 **صور الطلب (شرط المرحلة 8):** عند إنشاء الطلب تُنسخ الصورة المصغّرة لكل تغليف وقطعة وتصميم بطاقة إلى ملفات الطلب. رفع صورة جديدة يحذف القديمة، فلا يُخزَّن مسار صورة حيّة.
 
 **الباني لا يفرغ:** آخر تغليف وآخر تصميم بطاقة ظاهرين لا يُخفيان ولا يُحذفان (409 `last_visible`).
 
-**التدفق:** السلة تطلب `/quotes` وتعرض أرقام الخادم. عند الطلب ترسل الواجهة `expected_total_agorot` ورأس `Idempotency-Key`. إذا اختلف المجموع: ‏409 `price_changed` مع التسعير الجديد، والزبون يؤكد عبر النافذة المشتركة. نفس المفتاح مرتين يرجّع الطلب نفسه ولا ينشئ ثانياً.
+**التدفق** (قرار المالك 2026-12-30): `/quotes` من صفحة الدفع فقط، والسلة تتزامن من البيانات العامة (`/products` و`/builder`)، والصناديق الجاهزة منها أيضاً (Issue #165). عند الطلب ترسل الواجهة `expected_total_agorot` ورأس `Idempotency-Key`. إذا اختلف المجموع: ‏409 `price_changed` مع التسعير الجديد، والزبون يؤكد عبر النافذة المشتركة. نفس المفتاح مرتين يرجّع الطلب نفسه ولا ينشئ ثانياً.
 
-**أثره على الفرونت:** السلة والمسودة تخزّنان المعرّفات فقط (`aura.cart.v2`)، مع ترحيل من v1 أو تنبيه واضح. التغيير بالعقد يُعلن قبل لمس الواجهة.
+**أثره على الفرونت:** لا ترحيل للسلة: الأسماء المحفوظة هي نفسها التي يطلبها العقد. التغيير بالعقد يُعلن قبل لمس الواجهة.
 
 ---
 
@@ -377,7 +381,7 @@ admin/
 **شروط المراحل:**
 - قبل 3: تقرير HTTPS للباك بدون دومين (نطاق فرعي مجاني مثل DuckDNS على Oracle، أو استضافة باك بعنوان HTTPS مجاني)، وخيارات استضافة الفرونت مع **شروط الاستخدام التجاري لكل خطة مجانية** (Vercel وCloudflare Pages وNetlify) محققة من صفحات المزودين. ‏Issue #89.
 - داخل 1 (#72): فحص OpenAPI (Redocly أو Spectral) بـDocker ضمن CI الباك.
-- بداية 8 (مع تصميم `/quotes`): سلة الموقع تخزّن القطع والتغليف وتصميم البطاقة بالـ`slug`، وعقد الطلب يطلب `id`. يُحسم أيهما يُرسل (أو كيف يُحوَّل) قبل كتابة `/quotes` و`/orders`، دون إفساد السلال المحفوظة عند الزبائن.
+- بداية 8: حُسم (2026-12-30): العقد يستقبل الـ`slug`، وهو ثابت.
 - قبل 9: تقرير مزوّدي واتساب (Issue #90).
 - اعتماد 7: قياس LCP الحقيقي بعد النشر.
 
