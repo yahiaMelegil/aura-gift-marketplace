@@ -34,7 +34,7 @@ function orderBody(array $changes = []): array
 
 function order(array $changes = [], ?string $key = null)
 {
-    return test()->postJson('/api/v1/orders', orderBody($changes), ['Idempotency-Key' => $key ?? (string) Str::uuid()]);
+    return test()->postJson('/api/v1/orders', orderBody($changes), ['Idempotency-Key' => $key ?? (string) Str::uuid(), 'Accept-Language' => 'ar']);
 }
 
 it('saves the order with frozen names and prices and answers with nothing personal', function () {
@@ -170,26 +170,84 @@ it('keeps plain text, without what hides or turns it around', function () {
     expect(Order::query()->sole()->customer_name)->toBe('<b>Sam</b> Ali')->and(Order::query()->sole()->phone)->toBe('0599123456');
 });
 
-it('makes five orders in ten minutes from one address, counting neither failures nor repeats', function () {
-    $key = (string) Str::uuid();
-    order(key: $key)->assertCreated();
-    order(['expected_total_agorot' => 1])->assertConflict();
-    order(key: $key)->assertOk();
+/** A different orderer each time, so that only the address's limits are in play. */
+function phoneNumber(int $i): string
+{
+    return '05990000'.str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+}
 
-    foreach (range(2, 5) as $i) {
-        order()->assertCreated();
+function refusedInArabic($response): void
+{
+    $response->assertTooManyRequests()->assertHeader('Retry-After')->assertJsonPath('code', 'too_many_requests')
+        ->assertJsonPath('message', 'محاولات كثيرة. حاول لاحقاً.');
+    expect((int) $response->headers->get('Retry-After'))->toBeGreaterThan(0)->toBeLessThanOrEqual(600);
+}
+
+it('allows sixty requests of any kind from one address', function () {
+    foreach (range(1, 60) as $i) {
+        order(['customer_name' => ''])->assertUnprocessable();
     }
 
-    order()->assertTooManyRequests()->assertHeader('Retry-After');
-    expect(Order::query()->count())->toBe(5);
+    refusedInArabic(order());
+    expect(Order::query()->count())->toBe(0);
 });
 
-it('allows ten attempts in ten minutes', function () {
+it('counts as an attempt only a form that is right', function () {
+    foreach (range(1, 20) as $i) {
+        order(['phone' => '1'])->assertUnprocessable();
+    }
+
     foreach (range(1, 10) as $i) {
         order(['expected_total_agorot' => 1])->assertConflict();
     }
 
+    refusedInArabic(order());
+});
+
+it('makes three orders for one phone however it is written', function () {
+    foreach (['0599123456', '+970599123456', '00972 599 123 456'] as $phone) {
+        order(['phone' => $phone])->assertCreated();
+    }
+
+    refusedInArabic(order(['phone' => '٠٥٩٩١٢٣٤٥٦']));
+    order(['phone' => phoneNumber(1)])->assertCreated();
+    expect(Order::query()->count())->toBe(4);
+});
+
+it('makes ten orders from one address, counting neither failures nor repeats', function () {
+    // The attempts limit is as low, and would answer first.
+    config(['orders.attempts_per_ten_minutes' => 100]);
+    $key = (string) Str::uuid();
+    order(['phone' => phoneNumber(1)], $key)->assertCreated();
+    order(['expected_total_agorot' => 1])->assertConflict();
+    order(['phone' => phoneNumber(1)], $key)->assertOk();
+
+    foreach (range(2, 10) as $i) {
+        order(['phone' => phoneNumber($i)])->assertCreated();
+    }
+
+    refusedInArabic(order(['phone' => phoneNumber(11)]));
+    expect(Order::query()->count())->toBe(10);
+});
+
+it('does not count against the address an order the phone\'s limit refused', function () {
+    config(['orders.attempts_per_ten_minutes' => 100, 'orders.placed_per_ten_minutes' => 4]);
+
+    foreach (range(1, 3) as $i) {
+        order()->assertCreated();
+    }
+
     order()->assertTooManyRequests();
+    order(['phone' => phoneNumber(1)])->assertCreated();
+});
+
+it('refuses in English to who asks in English', function () {
+    foreach (range(1, 3) as $i) {
+        order()->assertCreated();
+    }
+
+    $this->postJson('/api/v1/orders', orderBody(), ['Idempotency-Key' => (string) Str::uuid(), 'Accept-Language' => 'en'])
+        ->assertTooManyRequests()->assertJsonPath('message', 'Too many attempts. Try again later.');
 });
 
 it('numbers from 1 each year of the shop\'s calendar', function () {

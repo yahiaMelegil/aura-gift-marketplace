@@ -5,9 +5,13 @@ return [
     // Times are stored in UTC.
     'timezone' => 'Asia/Hebron',
 
-    // Per address, in ten minutes: every attempt, and the orders that were actually made.
+    // All in ten minutes. Every request of an address, however bad:
+    'requests_per_ten_minutes' => 60,
+    // Of an address, only those whose form is right: a typing mistake costs the customer nothing.
     'attempts_per_ten_minutes' => 10,
-    'placed_per_ten_minutes' => 5,
+    // Orders actually made, by one address and by one orderer's phone.
+    'placed_per_ten_minutes' => 10,
+    'placed_per_phone_per_ten_minutes' => 3,
 
     'delivery_date_days_ahead' => 90,
 ];

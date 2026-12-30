@@ -14,9 +14,14 @@ class PublicWrite
     /** A full cart of 30 boxes with their messages fits several times over. */
     public const MAX_BYTES = 32 * 1024;
 
-    public function handle(Request $request, Closure $next): Response
+    public static function useVisitorLanguage(Request $request): void
     {
         app()->setLocale($request->getPreferredLanguage(['ar', 'en']) ?? 'ar');
+    }
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        self::useVisitorLanguage($request);
         abort_if(strlen($request->getContent()) > self::MAX_BYTES, 413);
 
         $response = $next($request);

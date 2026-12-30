@@ -25,6 +25,9 @@ final class PlaceOrder
      */
     public static function place(array $data, string $address): array
     {
+        // Only forms that passed validation reach this.
+        self::take([['orders-attempts|'.$address, config('orders.attempts_per_ten_minutes')]]);
+
         $key = strtolower($data['idempotency_key']);
         $hash = self::fingerprint(Arr::except($data, ['idempotency_key']));
 
@@ -40,15 +43,12 @@ final class PlaceOrder
 
         // Copied before the transaction, so the year's number is locked for as short as possible.
         $lines = self::snapshots($data['lines'], $quote['lines']);
-        $limit = 'orders-placed|'.$address;
-
-        // Counted before saving, so that orders sent at once cannot slip past together.
-        if (RateLimiter::increment($limit, 600) > config('orders.placed_per_ten_minutes')) {
-            RateLimiter::decrement($limit, 600);
-            $wait = RateLimiter::availableIn($limit);
-
-            throw new TooManyRequestsHttpException($wait, headers: ['Retry-After' => (string) $wait]);
-        }
+        // Taken before saving, so that orders sent at once cannot slip past together.
+        $limits = [
+            ['orders-placed|'.$address, config('orders.placed_per_ten_minutes')],
+            ['orders-placed-phone|'.hash('sha256', self::samePhone($data['phone'])), config('orders.placed_per_phone_per_ten_minutes')],
+        ];
+        self::take($limits);
 
         try {
             $order = DB::transaction(function () use ($data, $key, $hash, $quote, $lines): Order {
@@ -79,12 +79,12 @@ final class PlaceOrder
                 return $order;
             }, 3);
         } catch (UniqueConstraintViolationException $e) {
-            RateLimiter::decrement($limit, 600);
+            self::giveBack($limits);
 
             // The same key sent twice at once: the other one made the order.
             return ['order' => self::existing($key, $hash) ?? throw $e, 'created' => false];
         } catch (\Throwable $e) {
-            RateLimiter::decrement($limit, 600);
+            self::giveBack($limits);
 
             throw $e;
         }
@@ -92,6 +92,39 @@ final class PlaceOrder
         event(new OrderPlaced($order));
 
         return ['order' => $order, 'created' => true];
+    }
+
+    /**
+     * Counts one more against each limit, or against none of them: a refusal with the wait of the full one.
+     *
+     * @param  list<array{string, int}>  $limits  Key and maximum in ten minutes.
+     */
+    private static function take(array $limits): void
+    {
+        foreach ($limits as $index => [$key, $maximum]) {
+            if (RateLimiter::increment($key, 600) > $maximum) {
+                self::giveBack(array_slice($limits, 0, $index + 1));
+                $wait = RateLimiter::availableIn($key);
+
+                throw new TooManyRequestsHttpException($wait, headers: ['Retry-After' => (string) $wait]);
+            }
+        }
+    }
+
+    /** @param  list<array{string, int}>  $limits */
+    private static function giveBack(array $limits): void
+    {
+        foreach ($limits as [$key]) {
+            RateLimiter::decrement($key, 600);
+        }
+    }
+
+    /** One number however it is written: 0599…, +970599… and 00972599… are the same phone. */
+    private static function samePhone(string $phone): string
+    {
+        $digits = (string) preg_replace('/^00/', '', ltrim($phone, '+'));
+
+        return preg_match('/^97[02]0*([0-9]{8,9})$/', $digits, $match) ? '0'.$match[1] : $digits;
     }
 
     private static function existing(string $key, string $hash): ?Order
