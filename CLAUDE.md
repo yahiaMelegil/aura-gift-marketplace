@@ -446,5 +446,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   shown hero also applies then.
 - Delivery areas and `/quotes`, stage 8a-1 (Issue #163, backend only): see `backend/CLAUDE.md`. The site does not
   call them yet. Saved ready-made boxes keep their old price until stage 8c (Issue #165).
+- Guest orders and admin order endpoints, stage 8a-2 (Issue #164, backend only): see `backend/CLAUDE.md`. No screen
+  uses them yet: the panel is stage 8b, the checkout 8c.
 
 Phase 1 pages are complete.

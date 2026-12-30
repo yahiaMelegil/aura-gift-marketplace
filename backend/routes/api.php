@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\HeroSceneController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuLinkController;
 use App\Http\Controllers\Admin\OccasionController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PackagingController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DeliveryAreaController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\PublicContentCache;
@@ -41,6 +43,7 @@ Route::middleware(['throttle:public', PublicContentCache::class])->group(functio
 });
 
 Route::post('/quotes', QuoteController::class)->middleware(['throttle:quotes', PublicWrite::class]);
+Route::post('/orders', OrderController::class)->middleware(['throttle:orders', PublicWrite::class]);
 
 Route::prefix('admin')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:admin-login');
@@ -70,6 +73,11 @@ Route::prefix('admin')->group(function () {
         Route::put('/delivery-areas/{id}', [AdminDeliveryAreaController::class, 'update'])->whereNumber('id');
         Route::delete('/delivery-areas/{id}', [AdminDeliveryAreaController::class, 'destroy'])->whereNumber('id');
         Route::patch('/delivery-areas/{id}/visibility', [AdminDeliveryAreaController::class, 'visibility'])->whereNumber('id');
+
+        Route::get('/orders', [AdminOrderController::class, 'index']);
+        Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->whereNumber('id');
+        Route::patch('/orders/{id}/status', [AdminOrderController::class, 'status'])->whereNumber('id');
+        Route::post('/orders/{id}/notes', [AdminOrderController::class, 'note'])->whereNumber('id');
 
         Route::get('/card-notes', [CardNoteController::class, 'index']);
         Route::post('/card-notes', [CardNoteController::class, 'store']);

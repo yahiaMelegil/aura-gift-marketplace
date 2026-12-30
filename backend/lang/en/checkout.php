@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'price_changed' => 'The total has changed. Check it, then confirm the order.',
+    'idempotency_conflict' => 'This key was already used for a different order.',
+    'stale_status' => 'Someone else changed the status. Reload the page.',
+    'transition_not_allowed' => 'This status cannot follow the current one.',
+    'note_required' => 'Going back needs a note saying why.',
     'product_gone' => 'This box is no longer offered.',
     'product_unavailable' => 'This box is not available right now.',
     'item_unavailable' => 'This piece is not available right now.',

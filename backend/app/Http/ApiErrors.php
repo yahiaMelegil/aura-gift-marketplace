@@ -6,6 +6,8 @@ use App\Exceptions\ContentRule;
 use App\Exceptions\InvalidCredentials;
 use App\Exceptions\LastVisibleOption;
 use App\Exceptions\OfferChanged;
+use App\Exceptions\OrderConflict;
+use App\Exceptions\PriceChanged;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -40,6 +42,8 @@ final class ApiErrors
 
         return match (true) {
 
+            $e instanceof PriceChanged => new JsonResponse(['message' => __('checkout.price_changed'), 'code' => 'price_changed', 'quote' => $e->quote], 409),
+            $e instanceof OrderConflict => new JsonResponse(['message' => __('checkout.'.$e->reason), 'code' => $e->reason], 409),
             $e instanceof OfferChanged => new JsonResponse(['message' => __('admin.validation_failed'), 'code' => 'validation_failed', 'errors' => $e->errors(), 'problems' => $e->problems], 422),
             $e instanceof ValidationException => self::body(422, $e->errors(), [], null, $e instanceof InvalidCredentials ? 'invalid_credentials' : null),
             $e instanceof AuthenticationException => self::body(401),

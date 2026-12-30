@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\OfferChanged;
 use App\Models\DeliveryArea;
 use App\Models\Product;
+use Illuminate\Support\Arr;
 
 /**
  * What a cart costs today. Only names and quantities are taken from the client; every price, the delivery fee and
@@ -80,6 +81,20 @@ final class Pricing
         $fee = $subtotal >= $threshold ? 0 : $area?->fee_agorot;
 
         return ['lines' => $priced, 'subtotal_agorot' => $subtotal, 'delivery_fee_agorot' => $fee, 'total_agorot' => $subtotal + ($fee ?? 0), 'area' => $area];
+    }
+
+    /**
+     * A quote as the contract's Quote: without what only the server needs.
+     *
+     * @param  array<string, mixed>  $quote  As quote() returns it.
+     * @return array<string, mixed>
+     */
+    public static function answer(array $quote): array
+    {
+        return [
+            'lines' => array_map(fn (array $line) => Arr::except($line, ['product', 'box']), $quote['lines']),
+            ...Arr::only($quote, ['subtotal_agorot', 'delivery_fee_agorot', 'total_agorot']),
+        ];
     }
 
     /**
