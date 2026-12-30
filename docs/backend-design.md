@@ -106,16 +106,16 @@
 | الجدول | الأعمدة | فهارس وعلاقات |
 |---|---|---|
 | `delivery_areas` SD | name `T`، fee_agorot، is_active، sort | (is_active, sort). آخر منطقة فعّالة لا تُطفأ ولا تُحذف (409 `last_visible`) |
-| `orders` | number varchar(20)، idempotency_key char(36)، status enum، customer_name، phone varchar(30)، recipient_name، recipient_phone varchar(30)، preferred_delivery_date date null (رغبة غير مضمونة)، area_id FK، area_name `T` (لقطة)، address varchar(500)، notes varchar(500) null، lang char(2)، subtotal_agorot، delivery_fee_agorot، total_agorot، payment_method enum(cod) | unique(number)، unique(idempotency_key)، (status, created_at)، (phone) |
-| `order_lines` | order_id FK، type enum(product, custom_box)، product_id FK null، packaging_id FK null، card_style_id FK null، name `T`، unit_price_agorot، qty tinyint، line_total_agorot، snapshot JSON (التغليف والبطاقة بأسعارهما وصورة مصغّرة)، card_to، card_from، card_message | (order_id) |
-| `order_line_items` | order_line_id FK، box_item_id FK null، name `T`، unit_price_agorot، slots، qty | (order_line_id) |
+| `orders` | number varchar(20)، idempotency_key char(36)، request_hash char(64)، status varchar، customer_name، phone varchar(16)، recipient_name، recipient_phone varchar(16)، preferred_delivery_date date null (رغبة غير مضمونة)، area_id FK، area_name `T` (لقطة)، address varchar(500)، notes varchar(500) null، lang char(2)، subtotal_agorot، delivery_fee_agorot، total_agorot، payment_method enum(cod) | unique(number)، unique(idempotency_key)، (status, created_at)، (phone) |
+| `order_lines` | order_id FK، type enum(product, custom_box)، product_id FK null، packaging_id FK null، card_style_id FK null، name `T`، unit_price_agorot، qty tinyint، line_total_agorot، thumbnail_path null، snapshot JSON (سعر التغليف، تصميم البطاقة بسعره وصورته، محتويات الصندوق الجاهز)، card_to، card_from، card_message | (order_id) |
+| `order_line_items` | order_line_id FK، box_item_id FK null، name `T`، unit_price_agorot، slots، qty، thumbnail_path null | (order_line_id) |
 | `order_status_history` | order_id FK، from_status null، to_status، user_id FK null، note null، created_at | (order_id, created_at) |
 | `order_sequences` | year smallint (PK)، last_number int unsigned | PK(year) |
 | `order_notifications` | order_id FK، channel enum(whatsapp)، status enum(pending, sent, failed)، attempts، error text null، provider_message_id null، sent_at null | (status)، (order_id) |
 
 وجداول Laravel: `jobs`، `failed_jobs`، `cache`. **المجموع: 26 جدولاً للتطبيق.**
 
-**رقم الطلب** `AURA-YYYY-NNNNNN`: يُولَّد داخل نفس transaction الطلب بقفل `SELECT ... FOR UPDATE` على صف السنة في `order_sequences` (ينشأ الصف إن لم يوجد)، فلا يتكرر مع الطلبات المتزامنة. السنة من منطقة التطبيق الزمنية (`Asia/Hebron`) فيبدأ العدّاد من 1 مع السنة الجديدة. اختبار Pest يغطي: الطلبات المتتالية، التزامن (اتصالان على قاعدة حقيقية)، وتبدّل السنة بتثبيت الوقت.
+**رقم الطلب** `AURA-YYYY-NNNNNN`: يُولَّد داخل نفس transaction الطلب بجملة واحدة على `order_sequences` (`INSERT ... ON DUPLICATE KEY UPDATE last_number = LAST_INSERT_ID(last_number + 1)`)، تقفل صف السنة حتى الـcommit، فلا يتكرر مع الطلبات المتزامنة، والطلب الفاشل يُرجع رقمه. (بدل «إدراج ثم `SELECT ... FOR UPDATE`» الذي يتعرّض لـdeadlock مع أول طلبات السنة.) السنة بتوقيت `Asia/Hebron` (`config/orders.php`)؛ الأوقات مخزنة UTC.
 
 **الاحتفاظ بالبيانات:** الطلبات تبقى (للمحاسبة). رسائل التواصل تُحذف تلقائياً بعد 12 شهراً من تاريخ وصولها (أمر مجدول يومي)، والأرشفة اليدوية لا توقف ذلك. لا بريد إلكتروني للزبون في الطلب.
 
@@ -241,7 +241,9 @@
 
 **رسوم التوصيل على الموقع:** ‏`/settings` و`/site` يرجّعان `delivery_fee_from_agorot` (أقل منطقة فعّالة). الفوتر والسلة يستعملانه بـ8ج، ووقتها يخرج `default_delivery_fee_agorot` من الرد العام ويبقى تعبئة أولية للمنطقة الجديدة باللوحة.
 
-**صور الطلب (شرط المرحلة 8):** عند إنشاء الطلب تُنسخ الصورة المصغّرة لكل تغليف وقطعة وتصميم بطاقة إلى ملفات الطلب. رفع صورة جديدة يحذف القديمة، فلا يُخزَّن مسار صورة حيّة.
+**صور الطلب (8أ-2):** نسخة باسم تجزئة محتواها داخل `media/orders/` (تدخل بالنسخ الاحتياطي، ولا تتكرر)، وبلا رفع: `null`.
+
+**شرط المرحلة 8:** عند إنشاء الطلب تُنسخ الصورة المصغّرة لكل تغليف وقطعة وتصميم بطاقة إلى ملفات الطلب. رفع صورة جديدة يحذف القديمة، فلا يُخزَّن مسار صورة حيّة.
 
 **الباني لا يفرغ:** آخر تغليف وآخر تصميم بطاقة ظاهرين لا يُخفيان ولا يُحذفان (409 `last_visible`).
 
@@ -266,7 +268,7 @@ new → confirmed → preparing → out_for_delivery → delivered
 
 **الفاتورة:** تُبنى في اللوحة من اللقطات المخزنة فقط: رقم الطلب والتاريخ، اسم المنصة، بيانات الطالب والمستلم والمنطقة والموعد المفضّل، كل سطر بمحتوياته وسعره، نص البطاقة، المجموع والتوصيل والإجمالي، "الدفع عند الاستلام"، وسجل الحالات. طباعة بـ CSS ‏print. رقم الطلب `AURA-2026-000123` (انظر 1.4 لطريقة التوليد).
 
-**الإشعار:**
+**الإشعار** (المرحلة 9؛ بالمرحلة 8 يُطلق حدث `OrderPlaced` بعد الحفظ فقط، و`notification_status` = null):
 
 1. الطلب يُحفظ داخل transaction، وبعد الـcommit يُنشأ `order_notifications` بحالة pending ويُرسل job.
 2. الاستجابة لا تنتظر الإرسال أبداً.
