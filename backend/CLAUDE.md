@@ -128,3 +128,9 @@ keep a fixed count: admin edits content, never the count (validate it).
   `last_visible`. Items of a fixed-count section are not hidden or reordered (422). Models with pictures use `HasContentImages` (the conversions flag must stay a declared property).
   An occasion with card notes cannot be deleted. Run `node database/data/generate.mjs` (in Docker, repo root
   mounted) after changing those words in the frontend, before the first release only: seeding never overwrites.
+- Delivery areas and quotes, stage 8a-1 (Issue #163): `delivery_areas` (demo areas at 25 ₪), public `GET
+  /delivery-areas`, admin CRUD with visibility and reorder (admins only; the last active area stays, 409
+  `last_visible`), `POST /quotes` (30 a minute, body up to 32 KB, `Services/Pricing`; messages follow
+  Accept-Language; what is no longer offered answers 422 with `problems: [{line, field, reason}]`). Carts and orders
+  name things by **slug**, so the slug of boxes and builder options is set once and never reused. `/settings` and
+  `/site` also give `delivery_fee_from_agorot`.

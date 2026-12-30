@@ -31,7 +31,7 @@ class SiteController extends Controller
         return new JsonResponse(['data' => [
             'platform_name' => $names['platform_name'],
             'footer_lead' => $names['footer_lead'],
-            'settings' => SiteSettings::only(SiteSettings::CONTACT),
+            'settings' => SiteSettings::public(),
             ...BrandImages::all(),
             'menus' => ['header' => $menu(MenuLocation::Header), 'footer' => $menu(MenuLocation::Footer)],
             // Only the shown pages: the frontend hides what leads to the others.
@@ -43,6 +43,6 @@ class SiteController extends Controller
 
     public function settings(): JsonResponse
     {
-        return new JsonResponse(['data' => SiteSettings::only(SiteSettings::CONTACT)]);
+        return new JsonResponse(['data' => SiteSettings::public()]);
     }
 }

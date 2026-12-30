@@ -444,5 +444,7 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
 - Held hero (Issue #160): the home hero keeps the content and place it was first drawn with while the page is open
   (the rest of the page follows the answer at once); the next visit to the page has the new content. A hidden or newly
   shown hero also applies then.
+- Delivery areas and `/quotes`, stage 8a-1 (Issue #163, backend only): see `backend/CLAUDE.md`. The site does not
+  call them yet. Saved ready-made boxes keep their old price until stage 8c (Issue #165).
 
 Phase 1 pages are complete.
