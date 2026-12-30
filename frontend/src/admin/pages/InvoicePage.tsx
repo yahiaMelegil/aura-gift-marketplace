@@ -82,7 +82,7 @@ function Invoice({ order, brand }: { order: Order; brand?: Brand }) {
         <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-secondary pb-5">
           <img src={brand?.logo?.url ?? LOGO} alt={name} className="h-20 w-auto max-w-56" />
           <div className="text-end">
-            <h1 className="font-serif text-3xl font-bold text-primary">{title}</h1>
+            <h1 className="font-serif text-3xl leading-normal font-bold text-primary">{title}</h1>
             <p className="font-medium" dir="ltr">
               {order.number}
             </p>
