@@ -239,6 +239,19 @@ export interface DeliveryAreaInput {
 export type OrderStatus =
   'new' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled'
 
+export type NotificationStatus = 'pending' | 'sent' | 'failed'
+
+/** One try at telling the owner about an order. */
+export interface OrderNotification {
+  status: NotificationStatus
+  channel: string | null
+  attempts: number
+  /** Why it did not go, in Arabic. */
+  error: string | null
+  sent_at: string | null
+  created_at: string
+}
+
 export interface OrderSummary {
   id: number
   number: string
@@ -247,6 +260,8 @@ export interface OrderSummary {
   phone: string
   area_name: Bilingual
   total_agorot: number
+  /** The latest try; null for an order made before notifications. */
+  notification_status: NotificationStatus | null
   created_at: string
 }
 
@@ -300,4 +315,5 @@ export interface Order extends OrderSummary {
   payment_method: 'cod'
   lines: OrderLine[]
   history: OrderEntry[]
+  notifications: OrderNotification[]
 }

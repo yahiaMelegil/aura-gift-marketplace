@@ -1,4 +1,4 @@
-import type { Order, OrderStatus, Role } from '../api/types'
+import type { NotificationStatus, Order, OrderNotification, OrderStatus, Role } from '../api/types'
 
 export const ORDERS_KEY = ['admin', 'orders']
 export const orderRoles: Role[] = ['admin', 'staff']
@@ -20,6 +20,25 @@ export const STATUS_TONES: Record<OrderStatus, 'good' | 'neutral' | 'warning'> =
   delivered: 'good',
   cancelled: 'warning',
 }
+
+export const NOTIFICATION_STATUSES: NotificationStatus[] = ['failed', 'pending', 'sent']
+
+export const NOTIFICATION_TONES: Record<NotificationStatus, 'good' | 'neutral' | 'warning'> = {
+  pending: 'neutral',
+  sent: 'good',
+  failed: 'warning',
+}
+
+const minutesWaiting = ({ created_at }: OrderNotification) =>
+  (Date.now() - Date.parse(created_at)) / 60_000
+
+/** Waiting far longer than the retries explain at first: the queue or the scheduler is probably down. */
+export const isStuck = (entry: OrderNotification) =>
+  entry.status === 'pending' && minutesWaiting(entry) > 10
+
+/** Worth asking again in a few seconds: it was queued just now. */
+export const isOnItsWay = (entry: OrderNotification | undefined) =>
+  entry?.status === 'pending' && minutesWaiting(entry) < 2
 
 export type MoveKind = 'forward' | 'cancel' | 'back' | 'reopen'
 

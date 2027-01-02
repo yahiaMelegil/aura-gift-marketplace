@@ -111,7 +111,7 @@
 | `order_line_items` | order_line_id FK، box_item_id FK null، name `T`، unit_price_agorot، slots، qty، thumbnail_path null | (order_line_id) |
 | `order_status_history` | order_id FK، from_status null، to_status، user_id FK null، note null، created_at | (order_id, created_at) |
 | `order_sequences` | year smallint (PK)، last_number int unsigned | PK(year) |
-| `order_notifications` | order_id FK، channel string، status enum(pending, sent, failed)، attempts، parts_sent، error string null (رمز)، provider_message_id null، sent_at null | (status)، (order_id, id) |
+| `order_notifications` | order_id FK، channel string، status enum(pending, sent, failed)، attempts، parts_sent، error string null (رمز)، provider_message_id null، next_attempt_at null، sent_at null | (status)، (order_id, id) |
 
 وجداول Laravel: `jobs`، `failed_jobs`، `cache`. **المجموع: 26 جدولاً للتطبيق.**
 
@@ -279,6 +279,12 @@ new → confirmed → preparing → out_for_delivery → delivered
 7. **النص صرف:** بلا `parse_mode` ومعاينة الروابط مطفأة. الرسالة الطويلة (`full`) تُقسَّم على الأسطر (3500 محرف للجزء) ويُحفظ عدد المرسل منها، فلا تتكرر الأجزاء بإعادة المحاولة. تحييد محارف تنسيق واتساب يخص سائق واتساب حين يُبنى.
 8. **أوامر:** `notify:test` رسالة تجربة، و`notify:telegram-chats` يطبع أرقام المحادثات بالتوكن الموجود بالإعداد (فلا يُكتب التوكن بمتصفح ولا بسطر أوامر).
 9. **واتساب لاحقاً (#90):** سائق جديد ومتغيرات بيئة، بلا migration (القناة نص) وبلا تغيير بالـjob أو اللوحة. `OrderMessage` يحمل رقم الطلب والإجمالي والرابط منفصلة لقالب معتمد (لم أتحقق من شروط واتساب).
+
+**عرض الإشعار باللوحة (9ب):**
+- القائمة: عمود «الإشعار» (أُرسل، قيد الإرسال، فشل، «-» للطلبات الأقدم) وفلتر بحالة آخر إشعار، منها «فشل».
+- التفاصيل: بطاقة «إشعار المالك» بكل المحاولات (الأحدث أولاً)، و«إعادة الإرسال» بتأكيد في الديالوغ الموحد، للمدير والموظف، ومعطّلة ما دام الأخير قيد الإرسال.
+- قناة `log` تظهر «سجل السيرفر (لم يصل لأحد)» حتى لا يُظن أنه وصل.
+- قيد الإرسال أكثر من 10 دقائق: تنبيه في التفاصيل بالتحقق من `queue` و`scheduler`. وما دام حديثاً تُعاد قراءة الطلب كل 3 ثوانٍ لدقيقتين.
 
 ---
 

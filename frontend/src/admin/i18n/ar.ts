@@ -609,6 +609,26 @@ export const ar = {
     lineTotal: 'المجموع',
     states: 'مراحل الطلب',
     thanks: 'شكراً لاختيارك أورا.',
+    notify: {
+      title: 'إشعار المالك',
+      column: 'الإشعار',
+      filter: 'إشعار الطلب',
+      all: 'كل الإشعارات',
+      statuses: { pending: 'قيد الإرسال', sent: 'أُرسل', failed: 'فشل' },
+      channels: { log: 'سجل السيرفر (لم يصل لأحد)', telegram: 'Telegram' } as Record<
+        string,
+        string
+      >,
+      attempts: (n: string) => `المحاولات: ${n}`,
+      none: 'لا يوجد إشعار لهذا الطلب.',
+      stuck: 'لم يُرسل منذ أكثر من 10 دقائق. تحقق من أن خدمتي queue وscheduler تعملان على السيرفر.',
+      send: 'إرسال الإشعار',
+      resend: 'إعادة الإرسال',
+      confirmTitle: 'إرسال الإشعار؟',
+      confirmText: 'تُرسل رسالة جديدة عن هذا الطلب، وتبقى المحاولات السابقة في السجل.',
+      confirm: 'إرسال',
+      queued: 'أُضيف الإشعار إلى الإرسال.',
+    },
   },
   errors: {
     network: 'تعذّر الاتصال بالخادم. تحقق من الاتصال وحاول مرة أخرى.',
