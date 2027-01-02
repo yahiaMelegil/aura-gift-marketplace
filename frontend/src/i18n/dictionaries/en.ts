@@ -111,7 +111,6 @@ export const en: Dictionary = {
     demo: 'Trial version: do not enter real data.',
     total: 'Total',
     checkout: 'Checkout',
-    checkoutSoon: 'Checkout is unavailable in this version.',
     note: 'Cash on delivery',
     remove: 'Remove',
     qty: 'Quantity',

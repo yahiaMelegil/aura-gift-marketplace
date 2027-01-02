@@ -10,7 +10,7 @@ const storeOf = (name: string) =>
   `aura.${name === 'builder' ? 'builder-options' : name.replace('/', '-')}.v1`
 
 /** The API's address. A production build without one simply shows the built-in content. */
-function apiUrl(): string {
+export function apiUrl(): string {
   const url = import.meta.env.VITE_API_URL as string | undefined
   if (url) return url.replace(/\/+$/, '')
   return import.meta.env.PROD ? '' : 'http://localhost:8000/api/v1'

@@ -214,6 +214,7 @@ describe('ready-made boxes checked against the API', { timeout: 20_000 }, () => 
     const dialog = await screen.findByRole('dialog', { name: 'Your cart has changed' })
     expect(dialog).toHaveTextContent(/price changed from.*485\.00.*to.*520\.00/)
     expect(loadCart()[0]).toMatchObject({ price: 520, qty: 1 })
+    expect(screen.getByRole('link', { name: 'Checkout', hidden: true })).toBeInTheDocument()
   })
 
   it.each([

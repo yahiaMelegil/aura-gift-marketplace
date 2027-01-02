@@ -2,7 +2,10 @@ import { ArrowRight, ShoppingBag } from 'lucide-react'
 import { Link } from 'react-router'
 import { useI18n } from '../../i18n/context'
 import { useSiteContent } from '../../hooks/useSiteContent'
+import { cn } from '../../lib/cn'
 import { formatMoney } from '../../lib/format'
+
+const checkout = 'mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full text-sidebar'
 
 export function CartSummary({
   subtotal,
@@ -52,19 +55,33 @@ export function CartSummary({
             <bdi>{formatMoney(subtotal, lang)}</bdi>
           </span>
         </div>
-        {/* Checkout is built with the backend; until then the button stays off. */}
-        <button
-          type="button"
-          disabled
-          aria-describedby="checkout-soon"
-          className="mt-6 flex h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-secondary/85 text-sidebar"
-        >
-          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-          {t.cart.checkout}
-        </button>
-        <p id="checkout-soon" className="mt-3 text-center text-sm">
-          {blocked ? t.cart.fixFirst : t.cart.checkoutSoon}
-        </p>
+        {blocked ? (
+          <>
+            <button
+              type="button"
+              disabled
+              aria-describedby="checkout-blocked"
+              className={cn(checkout, 'cursor-not-allowed bg-secondary/60')}
+            >
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              {t.cart.checkout}
+            </button>
+            <p id="checkout-blocked" className="mt-3 text-center text-sm">
+              {t.cart.fixFirst}
+            </p>
+          </>
+        ) : (
+          <Link
+            to={`/${lang}/checkout`}
+            className={cn(
+              checkout,
+              'bg-secondary transition-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring active:scale-[0.98]',
+            )}
+          >
+            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            {t.cart.checkout}
+          </Link>
+        )}
         <p className="mt-1 text-center text-sm text-sidebar-foreground/80">{t.cart.note}</p>
         <Link
           to={`/${lang}/gift-boxes`}

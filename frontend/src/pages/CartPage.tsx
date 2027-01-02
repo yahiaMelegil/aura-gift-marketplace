@@ -1,6 +1,7 @@
 import { Gift } from 'lucide-react'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
+import { preloadCheckout } from '../app/lazyPages'
 import { useDocumentTitle } from '../app/useDocumentTitle'
 import { Ribbon } from '../components/brand/Ribbon'
 import { CartChanges } from '../components/cart/CartChanges'
@@ -47,6 +48,12 @@ export function CartPage() {
     if (box) return !!catalog && !!boxProblem(box, catalog)
     return !!products && !!productProblem(line, products)
   })
+  // The checkout page is fetched while the cart is read, so it opens at once.
+  const hasLines = lines.length > 0
+  useEffect(() => {
+    if (hasLines) void preloadCheckout()
+  }, [hasLines])
+
   return (
     <div className="mx-auto max-w-7xl px-5 pt-8 pb-16 md:px-10 lg:pt-10">
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">

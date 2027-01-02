@@ -13,6 +13,12 @@ export const CartPage = lazy(() =>
 export const CatalogPage = lazy(() =>
   import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage })),
 )
+const checkout = () => import('../pages/CheckoutPage')
+export const preloadCheckout = () => checkout()
+export const CheckoutPage = lazy(() => checkout().then((m) => ({ default: m.CheckoutPage })))
+export const ConfirmationPage = lazy(() =>
+  import('../pages/ConfirmationPage').then((m) => ({ default: m.ConfirmationPage })),
+)
 export const ContactPage = lazy(() =>
   import('../pages/ContactPage').then((m) => ({ default: m.ContactPage })),
 )

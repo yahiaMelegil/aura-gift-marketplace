@@ -71,7 +71,9 @@ describe('cart page', () => {
     // The total is the boxes alone: the fee depends on the area, chosen at checkout.
     expect(within(summary).getAllByText(/485\.00/)).toHaveLength(2)
     expect(within(summary).getByText('From ₪25.00')).toBeInTheDocument()
-    expect(within(summary).getByText(/worked out at checkout, free from/)).toHaveTextContent('500.00')
+    expect(within(summary).getByText(/worked out at checkout, free from/)).toHaveTextContent(
+      '500.00',
+    )
     expect(screen.getByText('One box')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Increase: Oud Evening' }))
@@ -101,14 +103,13 @@ describe('cart page', () => {
     expect(loadCart()[0].qty).toBe(1)
   })
 
-  it('keeps checkout off and says cash on delivery', async () => {
+  it('leads to the checkout and says cash on delivery', async () => {
     addToCart(box)
     await renderCart()
 
-    const checkout = screen.getByRole('button', { name: 'Checkout' })
-    expect(checkout).toBeDisabled()
-    expect(checkout).toHaveAccessibleDescription('Checkout is unavailable in this version.')
+    expect(screen.getByRole('link', { name: 'Checkout' })).toHaveAttribute('href', '/en/checkout')
     expect(within(screen.getByRole('main')).getByText('Cash on delivery')).toBeInTheDocument()
+    expect(screen.getByText('Trial version: do not enter real data.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Continue shopping' })).toHaveAttribute(
       'href',
       '/en/gift-boxes',
@@ -180,7 +181,7 @@ describe('cart page', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'السلة' })).toBeInTheDocument()
     expect(screen.getByText('صندوقان')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'إتمام الطلب' })).toBeDisabled()
+    expect(screen.getByRole('link', { name: 'إتمام الطلب' })).toBeInTheDocument()
   })
 
   it('never overwrites a damaged cart on its own, only when the buyer asks', async () => {
