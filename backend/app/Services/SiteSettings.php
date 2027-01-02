@@ -31,7 +31,11 @@ final class SiteSettings
         $values = self::only(self::CONTACT);
         $from = DeliveryArea::query()->where('is_active', true)->min('fee_agorot');
 
-        return [...$values, 'delivery_fee_from_agorot' => (int) ($from ?? $values['default_delivery_fee_agorot'])];
+        $default = $values['default_delivery_fee_agorot'];
+        // The default only pre-fills a new area in the panel: it is not a price a customer pays.
+        unset($values['default_delivery_fee_agorot']);
+
+        return [...$values, 'delivery_fee_from_agorot' => (int) ($from ?? $default)];
     }
 
     /**

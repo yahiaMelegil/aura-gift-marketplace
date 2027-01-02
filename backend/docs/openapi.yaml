@@ -3560,14 +3560,13 @@ components:
         last_page: {"type": "integer"}
     Settings:
       type: "object"
-      required: ["phone", "email", "instagram", "whatsapp", "free_delivery_threshold_agorot", "default_delivery_fee_agorot", "delivery_fee_from_agorot"]
+      required: ["phone", "email", "instagram", "whatsapp", "free_delivery_threshold_agorot", "delivery_fee_from_agorot"]
       properties:
         phone: {"type": "string"}
         email: {"type": "string"}
         instagram: {"type": "string"}
         whatsapp: {"type": "string"}
         free_delivery_threshold_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
-        default_delivery_fee_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot. Leaves the public answer in stage 8c"}
         delivery_fee_from_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot. The lowest fee of the active delivery areas"}
     MenuLink:
       type: "object"
