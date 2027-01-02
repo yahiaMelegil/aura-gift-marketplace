@@ -71,7 +71,9 @@ describe('cart page', () => {
     // The total is the boxes alone: the fee depends on the area, chosen at checkout.
     expect(within(summary).getAllByText(/485\.00/)).toHaveLength(2)
     expect(within(summary).getByText('From ₪25.00')).toBeInTheDocument()
-    expect(within(summary).getByText(/worked out at checkout, free from/)).toHaveTextContent('500.00')
+    expect(within(summary).getByText(/worked out at checkout, free from/)).toHaveTextContent(
+      '500.00',
+    )
     expect(screen.getByText('One box')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Increase: Oud Evening' }))
