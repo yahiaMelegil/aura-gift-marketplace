@@ -78,6 +78,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->whereNumber('id');
         Route::patch('/orders/{id}/status', [AdminOrderController::class, 'status'])->whereNumber('id');
         Route::post('/orders/{id}/notes', [AdminOrderController::class, 'note'])->whereNumber('id');
+        Route::post('/orders/{id}/notifications/resend', [AdminOrderController::class, 'resend'])->whereNumber('id');
 
         Route::get('/card-notes', [CardNoteController::class, 'index']);
         Route::post('/card-notes', [CardNoteController::class, 'store']);

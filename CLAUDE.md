@@ -54,7 +54,7 @@ PHP and Composer run only in Docker (image `docker/backend`, PHP 8.4 pinned). Fr
 - `docker compose run --rm backend-checks` (Composer validate, Pint, Larastan, Pest on MySQL) and
   `docker compose run --rm openapi-lint` must pass before every backend PR. Format with
   `docker compose run --rm backend-checks vendor/bin/pint`.
-- `docker compose up web queue` starts the API on http://localhost:8000 (do not start the whole file while a `dnode`
+- `docker compose up web queue scheduler` starts the API on http://localhost:8000 (do not start the whole file while a `dnode`
   dev server holds port 5173).
 - MySQL in Compose has no password and no published port. `backend/.env` and `APP_KEY` are created on the first start
   and never committed.
@@ -465,5 +465,9 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   ready-made boxes take the new price, and a gone or sold-out one stays, marked, and blocks checkout. The footer says
   "delivery from X"; the cart's total leaves the fee to checkout. The trial notice is on the cart, checkout,
   confirmation and contact form, not site-wide (the home hero is sized to the screen).
+- Order notification, stage 9a (Issue #102, backend): `OrderNotifier` with `log` and `telegram` drivers
+  (`backend/CLAUDE.md`). The message is brief (no personal data) by default. **`ORDER_NOTIFIER_DETAIL=full` is not to
+  be switched on before the owner has reviewed it**: it sends customers' data to a third party's servers. The token
+  lives in `.env` only. The panel shows it in stage 9b.
 
 Phase 1 pages are complete.

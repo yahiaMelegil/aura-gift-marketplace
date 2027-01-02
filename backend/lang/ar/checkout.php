@@ -5,6 +5,7 @@ return [
     'idempotency_conflict' => 'استُعمل هذا المفتاح لطلب مختلف.',
     'stale_status' => 'تغيّرت حالة الطلب من شخص آخر. حدّث الصفحة.',
     'transition_not_allowed' => 'لا يمكن الانتقال إلى هذه الحالة.',
+    'notification_pending' => 'يوجد إشعار قيد الإرسال لهذا الطلب.',
     'note_required' => 'الرجوع يتطلب ملاحظة تشرح السبب.',
     'product_gone' => 'هذا الصندوق لم يعد معروضاً.',
     'product_unavailable' => 'هذا الصندوق غير متوفر حالياً.',

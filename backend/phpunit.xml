@@ -31,5 +31,10 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <!-- Never a real bot in tests, whatever the developer's .env holds. -->
+        <env name="ORDER_NOTIFIER" value="" force="true"/>
+        <env name="ORDER_NOTIFIER_DETAIL" value="" force="true"/>
+        <env name="TELEGRAM_BOT_TOKEN" value="" force="true"/>
+        <env name="TELEGRAM_CHAT_ID" value="" force="true"/>
     </php>
 </phpunit>

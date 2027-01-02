@@ -91,6 +91,20 @@ services:
     healthcheck:
       disable: true
 
+  # Runs the scheduled commands: queues stuck notifications again, prunes old tokens.
+  scheduler:
+    extends:
+      service: api
+    command: ['php', 'artisan', 'schedule:work']
+    environment:
+      RUN_MIGRATIONS: ''
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
   # Everything the backend CI checks, in one go: docker compose run --rm backend-checks
   backend-checks:
     extends:

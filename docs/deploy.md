@@ -236,6 +236,47 @@ On the server, `/opt/aura/current/deploy/compose.sh ps` and `... logs --tail 100
   pattern in `/opt/aura/.env`, then `compose.sh up -d`.
 - **Disk filling up:** `docker image ls`, then `docker image prune -a` and `docker builder prune`.
 
+## The owner's notification of a new order (Telegram)
+
+Without this the notification of every order shows as failed ("not configured") in the panel; orders themselves are
+not affected. The token is a password: it goes in `/opt/aura/.env` (on your computer: `backend/.env`) and nowhere
+else, never in Git, an issue, a chat or a screenshot.
+
+1. In Telegram open **@BotFather**, send `/newbot`, and give a name and a username ending in `bot`. BotFather
+   gives the token.
+2. Put it in the settings file as `TELEGRAM_BOT_TOKEN=`.
+3. From your own account open the new bot, press **Start** and send it any message. A bot cannot write to someone who
+   has not written to it first.
+4. Apply the settings and ask for your chat id; the command uses the token from the file, so it is never typed into a
+   browser or a command line. Telegram keeps a message for this at most 24 hours.
+
+   ```bash
+   /opt/aura/current/deploy/compose.sh up -d
+   ```
+
+   ```bash
+   /opt/aura/current/deploy/compose.sh exec app php artisan notify:telegram-chats
+   ```
+
+5. Set `TELEGRAM_CHAT_ID=` to the number of your private chat and `ORDER_NOTIFIER=telegram`, apply again with
+   `compose.sh up -d`, and send a test message:
+
+   ```bash
+   /opt/aura/current/deploy/compose.sh exec app php artisan notify:test
+   ```
+
+On your computer: fill `backend/.env`, then `docker compose up -d web queue scheduler`,
+`docker compose restart queue scheduler`, and `docker compose exec api php artisan notify:telegram-chats` /
+`notify:test`.
+
+If the token may have leaked, send `/token` to BotFather for a new one and replace it. No webhook is used; if one was
+ever set on the bot, Telegram will not list its chats until it is removed.
+
+**What the message holds.** `ORDER_NOTIFIER_DETAIL=brief` (the default) names nobody: order number, date, total, number
+of lines, area and a link to the panel. `full` adds names, phone numbers, addresses and card texts: **do not switch it
+on before the owner has reviewed it.** That customer data then goes to, and stays on, a third party's servers
+(Telegram).
+
 ## Frontend on Vercel
 
 ### Create the project (once, in the Vercel dashboard)
