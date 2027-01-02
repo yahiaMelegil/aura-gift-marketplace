@@ -111,7 +111,7 @@
 | `order_line_items` | order_line_id FK، box_item_id FK null، name `T`، unit_price_agorot، slots، qty، thumbnail_path null | (order_line_id) |
 | `order_status_history` | order_id FK، from_status null، to_status، user_id FK null، note null، created_at | (order_id, created_at) |
 | `order_sequences` | year smallint (PK)، last_number int unsigned | PK(year) |
-| `order_notifications` | order_id FK، channel enum(whatsapp)، status enum(pending, sent, failed)، attempts، error text null، provider_message_id null، sent_at null | (status)، (order_id) |
+| `order_notifications` | order_id FK، channel string، status enum(pending, sent, failed)، attempts، parts_sent، error string null (رمز)، provider_message_id null، sent_at null | (status)، (order_id, id) |
 
 وجداول Laravel: `jobs`، `failed_jobs`، `cache`. **المجموع: 26 جدولاً للتطبيق.**
 
@@ -268,15 +268,17 @@ new → confirmed → preparing → out_for_delivery → delivered
 
 **الفاتورة:** تُبنى في اللوحة من اللقطات المخزنة فقط: رقم الطلب والتاريخ، اسم المنصة، بيانات الطالب والمستلم والمنطقة والموعد المفضّل، كل سطر بمحتوياته وسعره، نص البطاقة، المجموع والتوصيل والإجمالي، "الدفع عند الاستلام"، وسجل الحالات. طباعة بـ CSS ‏print. رقم الطلب `AURA-2026-000123` (انظر 1.4 لطريقة التوليد).
 
-**الإشعار** (المرحلة 9؛ بالمرحلة 8 يُطلق حدث `OrderPlaced` بعد الحفظ فقط، و`notification_status` = null):
+**الإشعار** (المرحلة 9، اعتمده المالك 2027-01-02):
 
-1. الطلب يُحفظ داخل transaction، وبعد الـcommit يُنشأ `order_notifications` بحالة pending ويُرسل job.
-2. الاستجابة لا تنتظر الإرسال أبداً.
-3. الـjob يستدعي واجهة `OrderNotifier`، حتى 5 محاولات بتباعد متزايد، ثم `failed` مع الخطأ.
-4. اللوحة تعرض الفاشلة مع "إعادة إرسال".
-5. بالتطوير: تنفيذ وهمي يكتب في السجل.
-6. **الإشعار لك أنت فقط** (رقم `order_notification_phone`). **كل نص من الزبون يُرسل كنص صرف:** تُزال محارف التحكم، وتُحيَّد محارف تنسيق واتساب (`*` `_` `~` `` ` ``)، ويُقصّ الطول. نفس القاعدة بالوحة: لا HTML ولا `dangerouslySetInnerHTML`.
-7. **المزوّد غير محدد.** الخياران للمقارنة: WhatsApp Business Cloud API الرسمي، أو وسيط خارجي. الشروط والسعر والتوفر في منطقتنا **لم أتحقق منها**: تقرير المقارنة (Issue #90) يُرسل للمالك قبل مرحلة الإشعار.
+1. **الواجهة:** `OrderNotifier::send(OrderMessage)`، والسائق من `ORDER_NOTIFIER`: ‏`log` أو `telegram`. خارج الإنتاج الافتراضي `log`. بالإنتاج لا افتراضي: بدونه يصير الإشعار `failed` («غير مهيأ») فيظهر باللوحة بدل أن يبدو مرسلاً. سائق `log` لا يكتب نص الرسالة إلا بالبيئة المحلية، وغيرها يكتب رقم الطلب فقط.
+2. **المحتوى:** `ORDER_NOTIFIER_DETAIL`، الافتراضي **`brief`** بلا بيانات شخصية: رقم الطلب، التاريخ (Asia/Hebron)، الإجمالي، عدد الأسطر، اسم المنطقة، رابط الطلب باللوحة. **`full`** (أسماء وهواتف وعناوين وبطاقات) خيار **لا يُفعَّل قبل مراجعة المالك**، لأنه ينقل بيانات الزبائن لخادم طرف ثالث. أي قيمة أخرى = `brief`. الملاحظات الداخلية لا تُرسل أبداً.
+3. **الحفظ:** سطر `pending` بـ`order_notifications` يُكتب داخل transaction الطلب، والـjob يُرسل بعد الـcommit ويحمل رقم السطر فقط. أمر مجدول كل 5 دقائق يعيد إرسال المعلّق القديم. الاستجابة لا تنتظر الإرسال.
+4. **المحاولات:** 5، بتباعد 30 ثانية ثم دقيقتين ثم 10 ثم 30 دقيقة، و`retry_after` من Telegram يُحترم. الرفض الدائم (توكن أو محادثة خاطئة) والإعداد الناقص `failed` فوراً.
+5. **لا يُخزَّن ولا يُسجَّل نص خطأ خام أبداً** (رابط Telegram يحوي التوكن): يُخزَّن رمز قصير فقط، واللوحة تعرض ترجمته.
+6. **إعادة الإرسال:** سطر جديد (السجل يبقى)، للمدير والموظف، 409 `notification_pending` إن كان هناك معلّق، وحد 5 مرات لكل طلب في 10 دقائق، وتُسجَّل بالتدقيق. `notification_status` حالة آخر سطر (`null` للطلبات الأقدم)، وقائمة الطلبات تفلتر `notification=failed`.
+7. **النص صرف:** بلا `parse_mode` ومعاينة الروابط مطفأة. الرسالة الطويلة (`full`) تُقسَّم على الأسطر (3500 محرف للجزء) ويُحفظ عدد المرسل منها، فلا تتكرر الأجزاء بإعادة المحاولة. تحييد محارف تنسيق واتساب يخص سائق واتساب حين يُبنى.
+8. **أوامر:** `notify:test` رسالة تجربة، و`notify:telegram-chats` يطبع أرقام المحادثات بالتوكن الموجود بالإعداد (فلا يُكتب التوكن بمتصفح ولا بسطر أوامر).
+9. **واتساب لاحقاً (#90):** سائق جديد ومتغيرات بيئة، بلا migration (القناة نص) وبلا تغيير بالـjob أو اللوحة. `OrderMessage` يحمل رقم الطلب والإجمالي والرابط منفصلة لقالب معتمد (لم أتحقق من شروط واتساب).
 
 ---
 
