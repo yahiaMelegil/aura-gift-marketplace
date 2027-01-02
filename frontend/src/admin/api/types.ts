@@ -241,6 +241,17 @@ export type OrderStatus =
 
 export type NotificationStatus = 'pending' | 'sent' | 'failed'
 
+/** One try at telling the owner about an order. */
+export interface OrderNotification {
+  status: NotificationStatus
+  channel: string | null
+  attempts: number
+  /** Why it did not go, in Arabic. */
+  error: string | null
+  sent_at: string | null
+  created_at: string
+}
+
 export interface OrderSummary {
   id: number
   number: string
@@ -304,4 +315,5 @@ export interface Order extends OrderSummary {
   payment_method: 'cod'
   lines: OrderLine[]
   history: OrderEntry[]
+  notifications: OrderNotification[]
 }

@@ -6,6 +6,7 @@ import { ApiError } from '../api/client'
 import { useOrder } from '../api/useOrder'
 import type { Order, OrderLine } from '../api/types'
 import { OrderHistory } from '../components/OrderHistory'
+import { OrderNotifications } from '../components/OrderNotifications'
 import { OrderStatusActions } from '../components/OrderStatusActions'
 import { OrderStatusBadge } from '../components/OrderStatusBadge'
 import { OrderThumb } from '../components/OrderThumb'
@@ -141,6 +142,10 @@ function Details({ order }: { order: Order }) {
             <Total strong label={words.grand} value={money(order.total_agorot)} />
           </dl>
           <p className="mt-2 text-end text-sm text-muted-foreground">{words.cod}</p>
+        </Card>
+
+        <Card title={words.notify.title}>
+          <OrderNotifications order={order} />
         </Card>
 
         <Card title={words.history}>

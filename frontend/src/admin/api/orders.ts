@@ -1,5 +1,5 @@
 import { request, requestPage } from './client'
-import type { Order, OrderStatus, OrderSummary } from './types'
+import type { Order, OrderNotification, OrderStatus, OrderSummary } from './types'
 
 export interface OrderQuery {
   page: number
@@ -39,3 +39,6 @@ export const moveOrder = (id: number, from: OrderStatus, status: OrderStatus, no
 
 export const addOrderNote = (id: number, note: string) =>
   request<Order>(`/admin/orders/${id}/notes`, { method: 'POST', body: { note } })
+
+export const resendNotification = (id: number) =>
+  request<OrderNotification>(`/admin/orders/${id}/notifications/resend`, { method: 'POST' })

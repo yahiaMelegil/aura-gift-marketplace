@@ -58,6 +58,16 @@ const order: Order = {
       },
     },
   ],
+  notifications: [
+    {
+      status: 'failed',
+      channel: 'telegram',
+      attempts: 5,
+      error: 'تعذّر الاتصال بخدمة الإرسال.',
+      sent_at: null,
+      created_at: stamp,
+    },
+  ],
   history: [
     { from: null, to: 'new', user: null, note: null, at: stamp },
     { from: 'new', to: 'confirmed', user: 'ريم', note: 'اتصلت بالزبون', at: stamp },
@@ -157,6 +167,13 @@ describe('the orders list', () => {
 })
 
 describe('the owner notification', () => {
+  const failed = order.notifications[0]
+  const waiting = (created_at: string) => ({
+    ...order,
+    notification_status: 'pending' as const,
+    notifications: [failed, { ...failed, status: 'pending' as const, error: null, created_at }],
+  })
+
   it('is shown in the list and filtered by', async () => {
     const user = open('/admin/orders')
     await screen.findByRole('link', { name: order.number })
@@ -164,6 +181,51 @@ describe('the owner notification', () => {
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'إشعار الطلب' }), 'failed')
     await waitFor(() => expect(asked.some((s) => s.includes('notification=failed'))).toBe(true))
+  })
+
+  it('lists the tries with their reason', async () => {
+    open('/admin/orders/7')
+
+    expect(await screen.findByText('تعذّر الاتصال بخدمة الإرسال.')).toBeVisible()
+    expect(screen.getByText('Telegram')).toBeVisible()
+    expect(screen.getByText(/المحاولات: 5/)).toBeVisible()
+  })
+
+  it('says that the log reaches nobody', async () => {
+    current = { ...order, notifications: [{ ...failed, status: 'sent', channel: 'log' }] }
+    open('/admin/orders/7')
+
+    expect(await screen.findByText('سجل السيرفر (لم يصل لأحد)')).toBeVisible()
+  })
+
+  it('is sent again after a confirmation, by staff too', async () => {
+    role = 'staff'
+    handlers['POST /admin/orders/7/notifications/resend'] = () => {
+      current = waiting(new Date().toISOString())
+      return json(202, { data: current.notifications[1] })
+    }
+    const user = open('/admin/orders/7')
+
+    await user.click(await screen.findByRole('button', { name: 'إعادة الإرسال' }))
+    expect(sent).toEqual([])
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'إرسال' }))
+
+    expect(await screen.findByText('أُضيف الإشعار إلى الإرسال.')).toBeVisible()
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'إعادة الإرسال' })).toBeDisabled(),
+    )
+    expect(sent).toEqual([['POST /admin/orders/7/notifications/resend', undefined]])
+  })
+
+  it("shows the server's refusal", async () => {
+    handlers['POST /admin/orders/7/notifications/resend'] = () =>
+      json(429, { code: 'too_many_requests', message: 'محاولات كثيرة. حاول لاحقاً.' })
+    const user = open('/admin/orders/7')
+
+    await user.click(await screen.findByRole('button', { name: 'إعادة الإرسال' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'إرسال' }))
+
+    expect(await screen.findByText(/محاولات كثيرة/)).toBeVisible()
   })
 })
 
