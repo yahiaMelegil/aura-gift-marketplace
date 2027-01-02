@@ -143,3 +143,9 @@ keep a fixed count: admin edits content, never the count (validate it).
   must match; back or reopen is admin only with a note), notes. `OrderPlaced` fires after the save;
   `notification_status` is null until stage 9.
 - Occasion slugs are set once like the other slugs carts name (Issue of stage 8b): a change is 422.
+- Order notification, stage 9a (Issue #102): `app/Notifier`, `order_notifications` (a pending row is saved with the
+  order, `SendOrderNotification` is queued after the commit with the row's id only, `notify:retry-pending` every 5
+  minutes queues stuck ones), 5 tries, `config/order_notifications.php`. Only our own error codes are stored or logged:
+  a provider's message or exception can hold the token. Tests fake HTTP (`Http::preventStrayRequests`).
+  `ORDER_NOTIFIER_DETAIL=full` stays off until the owner reviews it. Admin: `notification_status`, `?notification=`,
+  `POST /admin/orders/{id}/notifications/resend`.

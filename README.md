@@ -78,7 +78,7 @@ On the first start it installs the dependencies, creates `backend/.env` (ignored
 the database. Check it with http://localhost:8000/api/v1/health. To start only the backend:
 
 ```bash
-docker compose up web queue
+docker compose up web queue scheduler
 ```
 
 Run everything the backend CI checks (Composer, Pint, Larastan, Pest on MySQL):
