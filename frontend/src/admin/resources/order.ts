@@ -1,4 +1,4 @@
-import type { Order, OrderStatus, Role } from '../api/types'
+import type { NotificationStatus, Order, OrderStatus, Role } from '../api/types'
 
 export const ORDERS_KEY = ['admin', 'orders']
 export const orderRoles: Role[] = ['admin', 'staff']
@@ -19,6 +19,14 @@ export const STATUS_TONES: Record<OrderStatus, 'good' | 'neutral' | 'warning'> =
   out_for_delivery: 'neutral',
   delivered: 'good',
   cancelled: 'warning',
+}
+
+export const NOTIFICATION_STATUSES: NotificationStatus[] = ['failed', 'pending', 'sent']
+
+export const NOTIFICATION_TONES: Record<NotificationStatus, 'good' | 'neutral' | 'warning'> = {
+  pending: 'neutral',
+  sent: 'good',
+  failed: 'warning',
 }
 
 export type MoveKind = 'forward' | 'cancel' | 'back' | 'reopen'

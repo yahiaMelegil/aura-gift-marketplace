@@ -609,6 +609,12 @@ export const ar = {
     lineTotal: 'المجموع',
     states: 'مراحل الطلب',
     thanks: 'شكراً لاختيارك أورا.',
+    notify: {
+      column: 'الإشعار',
+      filter: 'إشعار الطلب',
+      all: 'كل الإشعارات',
+      statuses: { pending: 'قيد الإرسال', sent: 'أُرسل', failed: 'فشل' },
+    },
   },
   errors: {
     network: 'تعذّر الاتصال بالخادم. تحقق من الاتصال وحاول مرة أخرى.',

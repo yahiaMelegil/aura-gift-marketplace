@@ -18,6 +18,7 @@ const order: Order = {
   phone: '0599123456',
   area_name: { ar: 'نابلس', en: 'Nablus' },
   total_agorot: 31200,
+  notification_status: 'failed',
   created_at: stamp,
   recipient_name: 'نور',
   recipient_phone: '0599000000',
@@ -152,6 +153,17 @@ describe('the orders list', () => {
     expect(
       await screen.findByRole('button', { name: 'إعادة المحاولة' }, { timeout: 4000 }),
     ).toBeVisible()
+  })
+})
+
+describe('the owner notification', () => {
+  it('is shown in the list and filtered by', async () => {
+    const user = open('/admin/orders')
+    await screen.findByRole('link', { name: order.number })
+    expect(within(screen.getByRole('table')).getByText('فشل')).toBeVisible()
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'إشعار الطلب' }), 'failed')
+    await waitFor(() => expect(asked.some((s) => s.includes('notification=failed'))).toBe(true))
   })
 })
 

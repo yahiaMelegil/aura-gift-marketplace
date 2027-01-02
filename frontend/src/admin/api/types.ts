@@ -239,6 +239,8 @@ export interface DeliveryAreaInput {
 export type OrderStatus =
   'new' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled'
 
+export type NotificationStatus = 'pending' | 'sent' | 'failed'
+
 export interface OrderSummary {
   id: number
   number: string
@@ -247,6 +249,8 @@ export interface OrderSummary {
   phone: string
   area_name: Bilingual
   total_agorot: number
+  /** The latest try; null for an order made before notifications. */
+  notification_status: NotificationStatus | null
   created_at: string
 }
 

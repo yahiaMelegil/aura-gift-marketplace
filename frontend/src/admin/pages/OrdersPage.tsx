@@ -7,11 +7,12 @@ import { listOrders } from '../api/orders'
 import type { OrderSummary } from '../api/types'
 import { DataTable, type Column } from '../components/DataTable'
 import { latinDigits } from '../components/money'
+import { NotificationBadge } from '../components/NotificationBadge'
 import { OrderStatusBadge } from '../components/OrderStatusBadge'
 import { useTableParams } from '../components/useTableParams'
 import { t } from '../i18n'
 import { useAdminTitle } from '../layout/useAdminTitle'
-import { ORDER_STATUSES, ORDERS_KEY } from '../resources/order'
+import { NOTIFICATION_STATUSES, ORDER_STATUSES, ORDERS_KEY } from '../resources/order'
 
 const words = t.orders
 
@@ -19,15 +20,16 @@ export function OrdersPage() {
   useAdminTitle(words.title)
   const { page, search, filter, setFilter, clear } = useTableParams()
   const status = filter('status')
+  const notification = filter('notification')
   const from = filter('from')
   const to = filter('to')
-  const filtered = !!(search || status || from || to)
+  const filtered = !!(search || status || notification || from || to)
 
   const { data, error, isPending, refetch } = useQuery({
-    queryKey: [...ORDERS_KEY, 'list', page, search, status, from, to],
+    queryKey: [...ORDERS_KEY, 'list', page, search, status, notification, from, to],
     // A phone number may be typed in Arabic digits; they are stored in Latin ones.
     queryFn: ({ signal }) =>
-      listOrders({ page, search: latinDigits(search), status, from, to }, signal),
+      listOrders({ page, search: latinDigits(search), status, notification, from, to }, signal),
     placeholderData: keepPreviousData,
     // Orders arrive while the panel is open.
     staleTime: 0,
@@ -80,6 +82,16 @@ export function OrdersPage() {
       cell: (row) => <OrderStatusBadge status={row.status} />,
     },
     {
+      key: 'notification',
+      header: words.notify.column,
+      cell: (row) =>
+        row.notification_status ? (
+          <NotificationBadge status={row.notification_status} />
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        ),
+    },
+    {
       key: 'actions',
       header: t.records.actions,
       cell: (row) => (
@@ -114,6 +126,21 @@ export function OrdersPage() {
             {ORDER_STATUSES.map((value) => (
               <option key={value} value={value}>
                 {words.statuses[value]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          <span className="mb-1 block font-medium">{words.notify.filter}</span>
+          <select
+            className="field w-44"
+            value={notification}
+            onChange={(event) => setFilter('notification', event.target.value)}
+          >
+            <option value="">{words.notify.all}</option>
+            {NOTIFICATION_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {words.notify.statuses[value]}
               </option>
             ))}
           </select>

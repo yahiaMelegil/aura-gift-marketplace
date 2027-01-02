@@ -5,16 +5,22 @@ export interface OrderQuery {
   page: number
   search: string
   status: string
+  /** By each order's latest notification. */
+  notification: string
   /** Days of the shop's calendar (Hebron), as YYYY-MM-DD. */
   from: string
   to: string
 }
 
-export function listOrders({ page, search, status, from, to }: OrderQuery, signal?: AbortSignal) {
+export function listOrders(
+  { page, search, status, notification, from, to }: OrderQuery,
+  signal?: AbortSignal,
+) {
   const query = new URLSearchParams({
     page: String(page),
     ...(search && { search }),
     ...(status && { status }),
+    ...(notification && { notification }),
     ...(from && { from }),
     ...(to && { to }),
   })
