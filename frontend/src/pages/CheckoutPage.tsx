@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { queryClient } from '../app/queryClient'
 import { useDocumentTitle } from '../app/useDocumentTitle'
@@ -26,6 +26,7 @@ import {
   orderKey,
   readTyped,
   type Area,
+  type Problem,
   type Quote,
   type Receipt,
 } from '../lib/checkout'
@@ -102,7 +103,10 @@ const blank: Values = {
   website: '',
 }
 
-type Notice = { kind: 'failed'; text: string }
+type Notice =
+  | { kind: 'changed'; problems: Problem[] }
+  | { kind: 'price'; from: number; to: number }
+  | { kind: 'failed'; text: string }
 
 export function CheckoutPage() {
   const { lang, t } = useI18n()
@@ -141,6 +145,7 @@ function Checkout({
   onPlaced: () => void
 }) {
   const { lang } = useI18n()
+  const navigate = useNavigate()
   const [notice, setNotice] = useState<Notice | null>(null)
   const [sending, setSending] = useState(false)
   // Set at once, so two quick presses send once.
@@ -199,6 +204,21 @@ function Checkout({
     }
   }
 
+  /** What is no longer offered, said in the shared dialog. */
+  const changed = (problems: Problem[]) => {
+    if (problems.some((problem) => problem.field === 'area_id')) setValue('area_id', '')
+    readAgain()
+    setNotice({ kind: 'changed', problems })
+  }
+
+  const quoteProblems = quote.error instanceof ApiFailure ? quote.error.body.problems : undefined
+  useEffect(() => {
+    // The server's answer is announced once.
+    if (quoteProblems?.length) changed(quoteProblems)
+    // Once for each answer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quote.error])
+
   const priced = quote.data
   const cartTotal = Math.round(lines.reduce((sum, line) => sum + line.price * line.qty, 0) * 100)
   const ready = !!priced && !quote.isPlaceholderData && !quote.isError && areaId !== null
@@ -235,17 +255,22 @@ function Checkout({
       onPlaced()
       clearCart()
     } catch (error) {
-      refused(error)
+      refused(error, total)
     } finally {
       busy.current = false
       setSending(false)
     }
   }
 
-  const refused = (error: unknown) => {
+  const refused = (error: unknown, total: number) => {
     const failed = (text: string) => setNotice({ kind: 'failed', text })
     if (!(error instanceof ApiFailure)) return failed(words.network)
     const { status, body, retryAfter } = error
+    if (status === 409 && body.code === 'price_changed' && body.quote) {
+      readAgain()
+      void quote.refetch()
+      return setNotice({ kind: 'price', from: total, to: body.quote.total_agorot })
+    }
     if (status === 409) {
       forgetOrderKey()
       return failed(words.again)
@@ -255,6 +280,7 @@ function Checkout({
       const minutes = plural(words.minutes, count, formatNumber(count, lang), lang)
       return failed([body.message, words.wait.replace('%s', minutes)].filter(Boolean).join(' '))
     }
+    if (status === 422 && body.problems?.length) return changed(body.problems)
     if (status === 422 && body.errors) {
       const unknown: string[] = []
       for (const [field, messages] of Object.entries(body.errors)) {
@@ -283,6 +309,18 @@ function Checkout({
     error: errors[name]?.message,
     reserve: true,
   })
+  const toCart = () => {
+    readAgain()
+    navigate(`/${lang}/cart`)
+  }
+  const nameOf = (problem: Problem) =>
+    problem.line === null ? '' : (lines[problem.line]?.name[lang] ?? '')
+  const sentence = (problem: Problem) =>
+    (
+      words.reasons[problem.reason as keyof CheckoutWords['reasons']] ?? words.reasons.other
+    ).replace('%s', nameOf(problem))
+  const onlyArea =
+    notice?.kind === 'changed' && notice.problems.every((problem) => problem.field === 'area_id')
   const money = (agorot: number) => formatMoney(agorot / 100, lang)
   const button = (label: string, onClick: () => void, kind = 'btn-primary') => (
     <button type="button" className={`btn ${kind} btn-sm`} onClick={onClick}>
@@ -404,7 +442,7 @@ function Checkout({
             )}
             {priced && <OrderSummary quote={priced} words={words} />}
             {quote.isFetching && !priced && <p role="status">{words.pricing}</p>}
-            {quote.isError && (
+            {quote.isError && !quoteProblems && (
               <p role="alert" className="mt-3 text-sm">
                 {words.quoteFailed}{' '}
                 <button type="button" className="underline" onClick={() => void quote.refetch()}>
@@ -431,6 +469,44 @@ function Checkout({
         </aside>
       </form>
 
+      <Dialog
+        open={notice?.kind === 'changed'}
+        title={words.changedTitle}
+        onClose={close}
+        actions={onlyArea ? button(words.ok, close) : button(words.toCart, toCart)}
+      >
+        {notice?.kind === 'changed' && (
+          <>
+            {!onlyArea && <p className="mb-2">{words.changedBody}</p>}
+            <ul className="space-y-2 text-foreground">
+              {[...new Set(notice.problems.map(sentence))].map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Dialog>
+      <Dialog
+        open={notice?.kind === 'price'}
+        title={words.priceTitle}
+        onClose={close}
+        actions={
+          <>
+            {button(words.priceCancel, close, 'btn-outline')}
+            {button(words.priceConfirm, () => {
+              if (notice?.kind !== 'price') return
+              close()
+              void handleSubmit((form) => place(form, notice.to))()
+            })}
+          </>
+        }
+      >
+        {notice?.kind === 'price' && (
+          <p>
+            {words.priceBody.replace('%to', money(notice.to)).replace('%from', money(notice.from))}
+          </p>
+        )}
+      </Dialog>
       <Dialog
         open={notice?.kind === 'failed'}
         title={words.failedTitle}

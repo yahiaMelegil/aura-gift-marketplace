@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -132,6 +132,41 @@ describe('checkout', { timeout: 20_000 }, () => {
 
     await screen.findByText('AURA-2026-000009')
     expect(orders[1].headers['Idempotency-Key']).toBe(orders[0].headers['Idempotency-Key'])
+  })
+
+  it('asks before placing at a changed total, with another key', async () => {
+    orderAnswers = [
+      () => {
+        unit = 50000
+        return json(409, { code: 'price_changed', message: 'x', quote: quoteOf(50000, 0) })
+      },
+    ]
+    const { user } = await open()
+    await fill(user)
+    await user.click(send())
+
+    const dialog = await screen.findByRole('dialog', { name: 'The total changed' })
+    expect(dialog).toHaveTextContent(/500\.00.*510\.00/)
+    await user.click(within(dialog).getByRole('button', { name: /Place it with the new total/ }))
+
+    await screen.findByText('AURA-2026-000009')
+    expect(orders[1].body.expected_total_agorot).toBe(50000)
+    expect(orders[1].headers['Idempotency-Key']).not.toBe(orders[0].headers['Idempotency-Key'])
+  })
+
+  it('names what is no longer offered and leads back to the cart', async () => {
+    quoteAnswer = () =>
+      json(422, {
+        message: 'x',
+        problems: [{ line: 0, field: 'lines.0.product', reason: 'product_unavailable' }],
+      })
+    const { user, router } = await open()
+
+    const dialog = await screen.findByRole('dialog', { name: 'Something changed' })
+    expect(dialog).toHaveTextContent('Oud Evening: sold out for now.')
+    await user.click(within(dialog).getByRole('button', { name: 'Back to the cart' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/en/cart'))
+    expect(loadCart()).toHaveLength(1)
   })
 
   it("puts the server's field errors on their fields", async () => {
