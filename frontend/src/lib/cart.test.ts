@@ -7,7 +7,7 @@ import {
   loadCart,
   removeCartLine,
   setCartQty,
-  shippingFor,
+  freeDelivery,
 } from './cart'
 
 const box = { id: 'a', name: { ar: 'أ', en: 'A' }, price: 10 }
@@ -47,11 +47,11 @@ describe('cart changes', () => {
   })
 })
 
-describe('shipping', () => {
-  it('charges 25 below 500 and is free from 500', () => {
+describe('delivery', () => {
+  it('is free from 500, and depends on the area below it', () => {
     expect(cartSubtotal([{ ...box, qty: 3 }])).toBe(30)
-    expect(shippingFor(0)).toBe(0)
-    expect(shippingFor(499.99)).toBe(25)
-    expect(shippingFor(500)).toBe(0)
+    expect(freeDelivery(0)).toBe(false)
+    expect(freeDelivery(499.99)).toBe(false)
+    expect(freeDelivery(500)).toBe(true)
   })
 })

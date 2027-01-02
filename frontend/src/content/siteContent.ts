@@ -112,7 +112,7 @@ export function readContent(data: unknown): SiteContent {
       whatsapp: text(settings.whatsapp) || base.contact.whatsapp,
     },
     rates: {
-      fee: money(settings.default_delivery_fee_agorot, base.rates.fee),
+      from: money(settings.delivery_fee_from_agorot, base.rates.from),
       freeFrom: money(settings.free_delivery_threshold_agorot, base.rates.freeFrom),
     },
     pageTitles: titles(site.page_titles),

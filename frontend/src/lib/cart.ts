@@ -79,18 +79,20 @@ export function clearCart() {
   saveCart([])
 }
 
-/** Delivery amounts in shekels. These are used until the admin panel's values arrive from the API. */
+/**
+ * Delivery amounts in shekels: the cheapest area's fee and the free delivery amount. The fee itself depends on the
+ * area, chosen at checkout. These are used until the admin panel's values arrive from the API.
+ */
 export interface Rates {
-  fee: number
+  from: number
   freeFrom: number
 }
-export const DEFAULT_RATES: Rates = { fee: 25, freeFrom: 500 }
+export const DEFAULT_RATES: Rates = { from: 25, freeFrom: 500 }
 
 export const cartSubtotal = (lines: CartLine[]) =>
   lines.reduce((sum, line) => sum + line.price * line.qty, 0)
 
-export const shippingFor = (subtotal: number, rates = DEFAULT_RATES) =>
-  subtotal === 0 || subtotal >= rates.freeFrom ? 0 : rates.fee
+export const freeDelivery = (subtotal: number, rates = DEFAULT_RATES) => subtotal >= rates.freeFrom
 
 export function cartCount() {
   try {

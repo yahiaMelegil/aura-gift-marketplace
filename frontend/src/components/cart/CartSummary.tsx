@@ -6,13 +6,11 @@ import { formatMoney } from '../../lib/format'
 
 export function CartSummary({
   subtotal,
-  shipping,
-  total,
+  free,
   blocked,
 }: {
   subtotal: number
-  shipping: number
-  total: number
+  free: boolean
   /** A box in the cart cannot be ordered as it is. */
   blocked: boolean
 }) {
@@ -34,24 +32,24 @@ export function CartSummary({
           </div>
           <div className="flex items-baseline justify-between gap-3">
             <dt>{t.cart.delivery}</dt>
-            <dd className={shipping === 0 ? 'text-summary-highlight' : 'tabular'}>
-              {shipping === 0 ? t.cart.free : <bdi>{formatMoney(shipping, lang)}</bdi>}
+            <dd className={free ? 'text-summary-highlight' : 'tabular'}>
+              {free ? t.cart.free : t.cart.feeFrom.replace('%s', formatMoney(rates.from, lang))}
             </dd>
           </div>
         </dl>
-        {shipping > 0 && (
+        {!free && (
           <p className="mt-3 text-sm text-sidebar-foreground/80">
-            {t.cart.freeFrom.replace('%s', formatMoney(rates.freeFrom, lang))}
+            {t.cart.byArea.replace('%s', formatMoney(rates.freeFrom, lang))}
           </p>
         )}
         <div className="my-5 h-px bg-summary-highlight/70" />
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-lg">{t.cart.total}</span>
           <span
-            key={total}
+            key={subtotal}
             className="font-display tabular animate-price text-4xl text-summary-highlight"
           >
-            <bdi>{formatMoney(total, lang)}</bdi>
+            <bdi>{formatMoney(subtotal, lang)}</bdi>
           </span>
         </div>
         {/* Checkout is built with the backend; until then the button stays off. */}

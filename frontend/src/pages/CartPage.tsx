@@ -6,6 +6,7 @@ import { Ribbon } from '../components/brand/Ribbon'
 import { CartChanges } from '../components/cart/CartChanges'
 import { CartLineCard } from '../components/cart/CartLineCard'
 import { CartSummary } from '../components/cart/CartSummary'
+import { DemoNotice } from '../components/cart/DemoNotice'
 import { useFreshBuilderCatalog } from '../hooks/useBuilderCatalog'
 import { useCart } from '../hooks/useCart'
 import { useFreshProducts } from '../hooks/useProducts'
@@ -34,7 +35,7 @@ function lineLabels(lines: CartLine[], lang: 'ar' | 'en') {
 
 export function CartPage() {
   const { lang, t } = useI18n()
-  const { lines, damaged, subtotal, shipping, total } = useCart()
+  const { lines, damaged, subtotal, free } = useCart()
   const heading = useRef<HTMLHeadingElement>(null)
   useDocumentTitle(`${t.cart.pageTitle} | ${t.brand}`)
   const boxes = lines.reduce((sum, line) => sum + line.qty, 0)
@@ -75,6 +76,7 @@ export function CartPage() {
         </div>
       )}
       {lines.length > 0 && <CartChanges lines={lines} />}
+      {lines.length > 0 && <DemoNotice className="mt-6" />}
       {lines.length === 0 ? (
         !damaged && (
           <div className="mx-auto flex max-w-md flex-col items-center py-16 text-center">
@@ -100,7 +102,7 @@ export function CartPage() {
               />
             ))}
           </ul>
-          <CartSummary subtotal={subtotal} shipping={shipping} total={total} blocked={blocked} />
+          <CartSummary subtotal={subtotal} free={free} blocked={blocked} />
         </div>
       )}
     </div>

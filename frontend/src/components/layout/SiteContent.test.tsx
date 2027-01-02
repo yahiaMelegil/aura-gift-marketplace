@@ -13,7 +13,7 @@ const data = {
   settings: {
     phone: '+970 59 000 0000',
     free_delivery_threshold_agorot: 40_000,
-    default_delivery_fee_agorot: 3000,
+    delivery_fee_from_agorot: 3000,
   },
   menus: {
     header: [{ route_key: 'about', label: { ar: 'قصتنا', en: 'Our story' } }],
@@ -56,7 +56,7 @@ describe('content from the API', () => {
     expect(screen.getByRole('link', { name: 'Write to us' })).toHaveAttribute('href', '/en/contact')
     expect(screen.getByRole('img', { name: 'AURA GIFTS' })).toHaveAttribute('src', data.logo.url)
     expect(screen.getByText('A new line')).toBeInTheDocument()
-    expect(screen.getByText('Delivery: ₪30.00')).toBeInTheDocument()
+    expect(screen.getByText('Delivery from ₪30.00')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '+970 59 000 0000' })).toBeInTheDocument()
     expect(globalThis.fetch).toHaveBeenCalledTimes(1)
   })
@@ -66,8 +66,8 @@ describe('content from the API', () => {
     addToCart({ id: 'a', name: { ar: 'أ', en: 'A' }, price: 100 })
     show(<CartPage />)
 
-    expect(await screen.findByText(/orders from ₪400\.00/)).toBeInTheDocument()
-    expect(screen.getByText('₪130.00')).toBeInTheDocument()
+    expect(await screen.findByText(/free from ₪400\.00/)).toBeInTheDocument()
+    expect(screen.getByText('From ₪30.00')).toBeInTheDocument()
   })
 
   it('asks only after the page has loaded', async () => {
@@ -94,7 +94,7 @@ describe('content from the API', () => {
 
     await vi.waitFor(() => expect(globalThis.fetch).toHaveBeenCalled())
     expect(screen.getAllByRole('link', { name: 'Gift Boxes' }).length).toBeGreaterThan(0)
-    expect(screen.getByText('Delivery: ₪25.00')).toBeInTheDocument()
+    expect(screen.getByText('Delivery from ₪25.00')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'AURA' })).toHaveAttribute(
       'src',
       '/brand/aura-logo-480.webp',
