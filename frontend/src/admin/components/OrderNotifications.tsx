@@ -6,7 +6,7 @@ import { ApiError } from '../api/client'
 import { resendNotification } from '../api/orders'
 import type { Order, OrderNotification } from '../api/types'
 import { t } from '../i18n'
-import { ORDERS_KEY } from '../resources/order'
+import { isStuck, ORDERS_KEY } from '../resources/order'
 import { NotificationBadge } from './NotificationBadge'
 import { useRefusal } from './refusalContext'
 import { useToast } from './toastContext'
@@ -61,6 +61,12 @@ export function OrderNotifications({ order }: { order: Order }) {
         </ol>
       ) : (
         <p className="text-sm text-muted-foreground">{words.none}</p>
+      )}
+
+      {latest && isStuck(latest) && (
+        <p role="status" className="mt-3 text-sm font-medium text-destructive">
+          {words.stuck}
+        </p>
       )}
 
       <button

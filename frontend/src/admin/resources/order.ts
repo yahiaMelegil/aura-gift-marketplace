@@ -32,6 +32,10 @@ export const NOTIFICATION_TONES: Record<NotificationStatus, 'good' | 'neutral' |
 const minutesWaiting = ({ created_at }: OrderNotification) =>
   (Date.now() - Date.parse(created_at)) / 60_000
 
+/** Waiting far longer than the retries explain at first: the queue or the scheduler is probably down. */
+export const isStuck = (entry: OrderNotification) =>
+  entry.status === 'pending' && minutesWaiting(entry) > 10
+
 /** Worth asking again in a few seconds: it was queued just now. */
 export const isOnItsWay = (entry: OrderNotification | undefined) =>
   entry?.status === 'pending' && minutesWaiting(entry) < 2

@@ -215,6 +215,15 @@ describe('the owner notification', () => {
       expect(screen.getByRole('button', { name: 'إعادة الإرسال' })).toBeDisabled(),
     )
     expect(sent).toEqual([['POST /admin/orders/7/notifications/resend', undefined]])
+    // Just queued: nothing to worry about yet.
+    expect(screen.queryByText(/queue/)).toBeNull()
+  })
+
+  it('warns when one has waited too long', async () => {
+    current = waiting(new Date(Date.now() - 11 * 60_000).toISOString())
+    open('/admin/orders/7')
+
+    expect(await screen.findByText(/queue وscheduler/)).toBeVisible()
   })
 
   it("shows the server's refusal", async () => {
