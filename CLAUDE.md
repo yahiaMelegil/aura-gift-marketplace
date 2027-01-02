@@ -469,5 +469,8 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   (`backend/CLAUDE.md`). The message is brief (no personal data) by default. **`ORDER_NOTIFIER_DETAIL=full` is not to
   be switched on before the owner has reviewed it**: it sends customers' data to a third party's servers. The token
   lives in `.env` only. The panel shows it in stage 9b.
+- Notifications in the panel, stage 9b (Issue #176): the orders list shows the latest notification and filters by
+  it; the order has every try, "send again" through the shared dialog, and a warning when one waits over 10 minutes.
+  The `log` channel says it reached nobody.
 
 Phase 1 pages are complete.
