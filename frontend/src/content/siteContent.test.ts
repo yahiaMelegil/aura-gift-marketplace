@@ -10,7 +10,7 @@ const answer = {
     instagram: '',
     whatsapp: '',
     free_delivery_threshold_agorot: 40_000,
-    default_delivery_fee_agorot: 3050,
+    delivery_fee_from_agorot: 3050,
   },
   menus: {
     header: [
@@ -30,7 +30,7 @@ describe('readContent', () => {
     const content = readContent(answer)
 
     expect(content.platformName.en).toBe('AURA GIFTS')
-    expect(content.rates).toEqual({ fee: 30.5, freeFrom: 400 })
+    expect(content.rates).toEqual({ from: 30.5, freeFrom: 400 })
     expect(content.contact.phone).toBe('+970 59 000 0000')
     expect(content.header).toEqual([
       { path: 'about', key: 'about', label: { ar: 'قصتنا', en: 'Story' } },

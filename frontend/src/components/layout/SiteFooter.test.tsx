@@ -43,7 +43,7 @@ describe('footer content', () => {
   it('takes the delivery chips from the cart rules and links the pages as tags', () => {
     renderFooter()
 
-    expect(screen.getByText('Delivery: ₪25.00')).toBeInTheDocument()
+    expect(screen.getByText('Delivery from ₪25.00')).toBeInTheDocument()
     expect(screen.getByText('Free delivery on orders from ₪500.00')).toBeInTheDocument()
     expect(screen.getByText('Cash on delivery')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Gift Boxes' })).toHaveAttribute(

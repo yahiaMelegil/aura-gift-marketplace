@@ -2,17 +2,18 @@ import { ArrowRight, ShoppingBag } from 'lucide-react'
 import { Link } from 'react-router'
 import { useI18n } from '../../i18n/context'
 import { useSiteContent } from '../../hooks/useSiteContent'
+import { cn } from '../../lib/cn'
 import { formatMoney } from '../../lib/format'
+
+const checkout = 'mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full text-sidebar'
 
 export function CartSummary({
   subtotal,
-  shipping,
-  total,
+  free,
   blocked,
 }: {
   subtotal: number
-  shipping: number
-  total: number
+  free: boolean
   /** A box in the cart cannot be ordered as it is. */
   blocked: boolean
 }) {
@@ -34,39 +35,53 @@ export function CartSummary({
           </div>
           <div className="flex items-baseline justify-between gap-3">
             <dt>{t.cart.delivery}</dt>
-            <dd className={shipping === 0 ? 'text-summary-highlight' : 'tabular'}>
-              {shipping === 0 ? t.cart.free : <bdi>{formatMoney(shipping, lang)}</bdi>}
+            <dd className={free ? 'text-summary-highlight' : 'tabular'}>
+              {free ? t.cart.free : t.cart.feeFrom.replace('%s', formatMoney(rates.from, lang))}
             </dd>
           </div>
         </dl>
-        {shipping > 0 && (
+        {!free && (
           <p className="mt-3 text-sm text-sidebar-foreground/80">
-            {t.cart.freeFrom.replace('%s', formatMoney(rates.freeFrom, lang))}
+            {t.cart.byArea.replace('%s', formatMoney(rates.freeFrom, lang))}
           </p>
         )}
         <div className="my-5 h-px bg-summary-highlight/70" />
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-lg">{t.cart.total}</span>
           <span
-            key={total}
+            key={subtotal}
             className="font-display tabular animate-price text-4xl text-summary-highlight"
           >
-            <bdi>{formatMoney(total, lang)}</bdi>
+            <bdi>{formatMoney(subtotal, lang)}</bdi>
           </span>
         </div>
-        {/* Checkout is built with the backend; until then the button stays off. */}
-        <button
-          type="button"
-          disabled
-          aria-describedby="checkout-soon"
-          className="mt-6 flex h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-secondary/85 text-sidebar"
-        >
-          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-          {t.cart.checkout}
-        </button>
-        <p id="checkout-soon" className="mt-3 text-center text-sm">
-          {blocked ? t.cart.fixFirst : t.cart.checkoutSoon}
-        </p>
+        {blocked ? (
+          <>
+            <button
+              type="button"
+              disabled
+              aria-describedby="checkout-blocked"
+              className={cn(checkout, 'cursor-not-allowed bg-secondary/60')}
+            >
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              {t.cart.checkout}
+            </button>
+            <p id="checkout-blocked" className="mt-3 text-center text-sm">
+              {t.cart.fixFirst}
+            </p>
+          </>
+        ) : (
+          <Link
+            to={`/${lang}/checkout`}
+            className={cn(
+              checkout,
+              'bg-secondary transition-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring active:scale-[0.98]',
+            )}
+          >
+            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            {t.cart.checkout}
+          </Link>
+        )}
         <p className="mt-1 text-center text-sm text-sidebar-foreground/80">{t.cart.note}</p>
         <Link
           to={`/${lang}/gift-boxes`}

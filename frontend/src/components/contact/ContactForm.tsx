@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useI18n } from '../../i18n/context'
+import { DemoNotice } from '../cart/DemoNotice'
 import { Field } from '../form/Field'
 
 export function ContactForm() {
@@ -46,6 +47,7 @@ export function ContactForm() {
       noValidate
       className="shadow-luxe-sm rounded-2xl border border-border bg-card p-5 sm:p-7 [&_.field]:scroll-my-24 [&_.field]:text-base"
     >
+      <DemoNotice className="mb-5" />
       <div className="grid gap-x-5 gap-y-1 sm:grid-cols-2">
         <Field reserve id="contact-name" label={t.contact.name} error={errors.name?.message}>
           <input

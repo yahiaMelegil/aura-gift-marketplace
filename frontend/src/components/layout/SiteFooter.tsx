@@ -19,7 +19,7 @@ export function SiteFooter() {
   const footer = useRef<HTMLElement>(null)
   const { rates, platformName, markDark } = useSiteContent()
   const chips = [
-    `${t.cart.delivery}: ${formatMoney(rates.fee, lang)}`,
+    t.cart.deliveryFrom.replace('%s', formatMoney(rates.from, lang)),
     t.cart.freeFrom.replace('%s', formatMoney(rates.freeFrom, lang)),
     t.cart.note,
   ]

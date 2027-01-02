@@ -52,7 +52,7 @@ it('saves changes, shows them publicly, bumps the version once and audits them',
     $public = $this->getJson('/api/v1/settings')
         ->assertJsonPath('data.phone', '+970 59 000 0000')
         ->assertJsonPath('data.free_delivery_threshold_agorot', 60000)
-        ->assertJsonPath('data.default_delivery_fee_agorot', 3000);
+        ->assertJsonMissingPath('data.default_delivery_fee_agorot');
     expect($public->getContent())->not->toContain('0599111111')
         ->and(ContentVersion::current())->toBe($version + 1);
 
