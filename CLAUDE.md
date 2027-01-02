@@ -457,5 +457,13 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   internal notes, an A4 invoice and a delivery slip without prices, both without notes or staff names). Dates show in
   Asia/Hebron (`lib/format.ts`). Slugs of boxes, occasions and builder options are read only once saved, and the
   server refuses a change (422).
+- Checkout, confirmation and cart, stage 8c (Issues #165, #103): `/:lang/checkout` and `/order-confirmed` are lazy,
+  their words in `i18n/checkout.ts` (not in the dictionaries) and their requests in `lib/checkout.ts`. Only slugs,
+  quantities and typed texts are sent; the server prices (`/quotes` from the checkout only). The same details keep
+  the same `Idempotency-Key`, also after a reload; typed details stay in memory, never in storage; the receipt is in
+  `sessionStorage` without personal data. `problems`, `price_changed` and 429 go to the shared dialog. Saved
+  ready-made boxes take the new price, and a gone or sold-out one stays, marked, and blocks checkout. The footer says
+  "delivery from X"; the cart's total leaves the fee to checkout. The trial notice is on the cart, checkout,
+  confirmation and contact form, not site-wide (the home hero is sized to the screen).
 
 Phase 1 pages are complete.

@@ -133,7 +133,7 @@ keep a fixed count: admin edits content, never the count (validate it).
   `last_visible`), `POST /quotes` (30 a minute, body up to 32 KB, `Services/Pricing`; messages follow
   Accept-Language; what is no longer offered answers 422 with `problems: [{line, field, reason}]`). Carts and orders
   name things by **slug**, so the slug of boxes and builder options is set once and never reused. `/settings` and
-  `/site` also give `delivery_fee_from_agorot`.
+  `/site` also give `delivery_fee_from_agorot`; since 8c they no longer give `default_delivery_fee_agorot` (admin only).
 - Orders, stage 8a-2 (Issue #164): `POST /orders` (required `Idempotency-Key`; the body's fingerprint is kept, so
   another body under the same key is 409 `idempotency_conflict`; a different total is 409 `price_changed`; limits
   in `config/orders.php`, (Issue #168): 60 requests,
