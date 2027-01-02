@@ -7,6 +7,7 @@ use App\Events\OrderPlaced;
 use App\Exceptions\OrderConflict;
 use App\Exceptions\PriceChanged;
 use App\Models\Order;
+use App\Models\OrderNotification;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +76,7 @@ final class PlaceOrder
                 }
 
                 $order->history()->create(['to_status' => OrderStatus::New->value]);
+                OrderNotification::waiting($order);
 
                 return $order;
             }, 3);

@@ -5,6 +5,7 @@ return [
     'idempotency_conflict' => 'This key was already used for a different order.',
     'stale_status' => 'Someone else changed the status. Reload the page.',
     'transition_not_allowed' => 'This status cannot follow the current one.',
+    'notification_pending' => 'A notification for this order is already being sent.',
     'note_required' => 'Going back needs a note saying why.',
     'product_gone' => 'This box is no longer offered.',
     'product_unavailable' => 'This box is not available right now.',

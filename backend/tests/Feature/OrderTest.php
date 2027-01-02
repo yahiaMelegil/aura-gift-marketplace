@@ -71,7 +71,7 @@ it('saves the order with frozen names and prices and answers with nothing person
         ->assertJsonPath('data.lines.0.unit_price_agorot', $ready->unit_price_agorot)
         ->assertJsonPath('data.lines.1.items.0.unit_price_agorot', 5800)
         ->assertJsonPath('data.lines.1.card.to', 'Noor')
-        ->assertJsonPath('data.notification_status', null)
+        ->assertJsonPath('data.notification_status', 'pending')
         ->assertJsonPath('data.history.0.to', 'new');
 });
 

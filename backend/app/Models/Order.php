@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property int $total_agorot
  * @property string $payment_method
  * @property Carbon $created_at
+ * @property-read OrderNotification|null $latestNotification
  */
 class Order extends Model
 {
@@ -41,6 +43,18 @@ class Order extends Model
     public function history(): HasMany
     {
         return $this->hasMany(OrderStatusEntry::class)->orderBy('id');
+    }
+
+    /** @return HasMany<OrderNotification, $this> */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(OrderNotification::class)->orderBy('id');
+    }
+
+    /** @return HasOne<OrderNotification, $this> */
+    public function latestNotification(): HasOne
+    {
+        return $this->hasOne(OrderNotification::class)->latestOfMany();
     }
 
     protected function casts(): array

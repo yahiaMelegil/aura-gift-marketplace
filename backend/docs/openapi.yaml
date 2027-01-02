@@ -3144,6 +3144,12 @@ paths:
           in: "query"
           required: false
           schema: {"type": "string", "format": "date"}
+        -
+          name: "notification"
+          in: "query"
+          required: false
+          description: "By each order's latest notification"
+          schema: {"type": "string", "enum": ["pending", "sent", "failed"]}
       security: [{"bearer": []}]
       x-roles: ["admin", "staff"]
       responses:
@@ -3274,18 +3280,34 @@ paths:
   "/admin/orders/{id}/notifications/resend":
     post:
       tags: ["admin orders"]
-      summary: "Queue the notification again"
+      summary: "Queue the notification again, as a new row. At most 5 an order in 10 minutes"
       operationId: "postAdminOrdersByIdNotificationsResend"
       parameters: [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}]
       security: [{"bearer": []}]
       x-roles: ["admin", "staff"]
       responses:
-        "202": {"description": "Queued"}
+        "202":
+          description: "Queued"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["data"]
+                properties: {"data": {"$ref": "#/components/schemas/Notification"}}
         "401":
           description: "Not signed in"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
         "403":
           description: "Role not allowed"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "404":
+          description: "Not found"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "409":
+          description: "notification_pending: one is still waiting"
+          content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+        "429":
+          description: "Too many resends of this order (Retry-After)"
           content: {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
   "/admin/contact-messages":
     get:
@@ -4341,9 +4363,11 @@ components:
         order_notification_phone: {"type": "string"}
     Notification:
       type: "object"
-      required: ["status", "attempts", "error", "sent_at"]
+      required: ["status", "channel", "attempts", "error", "sent_at", "created_at"]
       properties:
         status: {"type": "string", "enum": ["pending", "sent", "failed"]}
+        channel: {"type": ["string", "null"], "description": "log or telegram; null before the first try"}
+        created_at: {"type": "string", "format": "date-time"}
         attempts: {"type": "integer"}
         error: {"type": ["string", "null"]}
         sent_at: {"type": ["string", "null"], "format": "date-time"}
@@ -4370,7 +4394,7 @@ components:
         area_name: {"$ref": "#/components/schemas/Bi"}
         total_agorot: {"type": "integer", "minimum": 0, "description": "ILS agorot (price x 100)"}
         created_at: {"type": "string", "format": "date-time"}
-        notification_status: {"type": ["string", "null"], "enum": ["pending", "sent", "failed", null], "description": "Null until notifications exist (stage 9)"}
+        notification_status: {"type": ["string", "null"], "enum": ["pending", "sent", "failed", null], "description": "The latest notification; null for orders made before stage 9"}
     AdminOrder:
       allOf:
         - {"$ref": "#/components/schemas/OrderSummary"}

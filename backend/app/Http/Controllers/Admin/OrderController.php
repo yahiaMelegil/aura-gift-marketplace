@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\NotificationStatus;
 use App\Enums\OrderStatus;
 use App\Exceptions\OrderConflict;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendOrderNotification;
 use App\Models\Order;
 use App\Models\OrderLine;
 use App\Models\OrderLineItem;
+use App\Models\OrderNotification;
 use App\Models\OrderStatusEntry;
 use App\Services\Audit;
 use App\Services\OrderThumbnails;
@@ -17,8 +20,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 /** The orders in the panel: read, move along, and note. They are never created, edited or deleted here. */
 class OrderController extends Controller
@@ -31,9 +36,17 @@ class OrderController extends Controller
             'status' => ['sometimes', 'nullable', Rule::enum(OrderStatus::class)],
             'from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'to' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'notification' => ['sometimes', 'nullable', Rule::enum(NotificationStatus::class)],
         ]);
 
-        $query = Order::query();
+        $query = Order::query()->with('latestNotification');
+
+        // By each order's latest notification.
+        if ($filters['notification'] ?? null) {
+            $query->whereIn('id', OrderNotification::query()->select('order_id')
+                ->whereIn('id', OrderNotification::query()->selectRaw('max(id)')->groupBy('order_id'))
+                ->where('status', $filters['notification']));
+        }
 
         if (($search = trim((string) ($filters['search'] ?? ''))) !== '') {
             $like = '%'.addcslashes($search, '%_\\').'%';
@@ -144,6 +157,52 @@ class OrderController extends Controller
         return $this->respond($order, 201);
     }
 
+    /** Queues the notification again, as a new row: what happened before stays in the list. */
+    public function resend(int $id): JsonResponse
+    {
+        Gate::authorize('update', Order::class);
+
+        $notification = DB::transaction(function () use ($id): OrderNotification {
+            // Locked, so two presses at once make one.
+            $order = Order::query()->lockForUpdate()->findOrFail($id);
+
+            if ($order->latestNotification()->first()?->status === NotificationStatus::Pending) {
+                throw new OrderConflict('notification_pending');
+            }
+
+            $key = "order-resend|{$order->id}";
+
+            if (RateLimiter::increment($key, 600) > config('order_notifications.resends_per_ten_minutes')) {
+                $wait = RateLimiter::availableIn($key);
+
+                throw new TooManyRequestsHttpException($wait, headers: ['Retry-After' => (string) $wait]);
+            }
+
+            $notification = OrderNotification::waiting($order);
+            Audit::record('order.notification_resent', $order);
+
+            return $notification;
+        });
+
+        SendOrderNotification::dispatch($notification->id);
+
+        return new JsonResponse(['data' => $this->notification($notification)], 202);
+    }
+
+    /** @return array<string, mixed> */
+    private function notification(OrderNotification $notification): array
+    {
+        return [
+            'status' => $notification->status->value,
+            'channel' => $notification->channel,
+            'attempts' => $notification->attempts,
+            // The panel is Arabic: the code is said in Arabic whatever the browser asks for.
+            'error' => $notification->error === null ? null : __("admin.notification.{$notification->error}", [], 'ar'),
+            'sent_at' => $notification->sent_at?->toIso8601String(),
+            'created_at' => $notification->created_at->toIso8601String(),
+        ];
+    }
+
     private function beforeCancelling(Order $order): ?OrderStatus
     {
         $entry = $order->history()->reorder()->orderByDesc('id')
@@ -164,14 +223,14 @@ class OrderController extends Controller
             'area_name' => $order->area_name,
             'total_agorot' => $order->total_agorot,
             'created_at' => $order->created_at->toIso8601String(),
-            // Filled when notifications exist (stage 9).
-            'notification_status' => null,
+            // Null for orders made before notifications.
+            'notification_status' => $order->latestNotification?->status->value,
         ];
     }
 
     private function respond(Order $order, int $status = 200): JsonResponse
     {
-        $order->load(['lines.items', 'history.user']);
+        $order->load(['lines.items', 'history.user', 'latestNotification', 'notifications']);
 
         return new JsonResponse(['data' => [
             ...$this->summary($order),
@@ -185,7 +244,7 @@ class OrderController extends Controller
                 'note' => $entry->note,
                 'at' => $entry->created_at->toIso8601String(),
             ])->all(),
-            'notifications' => [],
+            'notifications' => $order->notifications->map(fn (OrderNotification $n) => $this->notification($n))->all(),
         ]], $status);
     }
 

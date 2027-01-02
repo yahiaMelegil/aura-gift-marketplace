@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 // Expired and idle tokens are rejected anyway; this only keeps the table small.
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
+Schedule::command('notify:retry-pending')->everyFiveMinutes();
