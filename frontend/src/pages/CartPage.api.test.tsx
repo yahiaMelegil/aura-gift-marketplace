@@ -186,3 +186,45 @@ describe('cart boxes checked against the API', { timeout: 20_000 }, () => {
     expect(JSON.parse(localStorage.getItem(BUILDER_KEY)!).replaces).toBeUndefined()
   })
 })
+
+describe('ready-made boxes checked against the API', { timeout: 20_000 }, () => {
+  const offer = (extra: object | null) =>
+    vi.mocked(fetch).mockImplementation((url) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            data:
+              String(url).endsWith('/products') && extra
+                ? [option('oud-evening', 52000, { description: name('d'), ...extra })]
+                : [],
+          }),
+        ),
+      ),
+    )
+
+  beforeEach(() => {
+    localStorage.clear()
+    addToCart({ id: 'oud-evening', name: name('Oud Evening'), price: 485 })
+  })
+
+  it('takes the new price of a saved box and says so', async () => {
+    offer({ is_available: true })
+    await renderCart()
+
+    const dialog = await screen.findByRole('dialog', { name: 'Your cart has changed' })
+    expect(dialog).toHaveTextContent(/price changed from.*485\.00.*to.*520\.00/)
+    expect(loadCart()[0]).toMatchObject({ price: 520, qty: 1 })
+  })
+
+  it.each([
+    ['sold out', { is_available: false }, /sold out for now/],
+    ['no longer offered', null, /no longer offered/],
+  ])('keeps a box that is %s and blocks checkout', async (_, extra, said) => {
+    offer(extra)
+    await renderCart()
+
+    expect(await screen.findByText(said)).toBeInTheDocument()
+    expect(loadCart()).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Checkout', hidden: true })).toBeDisabled()
+  })
+})

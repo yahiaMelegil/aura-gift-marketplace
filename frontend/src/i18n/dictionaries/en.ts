@@ -103,6 +103,8 @@ export const en: Dictionary = {
     delivery: 'Delivery',
     free: 'Free',
     freeFrom: 'Free delivery on orders from %s',
+    gone: 'This box is no longer offered. Remove it to order.',
+    soldOut: 'This box is sold out for now. Remove it to order.',
     total: 'Total',
     checkout: 'Checkout',
     checkoutSoon: 'Checkout is unavailable in this version.',

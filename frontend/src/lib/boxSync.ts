@@ -3,7 +3,7 @@
  * prices and checks every box again when the order is made.
  */
 import type { BuilderCatalog } from '../content/builderContent'
-import type { Bi } from '../data/catalog'
+import type { Bi, Product } from '../data/catalog'
 import { pieceOrder, type BuilderDraft, type CustomBox } from './builder'
 import type { CartLine } from './cart'
 
@@ -79,6 +79,36 @@ export function syncBoxes(lines: CartLine[], catalog: BuilderCatalog) {
         card: { ...box.card, id: card.id, name: card.name, price: card.price },
       } satisfies CustomBox,
     }
+  })
+  return { lines: next, changes }
+}
+
+/** Why a ready-made box cannot be ordered: not offered any more, or sold out. */
+export type ProductProblem = 'gone' | 'soldOut'
+
+export function productProblem(line: CartLine, products: Product[]): ProductProblem | null {
+  if (line.custom) return null
+  const product = products.find((box) => box.id === line.id)
+  return !product ? 'gone' : product.available ? null : 'soldOut'
+}
+
+/**
+ * Brings the prices of the ready-made boxes up to date. A box that is gone or sold out stays as it was: the page
+ * says so on its line and the buyer removes it.
+ */
+export function syncProducts(lines: CartLine[], products: Product[]) {
+  const changes: BoxChange[] = []
+  const next = lines.map((line) => {
+    const product = line.custom ? undefined : products.find((box) => box.id === line.id)
+    if (!product || product.price === line.price) return line
+    changes.push({
+      kind: 'price',
+      line: line.id,
+      box: line.name,
+      from: line.price,
+      to: product.price,
+    })
+    return { ...line, price: product.price }
   })
   return { lines: next, changes }
 }
