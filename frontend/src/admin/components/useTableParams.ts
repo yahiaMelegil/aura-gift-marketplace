@@ -8,14 +8,14 @@ export function useTableParams() {
   const search = params.get('search') ?? ''
 
   const set = useCallback(
-    (key: 'page' | 'search', value: string) => {
+    (key: string, value: string) => {
       setParams(
         (current) => {
           const next = new URLSearchParams(current)
           if (value) next.set(key, value)
           else next.delete(key)
-          // A new search starts at its first page.
-          if (key === 'search') next.delete('page')
+          // A new search or filter starts at its first page.
+          if (key !== 'page') next.delete('page')
           return next
         },
         { replace: true },
@@ -29,5 +29,9 @@ export function useTableParams() {
     search,
     setPage: (value: number) => set('page', value > 1 ? String(value) : ''),
     setSearch: (value: string) => set('search', value),
+    /** A screen's own filters, kept in the address the same way. */
+    filter: (key: string) => params.get(key) ?? '',
+    setFilter: set,
+    clear: () => setParams({}, { replace: true }),
   }
 }

@@ -20,6 +20,8 @@ export type FieldSpec =
       /** Phone numbers, addresses and handles read left to right. */
       ltr?: boolean
       hint?: string
+      /** Written when the record is created, read only afterwards. */
+      setOnce?: boolean
     }
 
 export interface SectionSpec {

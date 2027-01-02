@@ -448,7 +448,14 @@ The backend `.env.example` must contain `FRONTEND_URL` and `SANCTUM_TOKEN_EXPIRA
   call them yet. Saved ready-made boxes keep their old price until stage 8c (Issue #165).
 - Guest orders and admin order endpoints, stage 8a-2 (Issue #164, backend only): see `backend/CLAUDE.md`. No screen
   uses them yet: the panel is stage 8b, the checkout 8c.
-- Order rate limits (Issue #168, owner's decision): typing mistakes no longer use up the 10 attempts; 3 orders per
+- Order rate limits (Issue #168, owner's decision): typing mistakes use up none of the 20 attempts; 3 orders per
   phone and 10 per address in 10 minutes, 60 requests of any kind.
+- Admin delivery and orders screens, stage 8b: `/admin/delivery-areas` (admins only: fee, order, show and hide,
+  the server's reason for the last active area in the shared dialog; a new area starts with the settings' default
+  fee) and `/admin/orders` (admins and staff: status, date and text filters in the address, details with the order's
+  own thumbnails or a square with the name, status changes sending `from`, back and reopen for admins with a reason,
+  internal notes, an A4 invoice and a delivery slip without prices, both without notes or staff names). Dates show in
+  Asia/Hebron (`lib/format.ts`). Slugs of boxes, occasions and builder options are read only once saved, and the
+  server refuses a change (422).
 
 Phase 1 pages are complete.

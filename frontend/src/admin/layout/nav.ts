@@ -10,6 +10,8 @@ import {
   Package,
   PartyPopper,
   Settings,
+  ShoppingBag,
+  Truck,
   type LucideIcon,
 } from 'lucide-react'
 import type { Role } from '../api/types'
@@ -33,6 +35,7 @@ export const NAV: NavItem[] = [
     roles: ['admin', 'staff'],
     end: true,
   },
+  { to: '/admin/orders', label: t.nav.orders, icon: ShoppingBag, roles: ['admin', 'staff'] },
   { to: '/admin/products', label: t.nav.products, icon: Gift, roles: ['admin', 'staff'] },
   { to: '/admin/occasions', label: t.nav.occasions, icon: PartyPopper, roles: ['admin'] },
   { to: '/admin/packagings', label: t.nav.packagings, icon: Package, roles: ['admin'] },
@@ -41,6 +44,7 @@ export const NAV: NavItem[] = [
   { to: '/admin/pages', label: t.nav.pages, icon: FileText, roles: ['admin'] },
   { to: '/admin/hero-scenes', label: t.nav.heroScenes, icon: Images, roles: ['admin'] },
   { to: '/admin/card-notes', label: t.nav.cardNotes, icon: MessageSquareHeart, roles: ['admin'] },
+  { to: '/admin/delivery-areas', label: t.nav.deliveryAreas, icon: Truck, roles: ['admin'] },
   { to: '/admin/menus', label: t.nav.menus, icon: ListOrdered, roles: ['admin'] },
   { to: '/admin/settings', label: t.nav.settings, icon: Settings, roles: ['admin'] },
 ]

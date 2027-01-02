@@ -58,7 +58,7 @@ export function AdminLayout() {
   }, [drawerOpen])
 
   return (
-    <div className="min-h-[100dvh] lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="min-h-[100dvh] lg:grid lg:grid-cols-[16rem_1fr] print:block print:min-h-0">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2.5 focus:text-sm"
@@ -84,7 +84,7 @@ export function AdminLayout() {
         className={cn(
           'fixed inset-y-0 start-0 z-40 flex w-64 flex-col bg-primary text-primary-foreground',
           'transition-transform duration-200 motion-reduce:transition-none',
-          'lg:sticky lg:top-0 lg:z-auto lg:h-[100dvh]',
+          'lg:sticky lg:top-0 lg:z-auto lg:h-[100dvh] print:hidden',
           // Off screen only below lg (the panel is right to left, but the drawer keeps working if that ever changes).
           !open && 'max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full',
         )}
@@ -121,7 +121,7 @@ export function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6 print:hidden">
           <button
             ref={menuButton}
             type="button"
@@ -159,7 +159,7 @@ export function AdminLayout() {
           id="main"
           tabIndex={-1}
           inert={drawerOpen}
-          className="flex-1 px-4 py-8 outline-none sm:px-8"
+          className="flex-1 px-4 py-8 outline-none sm:px-8 print:p-0"
         >
           <div className="mx-auto max-w-6xl">
             <Outlet />

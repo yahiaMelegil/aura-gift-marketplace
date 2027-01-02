@@ -1,12 +1,21 @@
 import { get, useFormContext } from 'react-hook-form'
 import { Field } from '../../components/form/Field'
+import { cn } from '../../lib/cn'
+import { t } from '../i18n'
 import type { FieldSpec, SectionSpec } from '../resources/types'
 import { BilingualField } from './BilingualField'
 import { ColorField } from './ColorField'
 import { MoneyField } from './MoneyField'
 
 /** Draws the sections of a resource description inside a ResourceForm. */
-export function ResourceFields({ sections }: { sections: SectionSpec[] }) {
+export function ResourceFields({
+  sections,
+  existing = false,
+}: {
+  sections: SectionSpec[]
+  /** A stored record: what is set once can only be read. */
+  existing?: boolean
+}) {
   return (
     <div className="space-y-6">
       {sections.map((section) => (
@@ -22,7 +31,7 @@ export function ResourceFields({ sections }: { sections: SectionSpec[] }) {
                 key={field.name}
                 className={field.type === 'bilingual' ? 'sm:col-span-2' : undefined}
               >
-                <FieldControl field={field} />
+                <FieldControl field={field} existing={existing} />
               </div>
             ))}
           </div>
@@ -32,7 +41,7 @@ export function ResourceFields({ sections }: { sections: SectionSpec[] }) {
   )
 }
 
-function FieldControl({ field }: { field: FieldSpec }) {
+function FieldControl({ field, existing }: { field: FieldSpec; existing: boolean }) {
   const {
     register,
     formState: { errors },
@@ -101,18 +110,26 @@ function FieldControl({ field }: { field: FieldSpec }) {
     )
   }
 
+  const readOnly = existing && !!field.setOnce
+  const hint = readOnly ? t.records.fixedSlug : field.hint
+
   return (
     <Field reserve id={id} label={field.label} error={error}>
       <input
         id={id}
         type={field.inputType ?? 'text'}
         dir={field.ltr ? 'ltr' : undefined}
-        className={field.ltr ? 'field text-right' : 'field'}
+        readOnly={readOnly}
+        className={cn('field', field.ltr && 'text-right', readOnly && 'bg-accent')}
         aria-invalid={!!error}
-        aria-describedby={error ? `${id}-error` : undefined}
+        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         {...register(field.name)}
       />
-      {field.hint && <p className="mt-1 text-xs text-muted-foreground">{field.hint}</p>}
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1 text-xs text-muted-foreground">
+          {hint}
+        </p>
+      )}
     </Field>
   )
 }

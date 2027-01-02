@@ -41,3 +41,22 @@ html[data-admin] body::after {
     @apply text-secondary;
   }
 }
+
+/* Printing: the page alone, on white A4. The layout hides its menu and bar (print:hidden). */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html[data-admin] body {
+    background: white;
+  }
+  .admin-invoice {
+    max-width: none;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+    /* The champagne rule and the table's head are part of the design. */
+    print-color-adjust: exact;
+  }
+}

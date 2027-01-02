@@ -19,7 +19,14 @@ export const occasionSections: SectionSpec[] = [
     title: t.records.name,
     fields: [
       { type: 'bilingual', name: 'name', label: t.records.name },
-      { type: 'text', name: 'slug', label: t.records.slug, ltr: true, hint: t.records.slugHint },
+      {
+        type: 'text',
+        name: 'slug',
+        label: t.records.slug,
+        ltr: true,
+        setOnce: true,
+        hint: t.records.slugHint,
+      },
     ],
   },
   {

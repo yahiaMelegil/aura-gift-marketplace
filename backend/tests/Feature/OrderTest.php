@@ -197,7 +197,7 @@ it('counts as an attempt only a form that is right', function () {
         order(['phone' => '1'])->assertUnprocessable();
     }
 
-    foreach (range(1, 10) as $i) {
+    foreach (range(1, 20) as $i) {
         order(['expected_total_agorot' => 1])->assertConflict();
     }
 
@@ -215,8 +215,6 @@ it('makes three orders for one phone however it is written', function () {
 });
 
 it('makes ten orders from one address, counting neither failures nor repeats', function () {
-    // The attempts limit is as low, and would answer first.
-    config(['orders.attempts_per_ten_minutes' => 100]);
     $key = (string) Str::uuid();
     order(['phone' => phoneNumber(1)], $key)->assertCreated();
     order(['expected_total_agorot' => 1])->assertConflict();
@@ -231,7 +229,7 @@ it('makes ten orders from one address, counting neither failures nor repeats', f
 });
 
 it('does not count against the address an order the phone\'s limit refused', function () {
-    config(['orders.attempts_per_ten_minutes' => 100, 'orders.placed_per_ten_minutes' => 4]);
+    config(['orders.placed_per_ten_minutes' => 4]);
 
     foreach (range(1, 3) as $i) {
         order()->assertCreated();

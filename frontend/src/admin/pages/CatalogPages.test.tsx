@@ -247,14 +247,29 @@ describe('occasions screens', () => {
 
   it('checks the slug before sending', async () => {
     const user = userEvent.setup()
-    open('/admin/occasions/1')
+    open('/admin/occasions/new')
 
     const slug = await screen.findByRole('textbox', { name: 'المعرّف' })
-    await user.clear(slug)
     await user.type(slug, 'Bad Slug')
     await user.click(screen.getByRole('button', { name: 'حفظ' }))
 
     expect(await screen.findByText(/أحرف لاتينية صغيرة وأرقام، تفصلها شرطة/)).toBeInTheDocument()
     expect(sent).toEqual([])
+  })
+
+  it('only reads the slug of a stored record', async () => {
+    open('/admin/occasions/1')
+
+    const slug = await screen.findByRole('textbox', { name: 'المعرّف' })
+    expect(slug).toHaveAttribute('readonly')
+    expect(slug).toHaveValue('thank-you')
+    expect(screen.getByText(/لا يتغير بعد الإنشاء/)).toBeVisible()
+  })
+
+  it('only reads the slug of a stored box', async () => {
+    handlers['GET /admin/products/1'] = () => json(200, { data: products[0] })
+    open('/admin/products/1')
+
+    expect(await screen.findByRole('textbox', { name: 'المعرّف' })).toHaveAttribute('readonly')
   })
 })

@@ -27,8 +27,8 @@ class SaveOccasionRequest extends FormRequest
         $occasion = $this->route('occasion');
 
         return [
-            // A deleted occasion keeps its slug.
-            'slug' => ['required', 'string', 'max:60', new Slug, Rule::unique('occasions', 'slug')->ignore($occasion instanceof Occasion ? $occasion->id : null)],
+            // Set once: links to the catalog carry it. A deleted occasion keeps its own.
+            'slug' => ['required', 'string', 'max:60', new Slug, $occasion instanceof Occasion ? Rule::in([$occasion->slug]) : Rule::unique('occasions', 'slug')],
             'name' => ['required', 'array:ar,en'],
             'name.ar' => ['required', 'string', 'max:40'],
             'name.en' => ['required', 'string', 'max:40'],
@@ -42,7 +42,7 @@ class SaveOccasionRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['slug.unique' => __('admin.fields.slug_taken')];
+        return ['slug.unique' => __('admin.fields.slug_taken'), 'slug.in' => __('admin.fields.slug_locked')];
     }
 
     /** @return array<string, mixed> */
